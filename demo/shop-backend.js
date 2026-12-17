@@ -214,6 +214,12 @@
   const toDate = (v) => { const m = String(v || '').match(/(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})/); return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : null; };
   const file = (body, filename, type) => ({ file: true, body, filename, type });
 
+  /* 草稿都準備 3 個版本，按「重新產生」輪流換：親切 → 正式 → 簡短 → 回到親切 */
+  const VERSIONS = ['親切', '正式', '簡短'];
+  const verOf = (d) => (Number(d.ver) || 0) % VERSIONS.length;
+  const verLabel = (d) => `第 ${verOf(d) + 1}／${VERSIONS.length} 版・${VERSIONS[verOf(d)]}`;
+  const CONTACT = '【待補：聯絡方式】';
+
   /* ========== 毛利計算器 ========== */
   const FX_FALLBACK = {"date": "2026/12/17", "rates": {"JPY": 0.20432, "KRW": 0.024432, "USD": 33.103, "EUR": 35.462, "CNY": 4.9407, "HKD": 4.2273, "GBP": 42.326, "AUD": 21.162, "SGD": 25.424, "THB": 0.9736}};
   const CURS = ['JPY', 'KRW', 'USD', 'EUR', 'CNY', 'HKD', 'GBP', 'AUD', 'SGD', 'THB'];
@@ -263,11 +269,6 @@
     const lab = sentiment === 'negative' ? '負評' : sentiment === 'neutral' ? '普通' : /不過|但|可惜|雖然|有點|建議|希望/.test(text) ? '好評但有建議' : '好評';
     return { sentiment, label: lab, topics: TOPICS.filter(([, re]) => re.test(text)).map(([t]) => t), urgent: sentiment === 'negative' && URGENT.test(text) };
   }
-  /* 每則評論準備 3 個版本，按「重新產生草稿」輪流換：親切 → 正式 → 簡短 → 回到親切 */
-  const VERSIONS = ['親切', '正式', '簡短'];
-  const verOf = (r) => (Number(r.ver) || 0) % VERSIONS.length;
-  const verLabel = (r) => `第 ${verOf(r) + 1}／${VERSIONS.length} 版・${VERSIONS[verOf(r)]}`;
-  const CONTACT = '【待補：聯絡方式】';
   // 負評：依抱怨的主題 [親切, 正式, 簡短]。不辯解、不承諾補償
   const SORRY = {
     urgent: ['您好，用餐時發生這樣的狀況，真的非常抱歉。我們會立刻檢查備餐流程，並和當天的夥伴確認處理方式。', '您好，對於這次的狀況，我們向您致上歉意。您反映的問題我們非常重視，會清查當天的備餐過程與現場處理方式。', '發生這樣的狀況，真的非常抱歉。謝謝您告訴我們，我們會馬上檢查備餐流程。'],
@@ -593,12 +594,66 @@
     deliver: (p, s) => ({ subject: `【交件】${p.client.shop}・${names(p)}`, body: `${hello(p)}\n\n${names(p)} 已經完成，內容如下，可以直接複製使用：\n\n――――――\n${p.deliverable.text}\n――――――\n\n想調整的地方，7 天內回覆這封信告訴我，可以修改 1 次。\n\n費用：${money(p.price)}，付款期限 ${label(addDays(today(), 7))}\n付款方式：${s.payment || '【待補：匯款資訊】'}\n\n${foot(s)}` }),
     pay1: (p, s) => ({ subject: `【付款提醒】${p.client.shop}・${names(p)}`, body: `${hello(p)}\n\n不好意思打擾，想跟你確認 ${names(p)} 的費用 ${money(p.invoice.amount)}（付款期限 ${label(p.invoice.dueDate)}）。\n如果已經匯款，麻煩告訴我末五碼方便對帳；若有任何問題也可以直接跟我說。\n\n付款方式：${s.payment || '【待補：匯款資訊】'}\n\n${foot(s)}` })
   };
+  // 依產業換用詞
+  const TALK = {
+    '團購／代購': { thing: '團購商品', price: '價格', when: '截止時間', spot: '取貨方式', cta: '想跟團的直接私訊，告訴我們數量' }, 網拍: { thing: '商品', price: '價格', when: '出貨時間', spot: '寄送方式', cta: '想要的直接私訊下單' },
+    早餐店: { thing: '餐點', price: '菜單', when: '營業時間', spot: '地址', cta: '想吃的歡迎來店裡' }, 餐酒館: { thing: '餐點', price: '菜單', when: '營業時間', spot: '地址', cta: '想來的可以先訂位' },
+    手作工作室: { thing: '作品', price: '價格', when: '開放時間', spot: '地址', cta: '有興趣的歡迎私訊' }, 補習班: { thing: '課程', price: '學費', when: '上課時間', spot: '地址', cta: '想了解的歡迎私訊或來電' },
+    其他: { thing: '商品', price: '價格', when: '營業時間', spot: '地址', cta: '有興趣的歡迎私訊' }
+  };
+  // 範例客戶已經提供的資料：寫初稿時直接帶入；沒提供的一律留【待補】，不自己編
+  const FACTS = {
+    p1: { open: '日本零食團', soon: ['下個月要開日本零食團！', '預計下個月開日本零食團', '下個月開日本零食團，想吃什麼先留言！'] },
+    p2: { items: [['招牌蛋餅', '外皮現桿'], ['鮮奶茶', '每天早上現煮']] },
+    p3: { when: '週一至週五 16:00–21:00' }
+  };
+  const factOf = (p) => (p.source === 'sample' && FACTS[p.id]) || {};
+  const talkOf = (p) => TALK[p.client.industry] || TALK.其他;
+  const todo = (what) => `【待補：${what}】`;
+  // 每種服務回傳 [親切, 正式, 簡短]
   const DRAFTS = {
-    listing: (p) => `【商品上架文案】\n${p.client.shop}｜新品上架\n・商品名稱：【待補：商品名稱】\n・特色：【待補：三個真實特色】\n・規格與價格：【待補：規格、價格】\n・出貨時間：【待補：天數】`,
-    reviews: () => '【Google 評論回覆範本】\n好評：謝謝您來用餐並留下評論，期待下次再見！\n普通：謝謝您告訴我們真實的感受，我們會繼續調整。\n負評：您好，這次沒有讓您滿意，真的很抱歉。我們會確認當時的狀況並改進。',
-    line: (p) => `【LINE 自動回覆設定】\n歡迎訊息：歡迎加入 ${p.client.shop}，可以直接問價格、營業時間、地址。\n營業時間：【待補：營業時間】\n地址：【待補：地址】\n價格：【待補：價格】`,
-    social: (p) => `【社群貼文 5 則】\n1. 預告：${p.client.shop} 最近在準備新東西，想先看哪一個？留言告訴我們。\n2. 介紹：【待補：商品或課程重點】\n3. 日常：今天的準備過程，照片【待補：照片】\n4. 問答：最常被問到的問題，一次回答。\n5. 提醒：【待補：截止或營業時間】，有興趣的朋友記得私訊。`,
-    menu: () => '【菜單／價目表文字】\n・【待補：品項】：【待補：一句話介紹】　【待補：價格】\n・【待補：品項】：【待補：一句話介紹】　【待補：價格】'
+    listing: (p) => {
+      const shop = p.client.shop; const group = p.client.industry === '團購／代購'; const open = factOf(p).open; const H = '【商品上架文案】\n';
+      return [
+        `${H}哈囉，${shop} ${group ? `要開${open || '新團'}了` : '有新商品上架了'} 👋\n這次想介紹${todo('商品名稱')}，推薦的三個理由：\n・${todo('特色 1')}\n・${todo('特色 2')}\n・${todo('特色 3')}\n規格是${todo('規格')}，價格${todo('價格')}。\n${group ? `${todo('截止時間')}截止，大約${todo('天數')}到貨。\n想跟團的` : `下單後大約${todo('天數')}出貨。\n想要的`}直接私訊，告訴我們數量就可以 🙏`,
+        `${H}${shop}｜${group ? open || '團購商品' : '新品上架'}\n品名：${todo('商品名稱')}\n特色：${todo('特色 1')}、${todo('特色 2')}、${todo('特色 3')}\n規格：${todo('規格')}\n價格：${todo('價格')}\n${group ? `截止時間：${todo('截止時間')}\n到貨時間：截止後${todo('天數')}` : `出貨時間：下單後${todo('天數')}`}\n退換貨：${todo('退換貨規則')}\n下單前請先確認品項與數量，如有疑問，歡迎來訊詢問。`,
+        `${H}${shop}｜${group ? open || '新團' : '新品'}\n${todo('商品名稱')}：${todo('一句話特色')}\n${todo('規格')}／${todo('價格')}\n${group ? `${todo('截止時間')}截止，${todo('天數')}到貨\n想跟團的` : `下單後${todo('天數')}出貨\n想要的`}直接私訊，付款和取貨方式會一起說明。有問題也可以直接問。`
+      ];
+    },
+    reviews: (p) => {
+      const H = '【Google 評論回覆範本】\n';
+      return [
+        `${H}好評：謝謝您喜歡我們 😊 看到這樣的回饋，是我們每天努力的動力。期待下次再見！\n普通：謝謝您告訴我們真實的感受，我們會繼續調整，希望下次能讓您更滿意。\n負評：您好，這次沒有讓您滿意，真的很抱歉。我們會確認當時的狀況並改進，也歡迎透過${CONTACT}告訴我們更多細節。\n署名：${p.client.shop}`,
+        `${H}好評：您好，感謝您特地留下評論，您的肯定我們會轉達給每一位夥伴。歡迎您再次光臨。\n普通：您好，感謝您提供意見，我們會列入檢討。期待下次能為您帶來更好的體驗。\n負評：您好，這次的經驗不如預期，我們向您致歉。當天的狀況，我們會和夥伴逐一確認。方便的話，請透過${CONTACT}與我們聯繫。\n署名：${p.client.shop}　敬上`,
+        `${H}好評：謝謝您的好評 🙌 下次見！\n普通：謝謝您說出真實的感受，我們會再努力。\n負評：這次沒讓您滿意，真的很抱歉。謝謝您告訴我們，我們會改進。\n署名：${p.client.shop}`
+      ];
+    },
+    line: (p) => {
+      const shop = p.client.shop; const { price, when, spot } = talkOf(p); const w = factOf(p).when || todo(when); const H = '【LINE 自動回覆設定】\n';
+      return [
+        `${H}歡迎訊息：嗨，歡迎加入 ${shop} 😊 想問${price}、${when}或${spot}，直接打字就可以。\n${price}：${todo(price)}，想知道更多可以直接留言。\n${when}：我們的${when}是${w}。\n${spot}：${todo(spot)}，有不清楚的可以打${todo('電話')}。\n其他問題：這題我請真人來回答，請稍等一下 🙏`,
+        `${H}歡迎訊息：您好，感謝您加入 ${shop}。請輸入「${price}」「${when}」「${spot}」，即可查詢相關資訊。\n${price}：您好，${price}如下：${todo(price)}。如需進一步說明，請直接留言。\n${when}：您好，${when}為${w}。\n${spot}：您好，${spot}為${todo(spot)}，聯絡電話${todo('電話')}。\n其他問題：已收到您的訊息，將由專人為您回覆，請稍候。`,
+        `${H}歡迎訊息：歡迎加入 ${shop}！輸入「${price}」「${when}」「${spot}」查詢。\n${price}：${todo(price)}\n${when}：${w}\n${spot}：${todo(spot)}\n其他問題：請留言，由真人回覆。`
+      ];
+    },
+    social: (p) => {
+      const shop = p.client.shop; const { thing, when, cta } = talkOf(p); const soon = factOf(p).soon; const H = '【社群貼文 5 則】\n'; const name = todo(`${thing}名稱`);
+      return [
+        `${H}1. 預告：${soon ? soon[0] : `${shop} 最近在準備新的${thing}，`}最想看到什麼？留言告訴我們 👀\n2. 介紹：這次想先介紹${name}，特色是${todo('一個真實特色')}。\n3. 日常：今天的準備過程，先給大家看一張照片${todo('照片')}。\n4. 問答：最常被問的是「${todo('常見問題')}」，答案是${todo('回答')}。\n5. 提醒：${when}是${todo(when)}，${cta}。`,
+        `${H}1. 公告：${shop} ${soon ? soon[1] : `近期將推出新的${thing}`}，詳細內容於${todo('日期')}公布。\n2. 介紹：${name}，主要特色為${todo('一個真實特色')}。\n3. 說明：這次${thing}的準備過程，請見附圖${todo('照片')}。\n4. 常見問題：${todo('常見問題')}。回答：${todo('回答')}。\n5. 提醒：${when}為${todo(when)}，如有疑問，歡迎來訊詢問。`,
+        `${H}1. ${soon ? soon[2] : `新的${thing}準備中，猜猜是什麼？`}\n2. ${name}：${todo('一句話特色')}\n3. 準備中 📷 ${todo('照片')}\n4. Q：${todo('常見問題')}／A：${todo('回答')}\n5. ${when}${todo(when)}，${cta}！`
+      ];
+    },
+    menu: (p) => {
+      const food = ['早餐店', '餐酒館'].includes(p.client.industry); const cost = todo('價格'); const H = '【菜單／價目表文字】\n';
+      const items = [0, 1, 2].map((i) => factOf(p).items?.[i] || [todo('品項'), todo('一句話介紹')]);
+      const tail = food ? ['第一次來可以先點這個', '搭著點剛剛好', '想換口味可以試試'] : ['第一次來可以先選這個', '有興趣可以先問我們', '也可以搭配一起選'];
+      return [
+        `${H}歡迎來到 ${p.client.shop}，不知道怎麼選就問我們 😊\n${items.map(([n, about], i) => `・${n}　${cost}\n　${about}，${tail[i]}。`).join('\n')}`,
+        `${H}${p.client.shop}　${food ? '菜單' : '價目表'}\n${items.map(([n, about]) => `${n}：${about}。售價${cost}。`).join('\n')}\n以上價格以新台幣計，如有調整，以現場公告為準。`,
+        `${H}${items.map(([n, about]) => `${n}（${about}）　${cost}`).join('\n')}\n${food ? '套餐' : '組合'}：${todo(food ? '套餐內容' : '組合內容')}　${cost}\n價格如有調整，以現場為準。${food ? '有過敏或忌口，點餐前請先告訴我們。' : '有疑問請先跟我們確認。'}`
+      ];
+    }
   };
   const studioBox = boxOf('studio', () => {
     const t = today(); const ago = (n) => at(addDays(t, -n), '10:30').toISOString(); const thisMonth = Math.min(8, Number(t.slice(8)) - 1);
@@ -636,7 +691,7 @@
     }
     const pend = db.outbox.filter((o) => o.status === 'pending').length; if (pend) alerts.push({ level: 'amber', text: `有 ${pend} 封草稿等你確認寄出` });
     const inv = db.projects.map((p) => p.invoice).filter(Boolean); const sum = (l) => l.reduce((a, i) => a + i.amount, 0);
-    return { today: t, projects: db.projects, outbox: db.outbox, settings: db.settings, services: SERVICES, stages: STAGES, kinds: KINDS, alerts, money: { unpaid: sum(inv.filter((i) => !i.paidAt)), paidThisMonth: sum(inv.filter((i) => i.paidAt && iso(new Date(i.paidAt)).startsWith(t.slice(0, 7)))) } };
+    return { today: t, projects: db.projects.map((p) => (p.deliverable ? { ...p, deliverable: { ...p.deliverable, label: verLabel(p.deliverable) } } : p)), outbox: db.outbox, settings: db.settings, services: SERVICES, stages: STAGES, kinds: KINDS, alerts, money: { unpaid: sum(inv.filter((i) => !i.paidAt)), paidThisMonth: sum(inv.filter((i) => i.paidAt && iso(new Date(i.paidAt)).startsWith(t.slice(0, 7)))) } };
   }
   function importForms(db, csv) {
     const rows = parseCsv(csv); const head = (rows.shift() || []).map((h) => h.replace(/\s/g, '')); const col = (n) => head.indexOf(n);
@@ -682,7 +737,12 @@
       if ('deliverable' in body && p.deliverable && p.deliverable.text !== body.deliverable) Object.assign(p.deliverable, { text: String(body.deliverable).slice(0, 8000), updatedAt: now(), checkPassed: false });
       refreshDrafts(db, p.id); return done();
     }
-    if (act === 'generate') { p.deliverable = { text: p.services.map((s) => DRAFTS[s](p)).join('\n\n'), source: 'template', updatedAt: now(), checkPassed: false }; if (p.stage !== 'delivered') p.stage = 'review'; note(p, '產出初稿，等待檢核'); return done({ note: '示範版使用內建範本產生' }); }
+    if (act === 'generate') {
+      const again = p.deliverable?.source === 'template'; const ver = again ? (verOf(p.deliverable) + 1) % VERSIONS.length : 0;
+      p.deliverable = { text: p.services.map((s) => DRAFTS[s](p)[ver]).join('\n\n').replace(/([\u4e00-\u9fff]) (?=[\u4e00-\u9fff])/g, '$1'), source: 'template', ver, updatedAt: now(), checkPassed: false }; if (p.stage !== 'delivered') p.stage = 'review';
+      const log = `產出初稿（${verLabel(p.deliverable)}），等待檢核`; if (again && p.timeline[0]?.text.startsWith('產出初稿')) Object.assign(p.timeline[0], { at: now(), text: log }); else note(p, log);
+      return done({ note: verLabel(p.deliverable) });
+    }
     if (act === 'check') {
       if (!p.deliverable) fail('還沒有交件內容'); const list = checklist(p, body.commit ? p.deliverable.text : String(body.text ?? p.deliverable.text));
       if (body.commit) { const miss = list.find((c) => !c.ok); if (miss) fail(`還沒通過：${miss.label}`); p.deliverable.checkPassed = true; note(p, '通過檢核'); studioBox.save(); }

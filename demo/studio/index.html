@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
 <head>
-<script src="../shop-backend.js?v=2"></script>
+<script src="../shop-backend.js?v=3"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -551,7 +551,7 @@ function renderDetail() {
       <div class="actions" style="margin-top:6px"><button class="btn small ghost" data-act="saveMeta">儲存報價與交件日</button></div>
     </div><div><h3>時間軸</h3><ul class="timeline">${p.timeline.map((t) => `<li>${fmtDate(t.at, true)}　${esc2(t.text)}</li>`).join("")}</ul></div></div>
     <h3 style="margin-top:14px">交件內容</h3>
-    ${["closed"].includes(p.stage) ? "" : `<div class="actions"><button class="btn small" data-act="gen">${d ? "重新用 AI 產出初稿" : "AI 產出內容初稿"}</button><span class="src">${d ? `來源：${d.source === "claude" ? "Claude" : d.source === "sample" ? "範例" : "內建範本"}・更新於 ${fmtDate(d.updatedAt, true)}` : ""}</span></div>`}
+    ${["closed"].includes(p.stage) ? "" : `<div class="actions"><button class="btn small" data-act="gen">${d ? "重新用 AI 產出初稿" : "AI 產出內容初稿"}</button><span class="src">${d ? `來源：${d.source === "claude" ? "Claude" : d.source === "sample" ? "範例" : `內建範本・${d.label}`}・更新於 ${fmtDate(d.updatedAt, true)}` : ""}</span></div>`}
     ${d ? `<textarea id="dText" style="min-height:240px;margin-top:8px" ${p.stage === "closed" || p.stage === "delivered" ? "readonly" : ""}>${esc2(d.text)}</textarea>
       <div class="cols" style="margin-top:8px"><div id="dChk"></div><div><b>交件檢核清單</b><ul class="tight chk-list" id="dList"></ul></div></div>
       <div class="actions" style="margin-top:8px">${p.stage === "review" || p.stage === "producing" || p.stage === "confirmed" || p.stage === "received" ? `
