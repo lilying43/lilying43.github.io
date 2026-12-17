@@ -263,22 +263,77 @@
     const lab = sentiment === 'negative' ? '負評' : sentiment === 'neutral' ? '普通' : /不過|但|可惜|雖然|有點|建議|希望/.test(text) ? '好評但有建議' : '好評';
     return { sentiment, label: lab, topics: TOPICS.filter(([, re]) => re.test(text)).map(([t]) => t), urgent: sentiment === 'negative' && URGENT.test(text) };
   }
-  function replyFor(r) {
+  /* 每則評論準備 3 個版本，按「重新產生草稿」輪流換：親切 → 正式 → 簡短 → 回到親切 */
+  const VERSIONS = ['親切', '正式', '簡短'];
+  const verOf = (r) => (Number(r.ver) || 0) % VERSIONS.length;
+  const verLabel = (r) => `第 ${verOf(r) + 1}／${VERSIONS.length} 版・${VERSIONS[verOf(r)]}`;
+  const CONTACT = '【待補：聯絡方式】';
+  // 負評：依抱怨的主題 [親切, 正式, 簡短]。不辯解、不承諾補償
+  const SORRY = {
+    urgent: ['您好，用餐時發生這樣的狀況，真的非常抱歉。我們會立刻檢查備餐流程，並和當天的夥伴確認處理方式。', '您好，對於這次的狀況，我們向您致上歉意。您反映的問題我們非常重視，會清查當天的備餐過程與現場處理方式。', '發生這樣的狀況，真的非常抱歉。謝謝您告訴我們，我們會馬上檢查備餐流程。'],
+    等候時間: ['您好，讓您等候太久，真的很抱歉。尖峰時段的出餐流程我們正在重新安排。', '您好，讓您久候，我們向您致歉。出餐流程與等候時的說明，我們會重新檢視。', '讓您等這麼久，真的很抱歉。謝謝您告訴我們，尖峰時段的出餐我們會想辦法改善。'],
+    外送: ['您好，外送讓您等這麼久，真的很抱歉。出餐和交接的時間，我們會重新確認。', '您好，外送讓您久候，我們向您致歉。出餐、包裝與交接的流程，我們會重新檢視。', '外送讓您等這麼久，真的很抱歉。謝謝您告訴我們，出餐和保溫我們會想辦法改善。'],
+    環境衛生: ['您好，店裡的環境讓您不舒服，真的很抱歉。我們會加強每個時段的清潔。', '您好，店裡的環境沒有維持好，我們向您致歉。清潔的頻率與方式，我們會重新檢視。', '店裡沒有整理好，真的很抱歉。謝謝您提醒，我們會把清潔做得更仔細。'],
+    餐點口味: ['您好，這次的餐點沒有讓您滿意，真的很抱歉。我們會和廚房確認並調整。', '您好，餐點沒有達到您的期待，我們向您致歉。從製作到交到您手上的過程，我們會和廚房逐一確認。', '沒讓您吃到該有的味道，真的很抱歉。謝謝您告訴我們，我們會和廚房一起改進。'],
+    點錯餐: ['您好，餐點和您點的不一樣，真的很抱歉。我們會和當天的夥伴確認，出餐前多核對一次。', '您好，餐點與您點的內容不符，我們向您致歉。點餐與出餐的核對方式，我們會重新檢視。', '餐點做錯了，真的很抱歉。謝謝您告訴我們，之後出餐前會再核對一次。'],
+    服務: ['您好，當天的服務讓您覺得不舒服，真的很抱歉。我們會和夥伴確認當時的狀況。', '您好，當天的服務讓您感受不佳，我們向您致歉。現場的應對方式，我們會和夥伴一起檢討。', '當天的服務讓您不舒服，真的很抱歉。謝謝您告訴我們，我們會和夥伴一起檢討。'],
+    其他: ['您好，這次沒有讓您滿意，真的很抱歉。我們會確認當時的狀況並改進。', '您好，這次的用餐經驗不如預期，我們向您致歉。當天的狀況，我們會和夥伴逐一確認。', '這次沒讓您滿意，真的很抱歉。謝謝您告訴我們，我們會改進。']
+  };
+  // 好評：依稱讚的主題 [正式, 簡短]
+  const THANKS = {
+    餐點口味: ['您對餐點的肯定，我們會轉達給廚房夥伴。', '您吃得開心，我們就有動力。'], 份量: ['份量能讓您滿意，我們很高興。', '能讓您吃飽，我們就放心了。'],
+    服務: ['您對服務的肯定，我們會轉達給現場夥伴。', '這則評論我們會念給夥伴聽。'], 等候時間: ['能讓您不必久候，我們很高興。', '我們會繼續快快出餐。'],
+    價格: ['價格能讓您覺得實在，我們很高興。', '能讓您覺得划算，我們就放心了。'], 環境衛生: ['能讓您用餐時覺得舒服，是我們每天整理環境的目標。', '我們會繼續把店裡顧得乾乾淨淨。'],
+    停車交通: ['位置方便，能讓您輕鬆抵達，我們很高興。', '很高興您一下就找到我們。'], 其他: ['知道您用餐愉快，我們很高興。', '您吃得開心，我們就開心。']
+  };
+  // 好評裡夾帶的抱怨 [正式, 簡短]
+  const NOTED = {
+    餐點口味: ['您提到的餐點狀況，我們會請廚房再確認。', '餐點的部分我們會再調整。'], 份量: ['您提到的份量，我們會再評估。', '份量我們會再看看。'],
+    服務: ['您提到的服務細節，我們會和夥伴確認。', '服務的部分我們會再加強。'], 等候時間: ['等候較久的部分，我們會重新檢視出餐流程。', '等候的時間我們會想辦法縮短。'],
+    價格: ['您對價格的想法，我們會一併參考。', '價格的想法我們收到了。'], 環境衛生: ['您提到的座位與環境，我們會再調整。', '座位和環境我們會再調整。'],
+    停車交通: ['停車較不方便的部分，我們會把附近的停車資訊補上。', '停車資訊我們會補上。'], 其他: ['您提出的建議，我們會認真評估。', '您的建議我們收到了。']
+  };
+  const NOUN = { 餐點口味: '口味', 份量: '份量', 服務: '服務', 等候時間: '等候時間', 價格: '價格', 環境衛生: '環境', 停車交通: '停車問題' };
+  const GRIPE = /不過|可惜|只是|有點|偏貴|太貴|[很太超好]慢|排隊|等了|等很久|太久|擠|不能|冷掉|軟掉|太[鹹甜淡油辣酸硬]|難吃|不好|不便|髒|黏|吃不飽|不夠|很吵|太吵|建議|希望能|希望可以/;
+  const NOT_GRIPE = /雖然.*但|不會太|不用[等排]|不必[等排]|不能錯過|不好意思/;
+  // 好評裡也會夾帶抱怨：逐句分開看，回覆才對得上內容
+  function aspects(text) {
+    const count = new Map(); let gripe = ''; let loose = false;
+    const parts = text.replace(/不但|不只是/g, '不只').replace(/雖然([^，。！？\n]*)，但/g, '雖然$1但').split(/[，。！？；\n]/)
+      .flatMap((c) => (NOT_GRIPE.test(c) ? [c] : c.split(/(?=但|不過|可惜|只是)/))).map((c) => c.trim()).filter(Boolean);
+    for (const c of parts) {
+      const on = TOPICS.filter(([, re]) => re.test(c)).map(([t]) => t);
+      if (!NOT_GRIPE.test(c) && (GRIPE.test(c) || /^但/.test(c))) { if (on.length) gripe = gripe || on[0]; else loose = true; } else on.forEach((t) => count.set(t, (count.get(t) || 0) + 1));
+    }
+    return { praise: [...count].sort((a, b) => b[1] - a[1]).map(([t]) => t), gripe: gripe || (loose ? '其他' : '') };
+  }
+  function replyFor(r, ver = 0) {
     const { sentiment, label: lab, topics, urgent } = r.analysis; const has = (t) => topics.includes(t); const end = `— ${STORE.sign}`;
     if (sentiment === 'positive') {
-      const open = has('餐點口味') ? '謝謝您喜歡我們的餐點 😊 ' : has('環境衛生') ? '謝謝您喜歡店裡的環境 😊 ' : has('服務') ? '謝謝您感受到我們的用心 😊 ' : '謝謝您來用餐並留下評論 😊 ';
-      return open + (lab === '好評' ? '看到這樣的回饋，是我們每天早起備料的動力。' : '也謝謝您提出的建議，我們已經跟夥伴討論，會持續調整。') + `期待下次再見！${end}`;
+      if (ver === 0) {
+        const open = has('餐點口味') ? '謝謝您喜歡我們的餐點 😊 ' : has('環境衛生') ? '謝謝您喜歡店裡的環境 😊 ' : has('服務') ? '謝謝您感受到我們的用心 😊 ' : '謝謝您來用餐並留下評論 😊 ';
+        return open + (lab === '好評' ? '看到這樣的回饋，是我們每天早起備料的動力。' : '也謝謝您提出的建議，我們已經跟夥伴討論，會持續調整。') + `期待下次再見！${end}`;
+      }
+      const { praise, gripe } = aspects(r.text); const thanks = (THANKS[praise[0]] || THANKS.其他)[ver - 1];
+      if (ver === 1) {
+        const both = praise.slice(0, 2).sort().join() === ['餐點口味', '服務'].sort().join();
+        const when = gripe === '等候時間' && /假日|週末|週六|週日/.test(r.text) ? '假日' : '';
+        return `您好，感謝您特地留下評論。${both ? '您對餐點和服務的肯定，我們會轉達給每一位夥伴。' : thanks}${gripe ? when + NOTED[gripe][0] : ''}歡迎您再次光臨。${end}`;
+      }
+      return gripe ? `謝謝您的回饋 🙌 ${NOTED[gripe][1]}下次見！${end}` : `謝謝您的好評 🙌 ${thanks}下次見！${end}`;
     }
     if (sentiment === 'neutral') {
-      const mid = has('價格') ? '價格和份量的部分，我們會一起檢討。' : has('停車交通') ? '附近停車確實比較不方便，我們會把建議的停車位置寫進店家資訊。' : '我們會繼續把餐點和服務做得更穩定。';
-      return `您好，謝謝您來用餐，也謝謝您告訴我們真實的感受。${mid}希望下次能讓您更滿意。${end}`;
+      if (ver === 0) {
+        const mid = has('價格') ? '價格和份量的部分，我們會一起檢討。' : has('停車交通') ? '附近停車確實比較不方便，我們會把建議的停車位置寫進店家資訊。' : '我們會繼續把餐點和服務做得更穩定。';
+        return `您好，謝謝您來用餐，也謝謝您告訴我們真實的感受。${mid}希望下次能讓您更滿意。${end}`;
+      }
+      const n = topics.map((t) => NOUN[t]); const list = n.length > 1 ? n.slice(0, -1).join('、') + '和' + n[n.length - 1] : n[0];
+      return ver === 1 ? `您好，感謝您提供意見。${list ? `您提到的${list}，我們會列入檢討。` : '這次沒能讓您留下深刻的印象，我們會繼續努力。'}期待下次能為您帶來更好的用餐經驗。${end}`
+        : `謝謝您說出真實的感受 🙏 ${list ? `${list}我們記下來了。` : '我們會再努力。'}希望下次能讓您更喜歡。${end}`;
     }
-    const why = urgent ? '您好，用餐時發生這樣的狀況，真的非常抱歉。我們會立刻檢查備餐流程，並和當天的夥伴確認處理方式。'
-      : has('等候時間') ? '您好，讓您等候太久，真的很抱歉。尖峰時段的出餐流程我們正在重新安排。'
-        : has('環境衛生') ? '您好，店裡的環境讓您不舒服，真的很抱歉。我們會加強每個時段的清潔。'
-          : has('餐點口味') ? '您好，這次的餐點沒有讓您滿意，真的很抱歉。我們會和廚房確認並調整。'
-            : '您好，這次沒有讓您滿意，真的很抱歉。我們會確認當時的狀況並改進。';
-    return `${why}如果願意，歡迎透過【待補：聯絡方式】告訴我們更多細節。希望有機會讓您再感受一次。${end}`;
+    const about = urgent ? 'urgent' : has('等候時間') && /外送/.test(r.text) ? '外送' : ['等候時間', '環境衛生', '餐點口味'].find(has) || (/做成|做錯|送錯|給錯|漏[掉了給]|少給/.test(r.text) ? '點錯餐' : has('服務') ? '服務' : '其他');
+    const close = [`如果願意，歡迎透過${CONTACT}告訴我們更多細節。${urgent ? '希望還有機會好好為您服務。' : '希望有機會讓您再感受一次。'}`, `方便的話，請透過${CONTACT}提供用餐日期，讓我們進一步了解。期待有機會再次為您服務。`, '希望還有機會為您好好做一份早午餐。'];
+    return SORRY[about][ver] + close[ver] + end;
   }
   const SAMPLE = [
     [1, 5, '2026-12-15', '蛋餅皮很酥，醬料是自己調的很香，老闆娘超親切，每天上班前都來買。'], [2, 4, '2026-12-13', '鐵板麵好吃，份量也夠，不過假日出餐有點慢，等了快 20 分鐘。'],
@@ -348,7 +403,7 @@
   }
   const reviews = (method, path, q, body) => {
     const db = reviewsBox.get(); const done = (r = {}) => { reviewsBox.save(); return r; };
-    if (path === 'state') return { store: STORE, notifications: db.notifications, reviews: db.reviews, months: monthsOf(db) };
+    if (path === 'state') return { store: STORE, notifications: db.notifications, reviews: db.reviews.map((r) => ({ ...r, draftLabel: verLabel(r) })), months: monthsOf(db) };
     if (path === 'report') return report(db, q.get('month'));
     if (path === 'reset') { reviewsBox.reset(); return done(); }
     if (path === 'import') return done(importReviews(db, body.csv));
@@ -358,7 +413,7 @@
     }
     if (path === 'replies.csv') return file(toCsv([['評論者', '日期', '星等', '評論內容', '已核准回覆'], ...db.reviews.filter((r) => r.status === 'approved').map((r) => [r.author, r.date, r.rating, r.text, r.approved])]), '已核准回覆.csv', 'text/csv;charset=utf-8');
     const [id, act] = path.split('/'); const r = db.reviews.find((x) => x.id === id) || fail('找不到這則評論', 404);
-    if (act === 'draft') { Object.assign(r, { status: 'drafted', draft: replyFor(r), draftSource: 'template' }); return done({ note: '示範版使用內建範本產生' }); }
+    if (act === 'draft') { r.ver = r.draft ? (verOf(r) + 1) % VERSIONS.length : 0; Object.assign(r, { status: 'drafted', draft: replyFor(r, r.ver), draftSource: 'template' }); return done({ note: verLabel(r) }); }
     if (act === 'approve') { const t = clip(body.text, 2000); if (!t) fail('回覆內容是空的'); r.draft = t; reviewsBox.save(); mustBeClean(t, '核准'); Object.assign(r, { status: 'approved', approved: t, approvedAt: now() }); return done(); }
     if (act === 'skip') { r.status = 'skipped'; return done(); }
     if (act === 'reopen') { r.draft = r.approved || r.draft; r.status = r.draft ? 'drafted' : 'new'; delete r.approved; delete r.approvedAt; return done(); }

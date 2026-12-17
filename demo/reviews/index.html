@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
 <head>
-<script src="../shop-backend.js"></script>
+<script src="../shop-backend.js?v=2"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -542,7 +542,7 @@ function card(r) {
     ${editable ? `${r.draft ? `<textarea data-k="draft">${esc2(r.draft)}</textarea><div class="chk"></div>` : ""}
       <div class="actions" style="margin-top:6px"><button class="btn small ${r.draft ? "ghost" : ""}" data-act="draft">${r.draft ? "重新產生草稿" : "產生回覆草稿"}</button>
       ${r.draft ? '<button class="btn small mint" data-act="approve">核准這則回覆</button><button class="btn small ghost" data-act="copy">複製</button>' : ""}
-      <button class="btn small ghost" data-act="skip">不回覆</button><span class="src">${r.draftSource ? r.draftSource === "claude" ? "草稿來源：Claude" : "草稿來源：內建範本" : ""}</span></div>` : ""}
+      <button class="btn small ghost" data-act="skip">不回覆</button><span class="src">${r.draftSource ? r.draftSource === "claude" ? "草稿來源：Claude" : `草稿來源：內建範本・${r.draftLabel}` : ""}</span></div>` : ""}
     ${r.status === "skipped" ? '<div class="actions"><button class="btn small ghost" data-act="reopen">改為要回覆</button></div>' : ""}
   </div>`;
 }
