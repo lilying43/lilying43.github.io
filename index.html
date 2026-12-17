@@ -181,6 +181,7 @@ h3{margin:0;font:900 clamp(22px,2.4vw,28px)/1.2 var(--sans)}
 .p-dl dd b{color:var(--brand)}
 .more-h{margin:clamp(40px,5vw,64px) 0 20px;font-size:clamp(20px,2vw,24px);scroll-margin-top:84px}
 .c-list{display:flex;flex-wrap:wrap;gap:12px}
+.cid{font-weight:500}.cid:not(:empty){margin-left:8px}
 .pf-gas{margin:0}.pf-gas .demo{margin:0}
 @media(max-width:600px){.p-dl div{grid-template-columns:3.4em minmax(0,1fr);gap:10px}}
 </style>
@@ -206,8 +207,8 @@ var SITE_CONFIG = {
   },
   contact: {
     email: 'lilying0403tu@gmail.com',
-    line: '',
-    instagram: '',
+    line: 'https://line.me/ti/p/~gggn892',  // 個人 LINE；之後換成官方帳號也只改這行
+    instagram: 'https://www.instagram.com/ying_43_pingu/',
     form: ''
   }
 };
@@ -442,12 +443,12 @@ var SITE_CONFIG = {
 <section class="sec contact" id="contact">
   <div class="wrap">
     <div class="c-grid">
-      <div><h2>聯絡我</h2><p class="c-sub">想聊聊你的店或團隊能怎麼用 AI 做出自己的工具，歡迎透過下面的管道找我。</p></div>
+      <div><h2>聯絡我</h2><p class="c-sub">有任何意見都可以提供，有需求也可以討論！<br>想聊聊你的店或團隊能怎麼用 AI 做出自己的工具，歡迎找我。</p></div>
       <div class="mail">
         <a class="addr" id="addr" data-contact="email" href="#" hidden></a>
         <div class="c-list">
-          <a class="btn solid" data-contact="line" href="#" target="_blank" rel="noopener" hidden>LINE 官方帳號</a>
-          <a class="btn solid" data-contact="instagram" href="#" target="_blank" rel="noopener" hidden>Instagram</a>
+          <a class="btn solid" data-contact="line" href="#" target="_blank" rel="noopener" hidden>LINE <span class="cid"></span></a>
+          <a class="btn solid" data-contact="instagram" href="#" target="_blank" rel="noopener" hidden>IG <span class="cid"></span></a>
           <a class="btn solid" data-contact="form" href="#" target="_blank" rel="noopener" hidden>填寫需求表</a>
         </div>
         <p class="note c-empty" hidden>聯絡管道整理中，很快就會放上來。</p>
@@ -479,7 +480,11 @@ var SITE_CONFIG = {
     const k = a.dataset.contact, v = String(K[k] || '').trim();
     if (k === 'email') {
       if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { a.href = 'mailto:' + v; a.textContent = v; a.hidden = false; shown++; }
-    } else if (ok(v)) { a.href = v; a.hidden = false; shown++; }
+    } else if (ok(v)) {
+      a.href = v; a.hidden = false; shown++;
+      const cid = a.querySelector('.cid'), id = v.replace(/\/+$/, '').split('/').pop();
+      if (cid) cid.textContent = k === 'instagram' ? '@' + id : /^[~@]/.test(id) ? id.replace('~', '') : '';
+    }
   }
   if (!shown) document.querySelector('.c-empty').hidden = false;
 }
