@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<script src="../shop-backend.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='10' height='10' rx='3' fill='%236f88a8'/%3E%3C/svg%3E">
+<title>代購／團購毛利計算器｜小店 AI 自動化（範例）</title>
+<style>
+ 
+:root{
+  --bg:#f6f2ea; --card:#fffdf9; --line:#e4ddd0; --ink:#3d4757; --muted:#7d8796;
+  --blue:#6f86a3; --blue-d:#566c88; --blue-soft:#e6ecf3; --mint:#9fcfbd; --mint-d:#5f9e86; --mint-soft:#e5f3ed;
+  --warn:#c48a6a; --warn-soft:#f7ebe3; --red:#c0504d; --red-soft:#fbe7e6; --amber:#b8860b; --amber-soft:#fbf1d6;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei","WenQuanYi Zen Hei",sans-serif}
+a{color:var(--blue-d)}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 14px 48px}
+.wrap.narrow{max-width:780px}
+h1{font-size:22px;margin:6px 0 4px;font-weight:700;letter-spacing:.02em}
+h2{font-size:17px;margin:0 0 10px;font-weight:650;display:flex;align-items:center;gap:8px}
+h2 .no{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;flex:none}
+h3{font-size:15.5px;margin:0 0 6px;font-weight:650}
+.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+
+ 
+.topnav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.topnav .in{max-width:1100px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.topnav .brand{font-weight:700;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:8px}
+.topnav .brand i{display:inline-block;width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,var(--blue),var(--mint))}
+.topnav nav{display:flex;gap:4px;flex-wrap:wrap}
+.topnav nav a{text-decoration:none;color:var(--muted);padding:4px 10px;border-radius:999px;font-size:13.5px}
+.topnav nav a.on{background:var(--blue-soft);color:var(--blue-d);font-weight:600}
+.demo-flag{margin-left:auto;font-size:12px;background:var(--amber-soft);color:#7a5a07;border-radius:999px;padding:3px 10px}
+
+section.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid .full{grid-column:1/-1}
+label.f{min-width:0;display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
+label.f span.l{color:var(--ink)}
+input[type=number],input[type=text],input[type=email],input[type=tel],input[type=date],input[type=time],input[type=search],select,textarea{
+  width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:38px}
+textarea{min-height:120px;resize:vertical;line-height:1.6}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue-soft);border-color:var(--blue)}
+.hint{font-size:12.5px;color:var(--muted);margin:4px 0 0}
+.note{background:var(--blue-soft);border-radius:8px;padding:8px 10px;font-size:13px;color:#4d5d73;margin-top:10px}
+.note.warn{background:var(--warn-soft);color:#7d5236}
+
+.btn{font:inherit;font-size:14px;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:8px;padding:7px 14px;cursor:pointer;min-height:36px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--blue-d)}
+.btn.ghost{background:#fff;color:var(--blue-d)}
+.btn.ghost:hover{background:var(--blue-soft)}
+.btn.mint{background:var(--mint-d);border-color:var(--mint-d)}
+.btn.danger{background:#fff;color:var(--red);border-color:#e3b3b1}
+.btn.small{font-size:12.5px;padding:3px 9px;min-height:28px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th{text-align:left;color:var(--muted);font-weight:600;font-size:12.5px;border-bottom:1px solid var(--line);padding:6px 6px}
+table.t td{border-bottom:1px dashed var(--line);padding:6px 6px;vertical-align:top}
+table.t td.num,table.t th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll-x{overflow-x:auto}
+
+.badge{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;background:var(--blue-soft);color:var(--blue-d);white-space:nowrap}
+.badge.good{background:var(--mint-soft);color:#3c7a63}
+.badge.bad{background:var(--red-soft);color:var(--red)}
+.badge.mid{background:var(--amber-soft);color:#7a5a07}
+.badge.gray{background:#eee;color:#666}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.kpi .k{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi .v.pos{color:var(--mint-d)} .kpi .v.neg{color:var(--red)}
+
+ 
+mark.risk{border-radius:3px;padding:0 2px}
+mark.risk.red{background:var(--red-soft);color:var(--red);text-decoration:underline wavy var(--red);text-underline-offset:3px}
+mark.risk.amber{background:var(--amber-soft);color:#7a5a07}
+.checked-text{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px;line-height:1.75}
+.check-sum{font-size:13px;margin-top:6px}
+.check-sum.ok{color:var(--mint-d)} .check-sum.bad{color:var(--red)} .check-sum.mid{color:#7a5a07}
+.src{font-size:12px;color:var(--muted)}
+
+ 
+.hero{background:linear-gradient(135deg,#fff 0%,var(--blue-soft) 100%);border:1px solid var(--line);border-radius:16px;padding:22px 20px;margin-bottom:14px}
+.hero h1{font-size:26px}
+.hero .lead{font-size:16px;color:#4d5d73;margin:6px 0 14px}
+.pains{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.pain{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.pain b{display:block;margin-bottom:4px}
+ul.tight{margin:6px 0;padding-left:20px} ul.tight li{margin:3px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+ 
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.flow .step{flex:1 1 140px;background:#fff;border:1.5px solid var(--blue);border-radius:10px;padding:8px 10px;position:relative;min-width:130px}
+.flow .step.human{border-color:var(--mint-d);background:var(--mint-soft)}
+.flow .step.auto{border-style:solid}
+.flow .step .n{font-size:11px;color:var(--muted)}
+.flow .step b{display:block;font-size:14px}
+.flow .step small{display:block;color:var(--muted);font-size:12px;line-height:1.45;margin-top:2px}
+.flow .arrow{align-self:center;color:var(--blue);font-weight:700}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px;border:1.5px solid var(--blue);background:#fff}
+.legend span.h::before{border-color:var(--mint-d);background:var(--mint-soft)}
+
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}
+.shots figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.shots img{width:100%;display:block;border-bottom:1px solid var(--line)}
+.shots figcaption{font-size:13px;padding:8px 10px;color:var(--muted)}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#333c;color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;z-index:99;pointer-events:none;opacity:0;transition:opacity .2s}
+.toast.on{opacity:1}
+footer.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:20px}
+.empty{color:var(--muted);text-align:center;padding:18px;font-size:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+
+@media (max-width:720px){
+  .grid,.grid.g3,.grid.g4,.cols{grid-template-columns:1fr}
+  .flow .arrow{display:none}
+  .hero h1{font-size:22px}
+}
+@media print{
+  .topnav,.no-print{display:none!important}
+  body{background:#fff}
+  section.panel{break-inside:avoid;border-color:#ccc}
+}
+</style>
+<style>
+:root{
+  --bg:#f6f2ea;           
+  --card:#fffdf9;
+  --line:#e4ddd0;
+  --ink:#3d4757;
+  --muted:#7d8796;
+  --blue:#6f86a3;         
+  --blue-soft:#e6ecf3;
+  --mint:#9fcfbd;         
+  --mint-soft:#e5f3ed;
+  --warn:#c48a6a;
+  --warn-soft:#f7ebe3;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:20px;margin:6px 0 2px;font-weight:650;letter-spacing:.02em}
+.ver{color:var(--muted);font-size:12.5px;margin:0 0 14px}
+h2{font-size:16.5px;margin:0 0 10px;font-weight:650;display:flex;align-items:center;gap:8px}
+h2 .no{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px}
+h3{font-size:15.5px;margin:0;font-weight:650}
+section.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.grid .full{grid-column:1/-1}
+.grid .wide{grid-column:1/-1}
+label.f{min-width:0;display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
+label.f span.l{color:var(--ink)}
+input[type=number],input[type=text],select{width:100%;font:inherit;font-size:16px;color:var(--ink);
+  background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:38px}
+input:focus,select:focus{outline:2px solid var(--blue-soft);border-color:var(--blue)}
+.inrow{display:flex;gap:6px}
+.inrow>*{flex:1}
+.inrow>select{flex:0 0 88px}
+.hint{font-size:12.5px;color:var(--muted);margin:2px 0 0}
+.hint.warn{color:var(--warn)}
+.note{background:var(--blue-soft);border-radius:8px;padding:8px 10px;font-size:12.5px;color:#4d5d73;margin-top:10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{display:flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13.5px;color:var(--ink);cursor:pointer}
+.seg input{margin:0;accent-color:var(--blue)}
+.result{background:var(--mint-soft);border-radius:10px;padding:12px;margin-top:12px}
+.big{font-size:24px;font-weight:700;letter-spacing:.01em}
+.big small{font-size:13px;font-weight:500;color:var(--muted)}
+table.bd{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+table.bd td{padding:3px 0;border-bottom:1px dashed #cfe3da}
+table.bd td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.bd tr:last-child td{border-bottom:0}
+.toggles{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.toggles label{display:flex;align-items:center;gap:6px;background:var(--blue-soft);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
+.toggles input{accent-color:var(--blue)}
+.cards{display:grid;grid-template-columns:1fr;gap:12px}
+.pcard{min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:12px;background:#fff}
+.pcard header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.pcard header .tag{font-size:11.5px;color:var(--muted)}
+.pcard .opt{margin-top:10px}
+.pcard .opt>.t{font-size:13px;color:var(--ink);margin-bottom:5px}
+details{margin-top:10px}
+details summary{cursor:pointer;font-size:13px;color:var(--blue)}
+.out{margin-top:12px;background:var(--bg);border-radius:10px;padding:10px 12px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi .k{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi .v.neg{color:var(--warn)}
+.kpi .v.pos{color:#3f8c72}
+.suggest{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:13.5px}
+.suggest b{font-size:16px}
+.btn{font:inherit;font-size:14.5px;border:0;border-radius:9px;padding:9px 14px;cursor:pointer;background:var(--blue);color:#fff}
+.btn.ghost{background:transparent;color:var(--blue);border:1px solid var(--blue)}
+.btn.small{font-size:12.5px;padding:4px 9px}
+.btn.del{background:transparent;color:var(--warn);border:1px solid #e3c7b6}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#copyMsg{font-size:13px;color:#3f8c72}
+#fxBox{grid-column:1/-1;background:var(--mint-soft);border-radius:10px;padding:8px 10px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+#fxBox .st{flex:1 1 260px;color:#3d5a4f}
+#fxBox.offline{background:var(--warn-soft)} #fxBox.offline .st{color:#7d5236}
+#fxBox select{width:auto;min-height:30px;font-size:13px;padding:3px 6px}
+#batchTbl input{min-height:32px;font-size:14px;padding:4px 6px}
+#batchTbl td{padding:4px 4px}
+#batchTbl .nm{min-width:130px}
+#batchTbl .tight{width:86px}
+#batchTbl tr.warnrow td{background:var(--warn-soft)}
+.pkgwarn{margin-top:8px}
+footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:18px}
+.empty{color:var(--muted);font-size:13.5px;padding:8px 0}
+@media (min-width:760px){
+  .wrap{padding:24px 20px 48px}
+  h1{font-size:23px}
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .grid .wide{grid-column:auto}
+  .cards{grid-template-columns:1fr 1fr}
+}
+@media (min-width:1040px){
+  .cards.many{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+<style>#fxBasis{display:none}</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>代購／團購毛利計算器</h1>
+  <p class="ver">2026-12 版本 · 匯率每天自動更新（<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>）· 計算都在你的瀏覽器完成</p>
+
+  
+  <section class="panel" id="landedPanel">
+    <h2><span class="no">1</span>到岸成本</h2>
+    <div class="grid">
+      <label class="f"><span class="l">商品外幣單價</span>
+        <input type="number" id="unitPrice" inputmode="decimal" min="0" step="any" value="1500"></label>
+      <label class="f"><span class="l">數量（件）</span>
+        <input type="number" id="qty" inputmode="numeric" min="1" step="1" value="10"></label>
+      <label class="f"><span class="l">幣別</span>
+        <select id="currency">
+          <option value="JPY">JPY 日圓</option>
+          <option value="KRW">KRW 韓元</option>
+          <option value="USD">USD 美元</option>
+          <option value="EUR">EUR 歐元</option>
+          <option value="CNY">CNY 人民幣</option>
+          <option value="HKD">HKD 港幣</option>
+          <option value="GBP">GBP 英鎊</option>
+          <option value="AUD">AUD 澳幣</option>
+          <option value="SGD">SGD 新加坡幣</option>
+          <option value="THB">THB 泰銖</option>
+        </select></label>
+      <label class="f"><span class="l">匯率（1 外幣 = ? NT$）</span>
+        <input type="number" id="fxRate" inputmode="decimal" min="0" step="any" value="0.21"></label>
+      <label class="f"><span class="l">刷卡匯差 %</span>
+        <input type="number" id="fxSpread" inputmode="decimal" min="0" step="any" value="0"></label>
+      <label class="f"><span class="l">海外手續費 %</span>
+        <input type="number" id="fxFee" inputmode="decimal" min="0" step="any" value="1.5"></label>
+      <div id="fxBox"><span class="st" id="fxStatus">匯率讀取中…</span>
+        <label><input type="checkbox" id="fxAuto" checked> 自動帶入</label>
+        <select id="fxBasis" aria-label="匯率基準"><option value="spotSell">即期賣出（刷卡／匯款）</option><option value="cashSell">現金賣出（換現鈔）</option></select>
+        <button class="btn small ghost" type="button" id="fxRefresh">重新抓取</button></div>
+      <p class="hint full">刷卡實際匯率通常比這裡的國際中價再貴一點，所以下面保留「刷卡匯差」和「海外手續費」兩格；以帳單為準。</p>
+
+      <label class="f wide"><span class="l">國際運費（本批總額）</span>
+        <span class="inrow">
+          <input type="number" id="intlShip" inputmode="decimal" min="0" step="any" value="1200">
+          <select id="intlShipCur"><option value="TWD">NT$</option><option value="FX">外幣</option></select>
+        </span></label>
+      <label class="f"><span class="l">集運費（NT$，本批總額）</span>
+        <input type="number" id="consol" inputmode="decimal" min="0" step="any" value="0"></label>
+      <label class="f wide"><span class="l">運費分攤方式</span>
+        <select id="allocMode">
+          <option value="avg">本批全是這個商品（平均分攤）</option>
+          <option value="weight">與其他商品同箱（依重量分攤）</option>
+        </select></label>
+      <label class="f wOnly"><span class="l">整箱總重（kg）</span>
+        <input type="number" id="totalW" inputmode="decimal" min="0" step="any" value="5"></label>
+      <label class="f wOnly"><span class="l">本商品單件重量（kg）</span>
+        <input type="number" id="unitW" inputmode="decimal" min="0" step="any" value="0.2"></label>
+      <p class="hint full wOnly" id="shareHint"></p>
+
+      <label class="f"><span class="l">關稅稅率 %</span>
+        <input type="number" id="dutyRate" inputmode="decimal" min="0" step="any" value="0"></label>
+      <label class="f"><span class="l">營業稅稅率 %</span>
+        <input type="number" id="vatRate" inputmode="decimal" min="0" step="any" value="0"></label>
+      <label class="f"><span class="l">包材（NT$ / 每件）</span>
+        <input type="number" id="pack" inputmode="decimal" min="0" step="any" value="10"></label>
+      <label class="f"><span class="l">其他費用（NT$，本批總額）</span>
+        <input type="number" id="other" inputmode="decimal" min="0" step="any" value="0"></label>
+    </div>
+    <div class="note" id="taxNote">台灣進口完稅價格 NT$2,000 以下多數可免稅，但請以海關規定為準。</div>
+
+    <div class="result">
+      <div class="big" id="landedOut">—</div>
+      <table class="bd" id="landedTable"></table>
+    </div>
+  </section>
+
+  
+  <section class="panel">
+    <h2><span class="no">2</span>平台毛利並排</h2>
+    <div class="toggles">
+      <label><input type="checkbox" id="on_shopee" checked> 蝦皮</label>
+      <label><input type="checkbox" id="on_ruten" checked> 露天</label>
+      <label><input type="checkbox" id="on_pinkoi" checked> Pinkoi</label>
+      <label><input type="checkbox" id="on_custom" checked> 自訂平台</label>
+    </div>
+    <div class="grid" style="margin-bottom:12px">
+      <label class="f"><span class="l">目標毛利率 %（反推建議售價）</span>
+        <input type="number" id="target" inputmode="decimal" min="0" max="99" step="any" value="30"></label>
+      <p class="hint" style="grid-column:span 2;align-self:end">毛利率 = 每件毛利 ÷ 商品售價。建議售價為達到目標的最低整數價。</p>
+    </div>
+
+    <div class="cards" id="cards">
+      
+      <div class="pcard" data-p="shopee" id="card_shopee">
+        <header><h3>蝦皮</h3><span class="tag">2026/12/11 新制</span></header>
+        <div class="grid">
+          <label class="f"><span class="l">售價（NT$/件）</span><input type="number" data-k="price" inputmode="decimal" min="0" step="any" value="590"></label>
+          <label class="f"><span class="l">成交手續費 %</span><input type="number" data-k="comm" inputmode="decimal" min="0" step="any" value="6"></label>
+        </div>
+        <p class="hint">成交手續費依品類而異，以蝦皮官方費率表為準。金流與系統處理費 2.5% 以（成交金額＋運費）計。</p>
+        <div class="opt"><div class="t">免運專案</div>
+          <div class="seg">
+            <label><input type="radio" name="sp_fss" data-k="fss" value="p1" checked> 方案一 6.5%</label>
+            <label><input type="radio" name="sp_fss" data-k="fss" value="p2"> 方案二 每單 NT$65</label>
+            <label><input type="radio" name="sp_fss" data-k="fss" value="none"> 不參加</label>
+          </div>
+          <p class="hint">方案二：訂單成交金額 NT$99 以下改按 6.5% 計。</p>
+        </div>
+        <div class="opt"><div class="t">促銷檔期加收</div>
+          <div class="seg">
+            <label><input type="radio" name="sp_promo" data-k="promo" value="0" checked> 不參加</label>
+            <label><input type="radio" name="sp_promo" data-k="promo" value="4"> 一般賣家 +4%</label>
+            <label><input type="radio" name="sp_promo" data-k="promo" value="5"> 商城 +5%</label>
+          </div></div>
+        <div class="opt"><div class="t">預購</div>
+          <div class="seg">
+            <label><input type="radio" name="sp_pre" data-k="pre" value="0" checked> 否</label>
+            <label><input type="radio" name="sp_pre" data-k="pre" value="2"> 2%</label>
+            <label><input type="radio" name="sp_pre" data-k="pre" value="3"> 3%</label>
+          </div></div>
+        <div class="opt"><div class="t">蝦幣回饋</div>
+          <div class="seg">
+            <label><input type="radio" name="sp_coin" data-k="coin" value="0" checked> 不參加</label>
+            <label><input type="radio" name="sp_coin" data-k="coin" value="1.5"> 1.5%</label>
+            <label><input type="radio" name="sp_coin" data-k="coin" value="3"> 3%</label>
+          </div></div>
+        <details><summary>每單件數與運費</summary>
+          <div class="grid" style="margin-top:8px">
+            <label class="f"><span class="l">每單件數</span><input type="number" data-k="n" inputmode="numeric" min="1" step="1" value="1"></label>
+            <label class="f"><span class="l">買家付運費（NT$/單）</span><input type="number" data-k="shipIn" inputmode="decimal" min="0" step="any" value="60"></label>
+            <label class="f"><span class="l">賣家實付物流（NT$/單）</span><input type="number" data-k="shipOut" inputmode="decimal" min="0" step="any" value="60"></label>
+          </div></details>
+        <div class="out"></div>
+      </div>
+
+      
+      <div class="pcard" data-p="ruten" id="card_ruten">
+        <header><h3>露天</h3><span class="tag">交易服務費＋金流服務費</span></header>
+        <div class="grid">
+          <label class="f"><span class="l">售價（NT$/件）</span><input type="number" data-k="price" inputmode="decimal" min="0" step="any" value="590"></label>
+        </div>
+        <p class="hint">交易服務費 3%，單件上限 NT$400。</p>
+        <div class="opt"><div class="t">金流服務費</div>
+          <div class="seg">
+            <label><input type="radio" name="rt_pay" data-k="pay" value="1.5" checked> 一般 1.5%</label>
+            <label><input type="radio" name="rt_pay" data-k="pay" value="3"> 信用卡 12 期 3%</label>
+            <label><input type="radio" name="rt_pay" data-k="pay" value="0"> 不使用</label>
+          </div></div>
+        <details><summary>每單件數與運費</summary>
+          <div class="grid" style="margin-top:8px">
+            <label class="f"><span class="l">每單件數</span><input type="number" data-k="n" inputmode="numeric" min="1" step="1" value="1"></label>
+            <label class="f"><span class="l">買家付運費（NT$/單）</span><input type="number" data-k="shipIn" inputmode="decimal" min="0" step="any" value="60"></label>
+            <label class="f"><span class="l">賣家實付物流（NT$/單）</span><input type="number" data-k="shipOut" inputmode="decimal" min="0" step="any" value="60"></label>
+          </div></details>
+        <div class="out"></div>
+      </div>
+
+      
+      <div class="pcard" data-p="pinkoi" id="card_pinkoi">
+        <header><h3>Pinkoi</h3><span class="tag">(售價＋運費)×15%＋NT$15</span></header>
+        <div class="grid">
+          <label class="f"><span class="l">售價（NT$/件）</span><input type="number" data-k="price" inputmode="decimal" min="0" step="any" value="690"></label>
+        </div>
+        <div class="opt"><div class="seg">
+          <label><input type="checkbox" data-k="vat"> 服務費另加 5% 營業稅</label>
+        </div></div>
+        <details><summary>每單件數與運費</summary>
+          <div class="grid" style="margin-top:8px">
+            <label class="f"><span class="l">每單件數</span><input type="number" data-k="n" inputmode="numeric" min="1" step="1" value="1"></label>
+            <label class="f"><span class="l">買家付運費（NT$/單）</span><input type="number" data-k="shipIn" inputmode="decimal" min="0" step="any" value="70"></label>
+            <label class="f"><span class="l">賣家實付物流（NT$/單）</span><input type="number" data-k="shipOut" inputmode="decimal" min="0" step="any" value="70"></label>
+          </div></details>
+        <div class="out"></div>
+      </div>
+    </div>
+
+    <div id="customWrap" style="margin-top:12px">
+      <div class="cards" id="customCards"></div>
+      <div class="actions" style="margin-top:10px">
+        <button class="btn ghost" id="addCustom" type="button">＋ 新增自訂平台</button>
+        <span class="hint">例如 momo、賣貨便、官網金流，填 % 費率與每單固定費。</span>
+      </div>
+    </div>
+  </section>
+
+  
+  <section class="panel" id="batchPanel">
+    <h2><span class="no">3</span>批次試算（同一箱多個商品）</h2>
+    <p class="hint">匯率、刷卡費、國際運費、集運費、其他費用、稅率與包材沿用第 1 區；運費依「單件重量 × 數量」分攤（沒填重量就依貨價分攤）。可以直接從 Excel 複製「品名、外幣單價、數量、單件重量」四欄貼上。</p>
+    <div class="row" style="margin:10px 0">
+      <label class="f" style="flex:0 0 180px"><span class="l">以哪個平台估建議售價</span><select id="batchPlatform"></select></label>
+      <label class="f" style="flex:0 0 150px"><span class="l">標價尾數</span><select id="batchRound"><option value="9">尾數 9（如 589）</option><option value="0">尾數 0（如 590）</option><option value="1">不調整</option></select></label>
+      <span class="spacer"></span>
+      <button class="btn small ghost" type="button" id="batchAdd">＋ 新增一列</button>
+      <button class="btn small ghost" type="button" id="batchPaste">貼上 Excel／CSV</button>
+      <button class="btn small ghost" type="button" id="batchCSV">下載 CSV</button>
+      <button class="btn small danger" type="button" id="batchClear">清空</button>
+    </div>
+    <div class="scroll-x"><table class="t" id="batchTbl"><thead><tr>
+      <th>品名</th><th class="num">外幣單價</th><th class="num">數量</th><th class="num">單件重 kg</th>
+      <th class="num">每件到岸成本</th><th class="num">建議售價</th><th class="num">標價</th><th class="num">每件毛利</th><th class="num">毛利率</th><th></th>
+    </tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+    <div id="batchWarn" class="note pkgwarn" hidden></div>
+    <textarea id="batchPasteBox" hidden placeholder="從 Excel 複製四欄貼在這裡（品名、外幣單價、數量、單件重量），再按「匯入」" style="margin-top:8px"></textarea>
+    <div class="actions" id="batchPasteAct" hidden style="margin-top:6px"><button class="btn small" type="button" id="batchPasteGo">匯入</button><button class="btn small ghost" type="button" id="batchPasteCancel">取消</button></div>
+  </section>
+
+  
+  <section class="panel" id="listingPanel">
+    <h2><span class="no">4</span>一鍵產生上架文案草稿</h2>
+    <div class="grid">
+      <label class="f"><span class="l">商品（帶入價格）</span><select id="lsItem"></select></label>
+      <label class="f"><span class="l">發布在</span><select id="lsPlatform">
+        <option value="shopee">蝦皮</option><option value="ruten">露天</option><option value="pinkoi">Pinkoi</option>
+        <option value="group">團購（LINE 社群）</option><option value="custom">自有通路</option></select></label>
+      <label class="f"><span class="l">商品名稱</span><input type="text" id="lsName" placeholder="例：範例・北海道生乳餅乾 12 入"></label>
+      <label class="f"><span class="l">售價 NT$</span><input type="number" id="lsPrice" min="0" step="1"></label>
+      <label class="f"><span class="l">代購國家／產地</span><input type="text" id="lsOrigin" placeholder="例：日本"></label>
+      <label class="f"><span class="l">預計到貨（或出貨）</span><input type="text" id="lsEta" placeholder="例：14–21 天"></label>
+      <label class="f full"><span class="l">商品特色（逗號或換行分隔，只寫真實資訊）</span><textarea id="lsFeat" style="min-height:70px" placeholder="例：日本超商人氣款, 單片包裝方便分送, 賞味期限約 4 個月"></textarea></label>
+      <label class="f"><span class="l">規格</span><input type="text" id="lsSpec" placeholder="例：12 入／盒，約 180g"></label>
+      <label class="f"><span class="l">類型</span><select id="lsPre"><option value="1">代購／預購</option><option value="0">現貨</option></select></label>
+      <label class="f groupOnly"><span class="l">團購截止</span><input type="text" id="lsDeadline" placeholder="例：12/25 晚上 10 點"></label>
+      <label class="f groupOnly"><span class="l">成團件數</span><input type="number" id="lsMin" min="1" step="1" placeholder="例：20"></label>
+    </div>
+    <div class="actions" style="margin-top:10px">
+      <button class="btn" type="button" id="lsGo">產生文案草稿</button>
+      <span class="src" id="lsSrc"></span>
+    </div>
+    <div id="lsOutWrap" hidden style="margin-top:10px">
+      <textarea id="lsText" style="min-height:220px"></textarea>
+      <div id="lsCheck" style="margin-top:8px"></div>
+      <div class="actions" style="margin-top:8px"><button class="btn small" type="button" id="lsCopy">複製文案</button><span class="hint">這是草稿：請確認內容屬實、紅字改寫後再自行貼到平台。</span></div>
+    </div>
+  </section>
+
+  
+  <section class="panel">
+    <h2><span class="no">5</span>複製結果</h2>
+    <div class="actions">
+      <button class="btn" id="copyBtn" type="button">一鍵複製成文字</button>
+      <button class="btn ghost" id="resetBtn" type="button">清除並回到預設值</button>
+      <span id="copyMsg" aria-live="polite"></span>
+    </div>
+    <p class="hint">輸入內容只存在這台裝置的瀏覽器（localStorage），方便下次打開接著用。</p>
+  </section>
+
+  <footer>僅供參考，費率以各平台官方公告為準；匯率以銀行與帳單實際為準。範例資料皆為虛構。</footer>
+</div>
+
+<template id="customTpl">
+  <div class="pcard" data-p="custom">
+    <header>
+      <input type="text" data-k="name" value="自訂平台" aria-label="平台名稱" style="font-weight:650;max-width:60%">
+      <button class="btn small del" type="button" data-act="del">移除</button>
+    </header>
+    <div class="grid">
+      <label class="f"><span class="l">售價（NT$/件）</span><input type="number" data-k="price" inputmode="decimal" min="0" step="any" value="590"></label>
+      <label class="f"><span class="l">費率 %</span><input type="number" data-k="rate" inputmode="decimal" min="0" step="any" value="10"></label>
+      <label class="f"><span class="l">每單固定費 NT$</span><input type="number" data-k="fixed" inputmode="decimal" min="0" step="any" value="0"></label>
+    </div>
+    <div class="opt"><div class="t">費率計算基礎</div>
+      <div class="seg">
+        <label><input type="radio" data-k="base" value="price" checked> 成交金額</label>
+        <label><input type="radio" data-k="base" value="priceShip"> 成交金額＋運費</label>
+      </div></div>
+    <details><summary>每單件數與運費</summary>
+      <div class="grid" style="margin-top:8px">
+        <label class="f"><span class="l">每單件數</span><input type="number" data-k="n" inputmode="numeric" min="1" step="1" value="1"></label>
+        <label class="f"><span class="l">買家付運費（NT$/單）</span><input type="number" data-k="shipIn" inputmode="decimal" min="0" step="any" value="0"></label>
+        <label class="f"><span class="l">賣家實付物流（NT$/單）</span><input type="number" data-k="shipOut" inputmode="decimal" min="0" step="any" value="0"></label>
+      </div></details>
+    <div class="out"></div>
+  </div>
+</template>
+
+<script>
+(function(){
+"use strict";
+
+ 
+var $ = function(id){ return document.getElementById(id); };
+function val(el){ var v = parseFloat(el && el.value); return isFinite(v) ? v : 0; }
+function num(id){ return val($(id)); }
+function r0(x){ return Math.round(x + 1e-9); }              
+function fmt(x, d){
+  if (!isFinite(x)) return "—";
+  d = (d == null) ? (Math.abs(x - Math.round(x)) < 0.05 ? 0 : 1) : d;
+  return x.toLocaleString("zh-TW", {minimumFractionDigits:d, maximumFractionDigits:d});
+}
+function nt(x, d){ return (x < 0 ? "−NT$" : "NT$") + fmt(Math.abs(x), d); }
+function pct(x){ return isFinite(x) ? fmt(x * 100, 1) + "%" : "—"; }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+var DEFAULT_FX = {JPY:0.21, KRW:0.023, USD:32.5, EUR:34, CNY:4.5};
+
+ 
+function landed(){
+  var L = {
+    P: num("unitPrice"), Q: Math.max(1, Math.round(num("qty"))), cur: $("currency").value,
+    R: num("fxRate"), spread: num("fxSpread"), fee: num("fxFee"),
+    ship: num("intlShip"), shipCur: $("intlShipCur").value, consol: num("consol"),
+    mode: $("allocMode").value, totalW: num("totalW"), unitW: num("unitW"),
+    duty: num("dutyRate"), vat: num("vatRate"), pack: num("pack"), other: num("other")
+  };
+  var cardMul = 1 + (L.spread + L.fee) / 100;
+  L.goodsBase = L.P * L.Q * L.R;                    
+  L.goodsPaid = L.goodsBase * cardMul;              
+  L.shipBase  = L.shipCur === "FX" ? L.ship * L.R : L.ship;
+  L.shipPaid  = L.shipCur === "FX" ? L.shipBase * cardMul : L.shipBase;
+  L.share = 1;
+  if (L.mode === "weight" && L.totalW > 0) L.share = Math.min(1, (L.unitW * L.Q) / L.totalW);
+  L.shipAlloc   = L.shipPaid * L.share;
+  L.consolAlloc = L.consol * L.share;
+  L.dutiable = L.goodsBase + L.shipBase * L.share;  
+  L.dutyAmt = L.dutiable * L.duty / 100;
+  L.vatAmt  = (L.dutiable + L.dutyAmt) * L.vat / 100;
+  L.batch = L.goodsPaid + L.shipAlloc + L.consolAlloc + L.dutyAmt + L.vatAmt + L.other + L.pack * L.Q;
+  L.unit = L.batch / L.Q;
+  return L;
+}
+
+function renderLanded(L){
+  $("landedOut").innerHTML = "每件到岸成本 " + nt(L.unit, 1) + ' <small>（本批 ' + L.Q + " 件，共 " + nt(L.batch, 0) + "）</small>";
+  var q = L.Q, rows = [
+    ["商品（含匯差 " + fmt(L.spread) + "%、海外手續費 " + fmt(L.fee) + "%）", L.goodsPaid / q],
+    ["國際運費" + (L.share < 1 ? "（分攤 " + pct(L.share) + "）" : ""), L.shipAlloc / q],
+    ["集運費" + (L.share < 1 ? "（分攤 " + pct(L.share) + "）" : ""), L.consolAlloc / q],
+    ["關稅 " + fmt(L.duty) + "%", L.dutyAmt / q],
+    ["進口營業稅 " + fmt(L.vat) + "%", L.vatAmt / q],
+    ["包材", L.pack],
+    ["其他", L.other / q]
+  ];
+  $("landedTable").innerHTML = rows.map(function(r){
+    return "<tr><td>" + esc(r[0]) + "</td><td>" + nt(r[1], 1) + " / 件</td></tr>";
+  }).join("");
+  var tn = "完稅價格（貨價＋分攤國際運費）約 " + nt(L.dutiable, 0) + "。";
+  if (L.dutiable <= 2000) tn += "在 NT$2,000 以下，多數情況可免稅，但請以海關規定為準。";
+  else tn += "超過 NT$2,000，通常需課稅，請依商品稅則填入稅率（以海關規定為準）。";
+  if (L.mode === "weight") tn += " 免稅門檻看的是整個包裹，同箱商品要一起算。";
+  $("taxNote").textContent = tn;
+  $("taxNote").style.background = L.dutiable > 2000 && L.duty === 0 && L.vat === 0 ? "var(--warn-soft)" : "";
+  var w = document.querySelectorAll(".wOnly");
+  for (var i = 0; i < w.length; i++) w[i].style.display = L.mode === "weight" ? "" : "none";
+  $("shareHint").textContent = "本商品佔整箱重量 " + pct(L.share) + "，國際運費與集運費按此比例分攤。" +
+    (L.totalW > 0 && L.unitW * L.Q > L.totalW ? "（單件重量×數量超過整箱總重，已以 100% 計）" : "");
+}
+
+ 
+
+function platformFees(p, o, price, n, ship){
+  var amt = price * n, items = [];
+  if (p === "shopee"){
+    items.push(["成交手續費 " + fmt(o.comm) + "%", r0(amt * o.comm / 100)]);
+    items.push(["金流與系統處理費 2.5%（含運費）", r0((amt + ship) * 0.025)]);
+    if (o.fss === "p1") items.push(["免運專案 方案一 6.5%", r0(amt * 0.065)]);
+    else if (o.fss === "p2"){
+      if (amt <= 99) items.push(["免運專案 方案二（NT$99 以下按 6.5%）", r0(amt * 0.065)]);
+      else items.push(["免運專案 方案二 每單", 65]);
+    }
+    if (o.promo > 0) items.push(["促銷檔期 +" + fmt(o.promo) + "%", r0(amt * o.promo / 100)]);
+    if (o.pre > 0)   items.push(["預購 " + fmt(o.pre) + "%", r0(amt * o.pre / 100)]);
+    if (o.coin > 0)  items.push(["蝦幣回饋 " + fmt(o.coin) + "%", r0(amt * o.coin / 100)]);
+  } else if (p === "ruten"){
+    var per = Math.min(r0(price * 0.03), 400);
+    items.push(["交易服務費 3%（單件上限 400）" + (n > 1 ? " ×" + n : ""), per * n]);
+    if (o.pay > 0) items.push(["金流服務費 " + fmt(o.pay) + "%（含運費）", r0((amt + ship) * o.pay / 100)]);
+  } else if (p === "pinkoi"){
+    var svc = (amt + ship) * 0.15 + 15;
+    items.push(["服務費 (售價＋運費)×15%＋15", r0(svc)]);
+    if (o.vat) items.push(["服務費營業稅 5%", r0(svc * 1.05) - r0(svc)]);
+  } else if (p === "custom"){
+    var base = o.base === "priceShip" ? amt + ship : amt;
+    items.push([fmt(o.rate) + "% × " + (o.base === "priceShip" ? "(成交金額＋運費)" : "成交金額"), r0(base * o.rate / 100)]);
+    if (o.fixed) items.push(["每單固定費", o.fixed]);
+  }
+  var total = 0; for (var i = 0; i < items.length; i++) total += items[i][1];
+  return {items: items, total: total};
+}
+
+function evaluate(p, o, price, unitCost){
+  var n = o.n, ship = o.shipIn;
+  var f = platformFees(p, o, price, n, ship);
+  var revenue = price * n + ship;
+  var received = revenue - f.total;                       
+  var profitOrder = received - o.shipOut - unitCost * n;
+  var perItem = profitOrder / n;
+  return {fees: f, revenue: revenue, received: received, perItem: perItem,
+          margin: price > 0 ? perItem / price : NaN, n: n};
+}
+
+
+function suggest(p, o, unitCost, target){
+  if (!(target >= 0) || target >= 1) return {err: "目標毛利率需介於 0% 與 100% 之間"};
+  var ok = function(x){ return evaluate(p, o, x, unitCost).margin >= target - 1e-9; };
+  if (!ok(1e7)) return {err: "此費率結構下無法達到 " + fmt(target * 100, 1) + "% 毛利率"};
+  var LIMIT = 200000, start = null, firstBand = null;
+  for (var x = 1; x <= LIMIT; x++){
+    if (ok(x)){
+      if (start === null) start = x;
+      if (x > 100 && x - start >= 300) return {price: start, band: firstBand};
+    } else if (start !== null){
+      if (!firstBand) firstBand = [start, x - 1];
+      start = null;
+    }
+  }
+  if (start !== null) return {price: start, band: firstBand};
+  var lo = LIMIT, hi = 1e7;                                  
+  while (hi - lo > 1){ var m = Math.floor((lo + hi) / 2); if (ok(m)) hi = m; else lo = m; }
+  return {price: hi, band: firstBand};
+}
+
+ 
+function readCard(card){
+  var o = {}, els = card.querySelectorAll("[data-k]");
+  for (var i = 0; i < els.length; i++){
+    var e = els[i], k = e.getAttribute("data-k");
+    if (e.type === "radio"){ if (e.checked) o[k] = isNaN(parseFloat(e.value)) ? e.value : parseFloat(e.value); }
+    else if (e.type === "checkbox") o[k] = e.checked;
+    else if (e.type === "text") o[k] = e.value;
+    else o[k] = val(e);
+  }
+  o.n = Math.max(1, Math.round(o.n || 1));
+  o.shipIn = o.shipIn || 0; o.shipOut = o.shipOut || 0;
+  return o;
+}
+var NAMES = {shopee:"蝦皮", ruten:"露天", pinkoi:"Pinkoi"};
+function cardName(card, o){ var p = card.getAttribute("data-p"); return p === "custom" ? (o.name || "自訂平台") : NAMES[p]; }
+
+function activeCards(){
+  var list = [];
+  ["shopee","ruten","pinkoi"].forEach(function(p){
+    var c = $("card_" + p); c.style.display = $("on_" + p).checked ? "" : "none";
+    if ($("on_" + p).checked) list.push(c);
+  });
+  $("customWrap").style.display = $("on_custom").checked ? "" : "none";
+  if ($("on_custom").checked){
+    var cs = $("customCards").querySelectorAll(".pcard");
+    for (var i = 0; i < cs.length; i++) list.push(cs[i]);
+  }
+  return list;
+}
+
+ 
+var lastText = "";
+function update(){
+  var L = landed(); renderLanded(L);
+  var target = num("target") / 100;
+  var cards = activeCards();
+  $("cards").classList.toggle("many", ["shopee","ruten","pinkoi"].filter(function(p){ return $("on_"+p).checked; }).length >= 3);
+  var txt = [];
+  txt.push("台灣賣家到岸成本 × 多平台毛利試算（2026-12-15 版本）");
+  txt.push("");
+  txt.push("【到岸成本】");
+  txt.push("商品 " + L.cur + " " + fmt(L.P, 2).replace(/\.00$/, "") + " × " + L.Q + " 件，匯率 " + L.R + "，刷卡匯差 " + fmt(L.spread) + "%、海外手續費 " + fmt(L.fee) + "%");
+  txt.push("國際運費 " + (L.shipCur === "FX" ? L.cur + " " + fmt(L.ship) : nt(L.ship)) + "、集運費 " + nt(L.consol) +
+    (L.share < 1 ? "（依重量分攤 " + pct(L.share) + "）" : ""));
+  txt.push("關稅 " + fmt(L.duty) + "%、營業稅 " + fmt(L.vat) + "%（完稅價格約 " + nt(L.dutiable, 0) + "）、包材 " + nt(L.pack) + "/件、其他 " + nt(L.other));
+  txt.push("每件到岸成本：" + nt(L.unit, 1));
+
+  cards.forEach(function(card){
+    var p = card.getAttribute("data-p"), o = readCard(card), price = o.price || 0;
+    var out = card.querySelector(".out"), name = cardName(card, o);
+    var ev = evaluate(p, o, price, L.unit);
+    var sg = suggest(p, o, L.unit, target);
+    var perOrder = ev.n > 1 ? "（每單 " + ev.n + " 件）" : "";
+    var html = '<div class="kpis">' +
+      kpi("平台總扣費" + perOrder, nt(ev.fees.total, 0)) +
+      kpi("實收（含買家運費）", nt(ev.received, 0)) +
+      kpi("每件毛利", nt(ev.perItem, 1), ev.perItem < 0 ? "neg" : "pos") +
+      kpi("毛利率", pct(ev.margin), ev.margin < 0 ? "neg" : (ev.margin >= target ? "pos" : "")) +
+      "</div><table class=\"bd\">" +
+      ev.fees.items.map(function(it){ return "<tr><td>" + esc(it[0]) + "</td><td>" + nt(it[1], 0) + "</td></tr>"; }).join("") +
+      (o.shipOut ? "<tr><td>賣家實付物流</td><td>" + nt(o.shipOut, 0) + "</td></tr>" : "") +
+      "</table>";
+    var sgText;
+    if (sg.err) sgText = sg.err;
+    else {
+      sgText = "目標毛利率 " + fmt(target * 100, 1) + "% → 建議售價 NT$" + fmt(sg.price, 0);
+      if (sg.band) sgText += "（另：NT$" + fmt(sg.band[0], 0) + "–" + fmt(sg.band[1], 0) + " 區間也能達標）";
+    }
+    html += '<div class="suggest">' + (sg.err ? esc(sg.err) :
+      "目標毛利率 " + fmt(target * 100, 1) + "% → 建議售價 <b>NT$" + fmt(sg.price, 0) + "</b>" +
+      (sg.band ? '<div class="hint">另：NT$' + fmt(sg.band[0], 0) + "–" + fmt(sg.band[1], 0) + " 區間也能達標（蝦皮方案二 NT$99 以下改按 6.5% 的斷點）。</div>" : "")) + "</div>";
+    out.innerHTML = html;
+
+    txt.push("");
+    txt.push("【" + name + "】售價 " + nt(price) + "/件" + (ev.n > 1 ? "，每單 " + ev.n + " 件" : "") +
+      (o.shipIn || o.shipOut ? "，買家付運費 " + nt(o.shipIn) + "、賣家實付物流 " + nt(o.shipOut) : ""));
+    ev.fees.items.forEach(function(it){ txt.push("  " + it[0] + "：" + nt(it[1], 0)); });
+    txt.push("  平台總扣費 " + nt(ev.fees.total, 0) + "｜實收 " + nt(ev.received, 0) + "｜每件毛利 " + nt(ev.perItem, 1) + "｜毛利率 " + pct(ev.margin));
+    txt.push("  " + sgText);
+  });
+  if (!cards.length){ txt.push(""); txt.push("（未勾選任何平台）"); }
+  txt.push("");
+  txt.push("僅供參考，費率以各平台官方公告為準，2026-12-15 版本");
+  lastText = txt.join("\n");
+  save();
+  if (window.__calc) window.__calc.onUpdate.forEach(function(fn){ try{ fn(L); }catch(e){ console.error(e); } });
+}
+function kpi(k, v, cls){ return '<div class="kpi"><div class="k">' + k + '</div><div class="v ' + (cls || "") + '">' + v + "</div></div>"; }
+
+ 
+var uid = 0;
+function addCustom(data){
+  var node = $("customTpl").content.firstElementChild.cloneNode(true);
+  var id = "c" + (++uid);
+  node.setAttribute("data-id", id);
+  var radios = node.querySelectorAll('input[type=radio]');
+  for (var i = 0; i < radios.length; i++) radios[i].name = "cb_" + id;
+  if (data) applyCard(node, data);
+  $("customCards").appendChild(node);
+  return node;
+}
+function applyCard(card, data){
+  var els = card.querySelectorAll("[data-k]");
+  for (var i = 0; i < els.length; i++){
+    var e = els[i], k = e.getAttribute("data-k");
+    if (!(k in data)) continue;
+    if (e.type === "radio") e.checked = String(data[k]) === e.value;
+    else if (e.type === "checkbox") e.checked = !!data[k];
+    else e.value = data[k];
+  }
+}
+function rawCard(card){
+  var o = {}, els = card.querySelectorAll("[data-k]");
+  for (var i = 0; i < els.length; i++){
+    var e = els[i], k = e.getAttribute("data-k");
+    if (e.type === "radio"){ if (e.checked) o[k] = e.value; }
+    else if (e.type === "checkbox") o[k] = e.checked;
+    else o[k] = e.value;
+  }
+  return o;
+}
+
+ 
+var KEY = "tw-landed-margin-v1";
+var IDS = ["unitPrice","qty","currency","fxAuto","fxBasis","fxRate","fxSpread","fxFee","intlShip","intlShipCur","consol","allocMode","totalW","unitW",
+           "dutyRate","vatRate","pack","other","target","on_shopee","on_ruten","on_pinkoi","on_custom"];
+var restoring = false;
+function save(){
+  if (restoring) return;
+  try{
+    var s = {f:{}, cards:{}, custom:[]};
+    IDS.forEach(function(id){ var e = $(id); s.f[id] = e.type === "checkbox" ? e.checked : e.value; });
+    ["shopee","ruten","pinkoi"].forEach(function(p){ s.cards[p] = rawCard($("card_" + p)); });
+    var cs = $("customCards").querySelectorAll(".pcard");
+    for (var i = 0; i < cs.length; i++) s.custom.push(rawCard(cs[i]));
+    localStorage.setItem(KEY, JSON.stringify(s));
+  }catch(e){}
+}
+function load(){
+  var s = null;
+  try{ s = JSON.parse(localStorage.getItem(KEY) || "null"); }catch(e){}
+  restoring = true;
+  if (s){
+    IDS.forEach(function(id){ if (id in s.f){ var e = $(id); if (e.type === "checkbox") e.checked = !!s.f[id]; else e.value = s.f[id]; } });
+    ["shopee","ruten","pinkoi"].forEach(function(p){ if (s.cards && s.cards[p]) applyCard($("card_" + p), s.cards[p]); });
+    (s.custom || []).forEach(function(c){ addCustom(c); });
+  } else {
+    addCustom({name:"momo", rate:"15", fixed:"0", base:"price"});
+  }
+  restoring = false;
+}
+
+ 
+var timer = null;
+function schedule(){ clearTimeout(timer); timer = setTimeout(update, 80); }
+document.addEventListener("input", schedule);
+document.addEventListener("change", function(e){
+  if (e.target.id === "currency" || e.target.id === "fxBasis" || (e.target.id === "fxAuto" && e.target.checked)) applyFx();
+  schedule();
+});
+$("addCustom").addEventListener("click", function(){ addCustom(); update(); });
+$("customCards").addEventListener("click", function(e){
+  if (e.target.getAttribute("data-act") === "del"){ e.target.closest(".pcard").remove(); update(); }
+});
+$("copyBtn").addEventListener("click", function(){
+  update();
+  var done = function(){ $("copyMsg").textContent = "已複製"; setTimeout(function(){ $("copyMsg").textContent = ""; }, 2000); };
+  var fallback = function(){
+    var ta = document.createElement("textarea"); ta.value = lastText; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ $("copyMsg").textContent = "複製失敗，請手動選取"; }
+    document.body.removeChild(ta);
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(lastText).then(done, fallback);
+  else fallback();
+});
+$("resetBtn").addEventListener("click", function(){
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  location.reload();
+});
+
+
+window.__calc = {landed: landed, platformFees: platformFees, evaluate: evaluate, suggest: suggest, text: function(){ return lastText; },
+  activeCards: activeCards, readCard: readCard, cardName: cardName, update: update, onUpdate: []};
+
+ 
+var FX = null;
+var BASIS_LABEL = {spotSell: "即期賣出", cashSell: "現金賣出"};
+function pick(r, basis){
+  if (!r) return null;
+  if (basis === "cashSell") return r.cashSell || r.spotSell || r.mid || null;
+  return r.spotSell || r.mid || r.cashSell || null;
+}
+function applyFx(){
+  if (!FX || !$("fxAuto").checked) { fxStatus(); return; }
+  var r = pick(FX.rates[$("currency").value], $("fxBasis").value);
+  if (r) $("fxRate").value = r;
+  fxStatus();
+}
+function fxStatus(){
+  var box = $("fxBox"), st = $("fxStatus");
+  if (!FX){ st.textContent = "匯率讀取中…"; return; }
+  var cur = $("currency").value, r = FX.rates[cur] || {};
+  var used = pick(r, $("fxBasis").value);
+  var t = FX.fetchedAt ? new Date(FX.fetchedAt).toLocaleString("zh-TW", {hour12:false}) : "";
+  var basisTxt = FX.kind === "bank" ? (r.spotSell ? BASIS_LABEL[$("fxBasis").value] : "現金賣出（此幣別無即期）") : "國際中價";
+  var s = "1 " + cur + " = NT$" + (used || "—") + "｜" + FX.label + "・" + basisTxt + (t ? "｜" + t + " 抓取" : "") + (FX.cached ? "（快取）" : "");
+  if (FX.source === "offline") s = "⚠ 連不上匯率來源，暫用" + FX.label + "：1 " + cur + " = NT$" + (used || "—");
+  else if (FX.stale) s = "⚠ 匯率來源暫時連不上，使用上次成功的資料｜" + s;
+  else if (FX.errors && FX.errors.length) s += "（主來源失敗，已改用備援）";
+  if (!$("fxAuto").checked) s = "手動匯率模式｜參考：" + s;
+  st.textContent = s;
+  box.classList.toggle("offline", FX.source === "offline" || !!FX.stale);
+}
+function loadFx(force){
+  $("fxStatus").textContent = "匯率讀取中…";
+  fetch("/api/margin/fx" + (force ? "?force=1" : "")).then(function(r){ return r.json(); }).then(function(d){
+    FX = d; applyFx(); update();
+  }).catch(function(){ $("fxStatus").textContent = "⚠ 匯率讀取失敗，請手動輸入匯率"; $("fxBox").classList.add("offline"); });
+}
+$("fxRefresh").addEventListener("click", function(){ loadFx(true); });
+
+load();
+update();
+loadFx(false);
+})();
+</script>
+<script type="module">
+// shared/compliance.js
+var RULES = [
+  // 醫療效能：食品、一般商品、餐飲都不能宣稱
+  {
+    level: "red",
+    group: "醫療效能",
+    reason: "一般商品／食品不得宣稱醫療效能",
+    words: [
+      "治療",
+      "治癒",
+      "根治",
+      "療效",
+      "消炎",
+      "殺菌",
+      "抗癌",
+      "防癌",
+      "降血壓",
+      "降血糖",
+      "降血脂",
+      "降膽固醇",
+      "預防疾病",
+      "改善失眠",
+      "治失眠",
+      "增強免疫力",
+      "提升免疫力",
+      "排毒",
+      "解毒",
+      "活血",
+      "補腎",
+      "壯陽",
+      "護肝",
+      "顧肝",
+      "減肥",
+      "瘦身",
+      "變瘦",
+      "會瘦",
+      "吃不胖",
+      "不發胖",
+      "不復胖",
+      "燃脂",
+      "消脂",
+      "溶脂",
+      "抑制食慾",
+      "幫助消化",
+      "改善便秘",
+      "降火",
+      "消腫",
+      "止痛",
+      "藥效"
+    ]
+  },
+  // 美容功效：沒有許可證明不要寫
+  {
+    level: "red",
+    group: "美容功效",
+    reason: "未經核可的美容功效宣稱",
+    words: [
+      "美白",
+      "淡斑",
+      "去斑",
+      "除皺",
+      "抗皺",
+      "抗老",
+      "逆齡",
+      "凍齡",
+      "回春",
+      "緊緻拉提",
+      "生髮",
+      "防掉髮",
+      "豐胸",
+      "瘦臉",
+      "小臉",
+      "去痘",
+      "消痘",
+      "毛孔消失",
+      "膠原蛋白增生",
+      "換膚"
+    ]
+  },
+  // 投資與金錢承諾
+  {
+    level: "red",
+    group: "投資承諾",
+    reason: "不提供投資建議或獲利保證",
+    words: [
+      "保證獲利",
+      "穩賺",
+      "穩賺不賠",
+      "保本",
+      "必漲",
+      "飆股",
+      "報酬率",
+      "年化報酬",
+      "投資建議",
+      "被動收入保證",
+      "躺著賺",
+      "財富自由",
+      "翻倍"
+    ]
+  },
+  // 超出服務範圍的話題（以 Unicode 跳脫寫，頁面與原始碼都不會出現這些字）
+  {
+    level: "red",
+    group: "超出服務範圍",
+    reason: "本服務不涉及此類商品或話題",
+    words: ["\u4fdd\u96aa", "\u4fdd\u55ae", "\u7406\u8ce0", "\u6295\u4fdd"]
+  },
+  // 絕對與誇大用語
+  {
+    level: "red",
+    group: "絕對用語",
+    reason: "絕對化或保證式用語容易被認定為誇大不實",
+    words: [
+      "最好",
+      "最強",
+      "最佳",
+      "最便宜",
+      "最低價",
+      "全台最低",
+      "最有效",
+      "最頂級",
+      "第一名",
+      "第一品牌",
+      "NO.1",
+      "No.1",
+      "唯一",
+      "百分之百",
+      "100%",
+      "保證",
+      "絕對",
+      "零風險",
+      "無副作用",
+      "永久有效",
+      "立即見效",
+      "一次見效"
+    ]
+  },
+  // 需要證據的說法：不能捏造
+  {
+    level: "amber",
+    group: "需有根據",
+    reason: "數字、排名、見證都要有真實來源，沒有就刪掉",
+    words: [
+      "好評如潮",
+      "萬人推薦",
+      "網友激推",
+      "銷售第一",
+      "銷量冠軍",
+      "回購率",
+      "滿意度",
+      "見證",
+      "親身實證",
+      "醫師推薦",
+      "專家推薦",
+      "營養師推薦",
+      "熱銷",
+      "秒殺",
+      "限量",
+      "原價"
+    ]
+  }
+];
+var CACHE = RULES.flatMap((r) => r.words.map((w) => ({ word: w, rule: r }))).sort((a, b) => b.word.length - a.word.length);
+function checkText(text) {
+  const s = String(text || "");
+  const hits = [];
+  const taken = new Array(s.length).fill(false);
+  for (const { word, rule } of CACHE) {
+    let from = 0;
+    const hay = /[A-Za-z]/.test(word) ? s.toLowerCase() : s;
+    const needle = /[A-Za-z]/.test(word) ? word.toLowerCase() : word;
+    while (true) {
+      const i = hay.indexOf(needle, from);
+      if (i < 0) break;
+      const end = i + needle.length;
+      let free = true;
+      for (let k = i; k < end; k++) if (taken[k]) {
+        free = false;
+        break;
+      }
+      if (free) {
+        for (let k = i; k < end; k++) taken[k] = true;
+        hits.push({ start: i, end, word: s.slice(i, end), level: rule.level, group: rule.group, reason: rule.reason });
+      }
+      from = end;
+    }
+  }
+  const re = /【待補[^】]*】/g;
+  let m;
+  while (m = re.exec(s)) {
+    hits.push({ start: m.index, end: m.index + m[0].length, word: m[0], level: "amber", group: "待補資料", reason: "送出前要填入真實資料" });
+  }
+  return hits.sort((a, b) => a.start - b.start);
+}
+function summarize(hits) {
+  const red = hits.filter((h) => h.level === "red").length;
+  const amber = hits.length - red;
+  return {
+    red,
+    amber,
+    ok: red === 0 && amber === 0,
+    label: red ? `${red} 處建議改寫` + (amber ? `、${amber} 處請確認` : "") : amber ? `${amber} 處請確認` : "檢核通過"
+  };
+}
+function esc(t) {
+  return String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+}
+function highlightHTML(text) {
+  const s = String(text || "");
+  const hits = checkText(s);
+  let out = "", at = 0;
+  for (const h of hits) {
+    if (h.start < at) continue;
+    out += esc(s.slice(at, h.start));
+    out += `<mark class="risk ${h.level}" title="${esc(h.group + "：" + h.reason)}">${esc(s.slice(h.start, h.end))}</mark>`;
+    at = h.end;
+  }
+  return out + esc(s.slice(at));
+}
+
+// shared/ui.js
+var $ = (sel, root = document) => root.querySelector(sel);
+function esc2(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+async function api(path, opts = {}) {
+  const init = { method: opts.method || (opts.body ? "POST" : "GET"), headers: {} };
+  if (opts.body !== void 0) {
+    init.headers["Content-Type"] = "application/json";
+    init.body = JSON.stringify(opts.body);
+  }
+  const r = await fetch(path, init);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || "發生錯誤（" + r.status + "）");
+  return data;
+}
+var toastEl;
+function toast(msg) {
+  if (!toastEl) {
+    toastEl = document.createElement("div");
+    toastEl.className = "toast";
+    document.body.appendChild(toastEl);
+  }
+  toastEl.textContent = msg;
+  toastEl.classList.add("on");
+  clearTimeout(toastEl._t);
+  toastEl._t = setTimeout(() => toastEl.classList.remove("on"), 2200);
+}
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+  toast("已複製");
+}
+function renderCheck(container, text) {
+  const hits = checkText(text);
+  const s = summarize(hits);
+  const cls = s.red ? "bad" : s.amber ? "mid" : "ok";
+  const reasons = [...new Map(hits.map((h) => [h.group, h])).values()].map((h) => `<li><b>${esc2(h.group)}</b>：${esc2(h.reason)}（${esc2(hits.filter((x) => x.group === h.group).map((x) => x.word).join("、"))}）</li>`).join("");
+  container.innerHTML = `<div class="checked-text">${highlightHTML(text)}</div>
+    <div class="check-sum ${cls}">${s.ok ? "✓ " : "⚠ "}自動檢核：${esc2(s.label)}</div>
+    ${reasons ? `<ul class="tight hint">${reasons}</ul>` : ""}`;
+  return s;
+}
+function topnav(active) {
+  const items = [
+    ["../../#w-shop", "← 作品集", "home"],
+    ["../margin/", "毛利計算器", "margin"],
+    ["../line/", "LINE 預約", "line"],
+    ["../reviews/", "評論小幫手", "reviews"],
+    ["../studio/", "經營系統", "studio"]
+  ];
+  const el = document.createElement("header");
+  el.className = "topnav no-print";
+  el.innerHTML = `<div class="in"><a class="brand" href="../../#w-shop"><i></i>小店 AI 自動化</a><nav>${items.map(([h, t, k]) => `<a href="${h}" class="${k === active ? "on" : ""}">${t}</a>`).join("")}</nav><span class="demo-flag">示範版・範例資料</span></div>`;
+  document.body.prepend(el);
+}
+
+// shared/csv.js
+function parseCSV(text) {
+  const s = String(text || "").replace(/^﻿/, "");
+  const rows2 = [];
+  let row = [], field = "", q = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) {
+      if (c === '"') {
+        if (s[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else q = false;
+      } else field += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") {
+      row.push(field);
+      field = "";
+    } else if (c === "\n" || c === "\r") {
+      if (c === "\r" && s[i + 1] === "\n") i++;
+      row.push(field);
+      field = "";
+      if (row.some((x) => x.trim() !== "")) rows2.push(row);
+      row = [];
+    } else field += c;
+  }
+  row.push(field);
+  if (row.some((x) => x.trim() !== "")) rows2.push(row);
+  return rows2;
+}
+function toCSV(rows2) {
+  return "\uFEFF" + rows2.map((r) => r.map((v) => {
+    const t = String(v ?? "");
+    return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  }).join(",")).join("\r\n");
+}
+
+// apps/margin/public/extra.js
+var C = window.__calc;
+var KEY = "margin-batch-v1";
+var fmt = (x, d = 0) => isFinite(x) ? x.toLocaleString("zh-TW", { minimumFractionDigits: d, maximumFractionDigits: d }) : "—";
+var ntd = (x, d = 0) => isFinite(x) ? (x < 0 ? "−NT$" : "NT$") + fmt(Math.abs(x), d) : "—";
+var SAMPLE = [
+  { name: "範例・生乳餅乾 12 入", price: 1080, qty: 20, w: 0.25 },
+  { name: "範例・抹茶巧克力", price: 756, qty: 30, w: 0.12 },
+  { name: "範例・文具組", price: 1650, qty: 10, w: 0.3 }
+];
+var rows = load();
+function load() {
+  try {
+    return JSON.parse(localStorage.getItem(KEY)) || SAMPLE.slice();
+  } catch {
+    return SAMPLE.slice();
+  }
+}
+function persist() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(rows));
+  } catch {
+  }
+}
+function batchCalc(L, list) {
+  const cardMul = 1 + (L.spread + L.fee) / 100;
+  const shipBase = L.shipCur === "FX" ? L.ship * L.R : L.ship;
+  const shipPaid = L.shipCur === "FX" ? shipBase * cardMul : shipBase;
+  const items = list.filter((r) => r.qty > 0 && r.price >= 0);
+  const totalW = items.reduce((s, r) => s + (r.w || 0) * r.qty, 0);
+  const totalV = items.reduce((s, r) => s + r.price * r.qty, 0);
+  let pkgDutiable = 0;
+  const out = list.map((r) => {
+    if (!(r.qty > 0)) return { ...r, unit: NaN };
+    const share = totalW > 0 ? (r.w || 0) * r.qty / totalW : totalV > 0 ? r.price * r.qty / totalV : 0;
+    const goodsBase = r.price * r.qty * L.R;
+    const goodsPaid = goodsBase * cardMul;
+    const dutiable = goodsBase + shipBase * share;
+    pkgDutiable += dutiable;
+    const duty = dutiable * L.duty / 100;
+    const vat = (dutiable + duty) * L.vat / 100;
+    const batch = goodsPaid + shipPaid * share + L.consol * share + duty + vat + L.other * share + L.pack * r.qty;
+    return { ...r, share, unit: batch / r.qty, batch };
+  });
+  return { rows: out, pkgDutiable, totalW };
+}
+function roundPrice(x, mode) {
+  if (!isFinite(x)) return x;
+  if (mode === "9") return Math.ceil((x + 1) / 10) * 10 - 1;
+  if (mode === "0") return Math.ceil(x / 10) * 10;
+  return x;
+}
+function platformOptions() {
+  const sel = $("#batchPlatform");
+  const prev = sel.value;
+  const cards = C.activeCards();
+  sel.innerHTML = cards.map((c, i) => `<option value="${i}">${esc2(C.cardName(c, C.readCard(c)))}</option>`).join("") || '<option value="">（請先在第 2 區勾選平台）</option>';
+  if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
+  return cards;
+}
+var lastBatch = null;
+function renderBatch(L) {
+  const cards = platformOptions();
+  const card = cards[Number($("#batchPlatform").value) || 0];
+  const target = (parseFloat(document.getElementById("target").value) || 0) / 100;
+  const res = batchCalc(L, rows);
+  const mode = $("#batchRound").value;
+  const tbody = $("#batchTbl tbody");
+  res.rows.forEach((r) => {
+    if (card && isFinite(r.unit)) {
+      const p = card.getAttribute("data-p"), o = C.readCard(card);
+      const sg = C.suggest(p, o, r.unit, target);
+      r.suggest = sg.err ? NaN : sg.price;
+      r.listPrice = roundPrice(r.suggest, mode);
+      const ev = C.evaluate(p, o, r.listPrice, r.unit);
+      r.perItem = ev.perItem;
+      r.margin = ev.margin;
+    }
+  });
+  lastBatch = { ...res, platform: card ? C.cardName(card, C.readCard(card)) : "" };
+  if (tbody.children.length !== rows.length) {
+    tbody.innerHTML = rows.map((r, i) => `<tr data-i="${i}">
+      <td class="nm"><input type="text" data-k="name" value="${esc2(r.name)}"></td>
+      <td class="num"><input class="tight" type="number" step="any" min="0" data-k="price" value="${r.price}"></td>
+      <td class="num"><input class="tight" type="number" step="1" min="0" data-k="qty" value="${r.qty}"></td>
+      <td class="num"><input class="tight" type="number" step="any" min="0" data-k="w" value="${r.w ?? ""}"></td>
+      <td class="num c-unit"></td><td class="num c-sg"></td><td class="num c-list"></td><td class="num c-pi"></td><td class="num c-m"></td>
+      <td><button class="btn small danger" type="button" data-del="${i}">刪</button></td></tr>`).join("");
+  }
+  res.rows.forEach((r, i) => {
+    const tr = tbody.children[i];
+    tr.querySelector(".c-unit").textContent = ntd(r.unit, 1);
+    tr.querySelector(".c-sg").textContent = ntd(r.suggest);
+    tr.querySelector(".c-list").innerHTML = `<b>${ntd(r.listPrice)}</b>`;
+    tr.querySelector(".c-pi").textContent = ntd(r.perItem, 1);
+    tr.querySelector(".c-m").textContent = isFinite(r.margin) ? fmt(r.margin * 100, 1) + "%" : "—";
+    tr.classList.toggle("warnrow", isFinite(r.margin) && r.margin < target - 1e-9);
+  });
+  const totQty = rows.reduce((s, r) => s + (r.qty || 0), 0);
+  const totCost = res.rows.reduce((s, r) => s + (r.batch || 0), 0);
+  const totProfit = res.rows.reduce((s, r) => s + (isFinite(r.perItem) ? r.perItem * r.qty : 0), 0);
+  $("#batchTbl tfoot").innerHTML = `<tr><td><b>合計</b></td><td></td><td class="num">${totQty}</td><td class="num">${fmt(res.totalW, 2)}</td>
+    <td class="num">總成本 ${ntd(totCost)}</td><td></td><td></td><td class="num">全賣完毛利 ${ntd(totProfit)}</td><td></td><td></td></tr>`;
+  const w = $("#batchWarn");
+  if (res.pkgDutiable > 2e3) {
+    w.hidden = false;
+    w.className = "note warn pkgwarn";
+    w.textContent = `整箱完稅價格約 ${ntd(res.pkgDutiable)}，超過 NT$2,000，通常需要課稅。請在第 1 區填入關稅與營業稅率（以海關規定為準），上面的成本才準。`;
+  } else {
+    w.hidden = false;
+    w.className = "note pkgwarn";
+    w.textContent = `整箱完稅價格約 ${ntd(res.pkgDutiable)}（NT$2,000 以下多數可免稅，以海關規定為準）。`;
+  }
+  fillListingItems();
+}
+$("#batchTbl").addEventListener("input", (e) => {
+  const tr = e.target.closest("tr[data-i]");
+  if (!tr) return;
+  const r = rows[Number(tr.dataset.i)], k = e.target.dataset.k;
+  r[k] = k === "name" ? e.target.value : parseFloat(e.target.value) || 0;
+  persist();
+  renderBatch(C.landed());
+  e.stopPropagation();
+}, true);
+$("#batchTbl").addEventListener("click", (e) => {
+  const i = e.target.dataset.del;
+  if (i === void 0) return;
+  rows.splice(Number(i), 1);
+  persist();
+  $("#batchTbl tbody").innerHTML = "";
+  renderBatch(C.landed());
+});
+$("#batchAdd").addEventListener("click", () => {
+  rows.push({ name: "", price: 0, qty: 1, w: 0 });
+  persist();
+  renderBatch(C.landed());
+});
+$("#batchClear").addEventListener("click", () => {
+  rows = [];
+  persist();
+  $("#batchTbl tbody").innerHTML = "";
+  renderBatch(C.landed());
+});
+$("#batchPlatform").addEventListener("change", () => renderBatch(C.landed()));
+$("#batchRound").addEventListener("change", () => renderBatch(C.landed()));
+$("#batchPaste").addEventListener("click", () => {
+  $("#batchPasteBox").hidden = false;
+  $("#batchPasteAct").hidden = false;
+  $("#batchPasteBox").focus();
+});
+$("#batchPasteCancel").addEventListener("click", () => {
+  $("#batchPasteBox").hidden = true;
+  $("#batchPasteAct").hidden = true;
+});
+$("#batchPasteGo").addEventListener("click", () => {
+  const added = importRows($("#batchPasteBox").value);
+  $("#batchPasteBox").value = "";
+  $("#batchPasteBox").hidden = true;
+  $("#batchPasteAct").hidden = true;
+  $("#batchTbl tbody").innerHTML = "";
+  renderBatch(C.landed());
+  toast(`匯入 ${added} 列`);
+});
+$("#batchCSV").addEventListener("click", () => {
+  if (!lastBatch) return;
+  const head = ["品名", "外幣單價", "數量", "單件重量kg", "每件到岸成本", `建議售價(${lastBatch.platform})`, "標價", "每件毛利", "毛利率%"];
+  const body = lastBatch.rows.map((r) => [r.name, r.price, r.qty, r.w, r.unit?.toFixed(1), r.suggest, r.listPrice, r.perItem?.toFixed(1), isFinite(r.margin) ? (r.margin * 100).toFixed(1) : ""]);
+  const blob = new Blob([toCSV([head, ...body])], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "批次毛利試算.csv";
+  a.click();
+});
+function parsePasted(text) {
+  const t = String(text || "").trim();
+  if (!t) return [];
+  const grid = t.includes("	") ? t.split(/\r?\n/).map((l) => l.split("	")) : parseCSV(t);
+  return grid.map((c) => ({ name: (c[0] || "").trim(), price: parseFloat(String(c[1]).replace(/[^\d.]/g, "")), qty: parseInt(c[2], 10), w: parseFloat(c[3]) || 0 })).filter((r) => r.name && isFinite(r.price) && r.qty > 0);
+}
+function importRows(text) {
+  const add = parsePasted(text);
+  rows.push(...add);
+  persist();
+  return add.length;
+}
+function fillListingItems() {
+  const sel = $("#lsItem"), prev = sel.value;
+  const L = C.landed();
+  const opts = [`<option value="single">第 1 區的商品（${C.landed().cur} ${L.P}）</option>`];
+  (lastBatch?.rows || []).forEach((r, i) => {
+    if (r.name) opts.push(`<option value="b${i}">${esc2(r.name)}（標價 ${ntd(r.listPrice)}）</option>`);
+  });
+  sel.innerHTML = opts.join("");
+  if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
+}
+$("#lsItem").addEventListener("change", () => {
+  const v = $("#lsItem").value;
+  if (v.startsWith("b")) {
+    const r = lastBatch.rows[Number(v.slice(1))];
+    $("#lsName").value = r.name;
+    if (isFinite(r.listPrice)) $("#lsPrice").value = r.listPrice;
+  } else {
+    const cards = C.activeCards();
+    if (cards[0]) $("#lsPrice").value = C.readCard(cards[0]).price || "";
+  }
+});
+function toggleGroup() {
+  document.querySelectorAll(".groupOnly").forEach((el) => el.style.display = $("#lsPlatform").value === "group" ? "" : "none");
+}
+$("#lsPlatform").addEventListener("change", toggleGroup);
+toggleGroup();
+$("#lsGo").addEventListener("click", async () => {
+  const btn = $("#lsGo");
+  btn.disabled = true;
+  btn.textContent = "產生中…";
+  try {
+    const d = await api("/api/margin/listing", { body: {
+      platform: $("#lsPlatform").value,
+      product: $("#lsName").value,
+      price: $("#lsPrice").value,
+      origin: $("#lsOrigin").value,
+      eta: $("#lsEta").value,
+      features: $("#lsFeat").value,
+      spec: $("#lsSpec").value,
+      preorder: $("#lsPre").value === "1",
+      deadline: $("#lsDeadline").value,
+      minQty: $("#lsMin").value
+    } });
+    $("#lsOutWrap").hidden = false;
+    $("#lsText").value = d.text;
+    $("#lsSrc").textContent = d.source === "claude" ? `由 Claude 產生草稿（${d.model}）` : `內建範本（${d.note || "未啟用 AI"}）`;
+    renderCheck($("#lsCheck"), d.text);
+  } catch (e) {
+    toast(e.message);
+  }
+  btn.disabled = false;
+  btn.textContent = "產生文案草稿";
+});
+$("#lsText").addEventListener("input", (e) => {
+  e.stopPropagation();
+  renderCheck($("#lsCheck"), $("#lsText").value);
+}, true);
+$("#lsCopy").addEventListener("click", () => copy($("#lsText").value));
+C.onUpdate.push((L) => renderBatch(L));
+renderBatch(C.landed());
+window.__batch = { batchCalc, parsePasted, rows: () => rows, last: () => lastBatch };
+
+// virt:virtual:inline1
+topnav("margin");
+</script>
+</body>
+</html>

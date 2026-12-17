@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>小穎的小店 AI 自動化作品集</title>
+<meta name="description" content="幫台灣小店把回訊息、寫文案、整理評論、算毛利這些重複工作交給 AI。AI 只寫草稿，老闆核准才送出。">
+<link rel="icon" href="data:image/svg&#43;xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='36' rx='22' ry='24' fill='%23435a7a'/%3E%3Cellipse cx='32' cy='40' rx='15' ry='17' fill='%23fff'/%3E%3Ccircle cx='25' cy='28' r='3' fill='%23222'/%3E%3Ccircle cx='39' cy='28' r='3' fill='%23222'/%3E%3Cpath d='M28 34 L36 34 L32 39Z' fill='%23f7b267'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#fffaf5; --ink:#3d3a4b; --muted:#7a7489; --line:#efe6f2;
+  --pink:#ffd6e0; --pink-d:#e2879f; --mint:#d4f1e4; --mint-d:#4fa883;
+  --sky:#d8ecff; --sky-d:#4f86c6; --lav:#e8e0ff; --lav-d:#7c68c4;
+  --butter:#fff1c7; --butter-d:#c99a1c; --peach:#ffe3d1; --peach-d:#d9774a;
+  --card:#ffffff; --radius:22px; --shadow:0 6px 22px rgba(124,104,196,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;
+  line-height:1.75;font-size:16px;-webkit-text-size-adjust:100%}
+img{max-width:100%;display:block}
+a{color:var(--lav-d)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+h1,h2,h3{line-height:1.35;margin:0}
+h2{font-size:1.55rem}
+.sec{padding:52px 0 8px}
+.sec-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.sec-head svg{width:46px;height:46px;flex:none}
+.sec-sub{color:var(--muted);margin:4px 0 22px}
+
+ 
+.top{position:sticky;top:0;z-index:20;background:rgba(255,250,245,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;height:60px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;text-decoration:none;color:var(--ink);white-space:nowrap}
+.brand svg{width:34px;height:34px}
+.nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.nav::-webkit-scrollbar{display:none}
+.nav a{white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.92rem;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+.nav a:hover{background:var(--lav)}
+
+ 
+.hero{padding:34px 0 10px}
+.hero-card{background:linear-gradient(135deg,var(--pink) 0%,var(--lav) 50%,var(--sky) 100%);border-radius:30px;padding:28px 22px;display:grid;gap:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero-card:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.35);right:-60px;top:-70px}
+.hero h1{font-size:1.9rem;position:relative;z-index:1}
+.hero h1 em{font-style:normal;background:linear-gradient(transparent 60%,var(--butter) 60%)}
+.hero p{margin:0;position:relative;z-index:1}
+.hero-peng{width:150px;justify-self:center;position:relative;z-index:1}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
+.pill{background:rgba(255,255,255,.8);border-radius:999px;padding:4px 12px;font-size:.88rem}
+.cta{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#fff;text-decoration:none;border-radius:999px;padding:10px 20px;font-weight:700;width:max-content;position:relative;z-index:1}
+.cta.ghost{background:#fff;color:var(--ink)}
+.cta-row{display:flex;flex-wrap:wrap;gap:10px}
+
+ 
+.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.quick a{display:block;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow)}
+.quick b{display:block;font-size:.98rem}
+.quick span{font-size:.82rem;color:var(--muted)}
+.quick .q-ico{font-size:1.4rem}
+
+ 
+.promise{display:grid;gap:12px}
+.promise div{background:#fff;border-radius:18px;padding:14px 16px;border-left:6px solid var(--mint-d);box-shadow:var(--shadow)}
+.promise div:nth-child(2){border-color:var(--pink-d)}
+.promise div:nth-child(3){border-color:var(--sky-d)}
+.promise b{display:block}
+
+ 
+.work{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:22px;overflow:hidden;border:1px solid var(--line)}
+.work-top{padding:18px 18px 10px;display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:1.15rem}
+.work h3{font-size:1.22rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:.76rem;border-radius:999px;padding:2px 10px;background:#f4f1f8;color:var(--muted)}
+.tag.ex{background:var(--butter);color:#8a6a0c}
+.tag.plan{background:var(--peach);color:#a04c22}
+.tag.ok{background:var(--mint);color:#2e7a5a}
+.work-body{padding:0 18px 18px;display:grid;gap:14px}
+.box{border-radius:16px;padding:12px 14px}
+.box h4{margin:0 0 4px;font-size:.95rem}
+.box p{margin:0}
+.box.problem{background:#fff0f3}
+.box.how{background:#f3f7ff}
+.steps{margin:6px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{position:relative;padding-left:30px;margin:6px 0}
+.steps li:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--sky-d);color:var(--sky-d);font-size:.75rem;font-weight:700;display:grid;place-items:center}
+.result{font-size:.92rem;color:var(--muted)}
+.result b{color:var(--ink)}
+.shots{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.shots figure{margin:0;flex:0 0 78%;scroll-snap-align:start;background:#faf7fc;border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:zoom-in}
+.shots img{width:100%;height:190px;object-fit:cover;object-position:top}
+.shots figcaption{font-size:.8rem;padding:6px 10px;color:var(--muted)}
+.c1 .num{background:var(--lav)}.c2 .num{background:var(--sky)}.c3 .num{background:var(--butter)}.c4 .num{background:var(--pink)}
+.c5 .num{background:var(--mint)}.c6 .num{background:var(--peach)}.c7 .num{background:var(--sky)}.c8 .num{background:var(--lav)}
+
+ 
+.flow{display:grid;gap:8px;margin-top:4px}
+.flow-step{display:flex;gap:10px;align-items:center;background:#fff;border:2px dashed var(--line);border-radius:16px;padding:10px 12px}
+.flow-step .ico{font-size:1.4rem;flex:none;width:40px;height:40px;border-radius:12px;background:var(--lav);display:grid;place-items:center}
+.flow-step b{display:block;font-size:.95rem}
+.flow-step span{font-size:.84rem;color:var(--muted)}
+.flow-arrow{text-align:center;color:var(--lav-d);line-height:1}
+
+ 
+.about{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;display:grid;gap:16px}
+.about-peng{width:120px;justify-self:center}
+.about ul{margin:6px 0 0;padding-left:1.2em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--mint);border-radius:999px;padding:4px 12px;font-size:.85rem}
+
+ 
+.plans{display:grid;gap:14px}
+.plan{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;border-top:8px solid var(--mint-d);position:relative}
+.plan:nth-child(2){border-color:var(--pink-d)}
+.plan:nth-child(3){border-color:var(--lav-d)}
+.plan h3{font-size:1.15rem}
+.plan .price{font-size:1.35rem;font-weight:800;margin:6px 0}
+.plan .for{font-size:.88rem;color:var(--muted)}
+.plan ul{margin:10px 0 0;padding-left:1.2em}
+.plan .badge{position:absolute;top:14px;right:14px;background:var(--pink);font-size:.76rem;border-radius:999px;padding:2px 10px}
+.process{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+.process div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px;font-size:.9rem}
+.process b{display:block;color:var(--lav-d)}
+
+ 
+.contact{background:linear-gradient(135deg,var(--mint),var(--sky));border-radius:30px;padding:24px 20px;display:grid;gap:14px;box-shadow:var(--shadow)}
+.contact-list{display:grid;gap:10px}
+.contact-list div{background:rgba(255,255,255,.85);border-radius:16px;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.todo{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--butter);border-radius:8px;padding:0 6px}
+
+footer{padding:36px 0 60px;text-align:center;color:var(--muted);font-size:.85rem}
+
+[hidden]{display:none!important}
+.demo-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--lav-d);color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:10px 20px;justify-self:start;box-shadow:0 4px 14px rgba(124,104,196,.25)}
+.demo-btn:hover{filter:brightness(1.08)}
+.cv a{color:var(--ink);font-weight:700}
+.cv a.btn{background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 12px;text-decoration:none}
+.contact-empty{margin:0;background:rgba(255,255,255,.85);border-radius:16px;padding:10px 14px}
+@media (max-width:480px){
+  .brand .brand-text{display:none}
+  .top .wrap{gap:6px;padding:0 12px}
+  .nav{gap:5px}
+  .nav a{font-size:.86rem;padding:5px 9px}
+}
+ 
+.lb{position:fixed;inset:0;background:rgba(40,34,60,.88);display:none;z-index:50;padding:16px;overflow:auto}
+.lb.on{display:block}
+.lb img{margin:40px auto 10px;max-width:min(1200px,100%);border-radius:12px;background:#fff}
+.lb p{color:#fff;text-align:center;margin:0 0 30px}
+.lb button{position:fixed;top:12px;right:14px;border:0;background:#fff;border-radius:999px;width:40px;height:40px;font-size:1.3rem;cursor:pointer}
+
+@media (min-width:760px){
+  body{font-size:17px}
+  .hero-card{grid-template-columns:1fr 220px;padding:40px}
+  .hero-peng{width:210px;grid-row:1/5;grid-column:2}
+  .hero h1{font-size:2.4rem}
+  .quick{grid-template-columns:repeat(4,1fr)}
+  .promise{grid-template-columns:repeat(3,1fr)}
+  .work-body{grid-template-columns:1fr 1fr}
+  .work-body .full{grid-column:1/-1}
+  .shots figure{flex-basis:46%}
+  .shots img{height:230px}
+  .about{grid-template-columns:160px 1fr;align-items:start}
+  .plans{grid-template-columns:repeat(3,1fr)}
+  .process{grid-template-columns:repeat(5,1fr)}
+  .flow{grid-template-columns:repeat(5,1fr);align-items:stretch}
+  .flow-arrow{display:none}
+  .flow-step{flex-direction:column;text-align:center}
+}
+</style>
+<script>
+
+
+var SITE_CONFIG = {
+  demo: {
+    alert: 'https://lilying43.github.io/demo/alert/',       
+    margin: 'https://lilying43.github.io/demo/margin/',      
+    reviews: 'https://lilying43.github.io/demo/reviews/',     
+    line: 'https://lilying43.github.io/demo/line/',        
+    studio: 'https://lilying43.github.io/demo/studio/',      
+    newsletter: ''   
+  },
+  contact: {
+    line: '',
+    email: '',
+    instagram: '',
+    form: ''
+  }
+};
+</script>
+</head>
+<body>
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="peng" viewBox="0 0 200 200">
+      <ellipse cx="100" cy="186" rx="52" ry="8" fill="#000" opacity=".07"/>
+      <ellipse cx="66" cy="178" rx="20" ry="9" fill="#f7b267"/>
+      <ellipse cx="134" cy="178" rx="20" ry="9" fill="#f7b267"/>
+      <ellipse cx="100" cy="110" rx="70" ry="72" fill="#4b5d82"/>
+      <ellipse cx="36" cy="118" rx="14" ry="30" fill="#4b5d82" transform="rotate(20 36 118)"/>
+      <ellipse cx="164" cy="112" rx="14" ry="30" fill="#4b5d82" transform="rotate(-28 164 112)"/>
+      <path d="M100 52 C 60 52 44 80 44 112 C 44 150 70 172 100 172 C 130 172 156 150 156 112 C 156 80 140 52 100 52Z" fill="#fff"/>
+      <path d="M58 70 C 70 46 130 46 142 70 C 126 62 112 64 100 74 C 88 64 74 62 58 70Z" fill="#4b5d82"/>
+      <ellipse cx="78" cy="96" rx="9" ry="11" fill="#2b2b3a"/>
+      <ellipse cx="122" cy="96" rx="9" ry="11" fill="#2b2b3a"/>
+      <circle cx="81" cy="92" r="3.2" fill="#fff"/>
+      <circle cx="125" cy="92" r="3.2" fill="#fff"/>
+      <ellipse cx="64" cy="118" rx="11" ry="7" fill="#ffb3c4" opacity=".8"/>
+      <ellipse cx="136" cy="118" rx="11" ry="7" fill="#ffb3c4" opacity=".8"/>
+      <path d="M90 110 Q100 104 110 110 Q104 122 100 123 Q96 122 90 110Z" fill="#f7b267"/>
+      <path d="M100 18 l5 10 11 1.5 -8 7.5 2 11 -10 -5.5 -10 5.5 2 -11 -8 -7.5 11 -1.5z" fill="#ffd66b"/>
+    </symbol>
+    <symbol id="peng-mini" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="36" rx="22" ry="24" fill="#4b5d82"/>
+      <ellipse cx="32" cy="41" rx="15" ry="17" fill="#fff"/>
+      <circle cx="25" cy="31" r="3" fill="#2b2b3a"/>
+      <circle cx="39" cy="31" r="3" fill="#2b2b3a"/>
+      <ellipse cx="20" cy="38" rx="4" ry="2.4" fill="#ffb3c4"/>
+      <ellipse cx="44" cy="38" rx="4" ry="2.4" fill="#ffb3c4"/>
+      <path d="M28 36 L36 36 L32 41Z" fill="#f7b267"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="小穎的 AI 小幫手，回到頂端"><svg><use href="#peng-mini"/></svg><span class="brand-text">小穎的 AI 小幫手</span></a>
+    <nav class="nav" aria-label="頁面導覽">
+      <a href="#works">作品</a>
+      <a href="#about">關於我</a>
+      <a href="#plans">服務方式</a>
+      <a href="#contact">聯絡</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-card">
+      <svg class="hero-peng" viewBox="0 0 200 200" role="img" aria-label="Q版企鵝吉祥物"><use href="#peng"/></svg>
+      <h1>重複的雜事交給 AI，<br><em>老闆專心顧店</em>就好。</h1>
+      <p>我是小穎，幫台灣小店把「回一樣的訊息、寫上架文案、整理評論、算毛利、記預約」這些每天重複的工作，做成簡單好用的小工具。</p>
+      <div class="pill-row">
+        <span class="pill">🧾 AI 只寫草稿</span>
+        <span class="pill">✅ 老闆按核准才送出</span>
+        <span class="pill">🚫 不編數字</span>
+      </div>
+      <div class="cta-row">
+        <a class="cta" href="#works">看作品 ↓</a>
+        <a class="cta ghost" href="#contact">找我聊聊</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:28px">
+  <div class="wrap">
+    <h2 style="font-size:1.2rem;margin-bottom:12px">你的店最常卡在哪裡？點一下直接看👇</h2>
+    <div class="quick">
+      <a href="#w5"><div class="q-ico">💬</div><b>LINE 一直被問一樣的事</b><span>自動回覆＋預約</span></a>
+      <a href="#w4"><div class="q-ico">⭐</div><b>Google 評論沒空回</b><span>彙整＋回覆草稿</span></a>
+      <a href="#w3"><div class="q-ico">🧮</div><b>團購代購算不清毛利</b><span>試算＋上架文案</span></a>
+      <a href="#w8"><div class="q-ico">📸</div><b>IG 想發卻沒時間</b><span>自動化流程（規劃中）</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:28px">
+  <div class="wrap">
+    <div class="promise">
+      <div><b>🧾 AI 只寫草稿</b>回覆、文案、提醒都先變成草稿，你看過、按「核准」才會送出。</div>
+      <div><b>🚫 不亂寫、不編數字</b>只用你給的資料；沒有的資訊標成【待補】，誇大或療效字眼自動標紅。</div>
+      <div><b>🐧 一步一步陪你上手</b>從一週試用開始，先看到效果再決定要不要繼續。</div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec" id="works">
+  <div class="wrap">
+    <div class="sec-head"><svg><use href="#peng-mini"/></svg><h2>作品集</h2></div>
+    <p class="sec-sub">以下店家、人名、評論、預約、數字全部是<b>範例資料</b>，畫面都是示範環境的截圖。點截圖可以放大。</p>
+
+    
+    <article class="work c1" id="w1">
+      <div class="work-top"><div class="num">1</div><div>
+        <h3>自動盯盤｜小資提醒網站</h3>
+        <div class="tags"><span class="tag ok">本機可執行</span><span class="tag ok">40 項測試通過</span><span class="tag">Email 提醒</span></div>
+      </div></div>
+      <div class="work-body">
+        <div class="box problem"><h4>😣 解決什麼問題</h4><p>自己訂好的紀律（每月幾號買、跌到多少才加碼）常常忘記，或一忙就沒去看。整天盯著看又很花時間。</p></div>
+        <div class="box how"><h4>⚙️ 怎麼運作</h4>
+          <ol class="steps">
+            <li>使用者<b>自己設定條件</b>：日期、金額、價位或跌幅門檻，全部自己填。</li>
+            <li>每天收盤後，系統用公開收盤資料檢查條件有沒有成立。</li>
+            <li><b>條件成立時寄 Email 通知</b>，一個批次只寄一封彙整信。</li>
+            <li>另有交易紀錄試算：平均成本、損益、年化報酬，方便自己記帳。</li>
+          </ol>
+        </div>
+        <p class="result full">⚠️ 網站<b>只依使用者自訂條件提醒</b>：不推薦標的、不給策略或參數、不串券商、不自動下單，也不構成任何投資建議。</p>
+        <div class="shots full">
+          <figure data-cap="首頁：說明「你設定的條件成立才通知」"><img loading="lazy" src="img/864e6315d4.jpg" alt="提醒網站首頁"><figcaption>首頁：條件全部自己設定</figcaption></figure>
+          <figure data-cap="新增提醒：日期、金額、條件都由使用者填寫"><img loading="lazy" src="img/520945acff.jpg" alt="新增提醒畫面"><figcaption>新增提醒：三種提醒方式</figcaption></figure>
+        </div>
+        <a class="demo-btn full" data-demo="alert" href="#" target="_blank" rel="noopener" hidden>🖥️ 試玩線上 demo →</a>
+      </div>
+    </article>
+
+    
+    <article class="work c2" id="w2">
+      <div class="work-top"><div class="num">2</div><div>
+        <h3>團隊知識庫｜TEAM WIKI</h3>
+        <div class="tags"><span class="tag ok">約 150 位成員使用</span><span class="tag">Google 試算表＋Apps Script</span><span class="tag">手機優先</span><span class="tag ex">截圖為範例資料</span></div>
+      </div></div>
+      <div class="work-body">
+        <div class="box problem"><h4>😣 解決什麼問題</h4><p>教材、表單、經驗散在各個 LINE 群組，新人不知道先看什麼；主管發公告不知道誰看了；有問題不好意思問，好經驗也沒地方留下。</p></div>
+        <div class="box how"><h4>⚙️ 怎麼運作</h4>
+          <ol class="steps">
+            <li>主管發通行碼，成員第一次登入設定自己的密碼。</li>
+            <li>內容分六大類、可搜尋；新人照「第 1 週／第 1 個月／第 3 個月」清單打勾。</li>
+            <li>公告分級發布，主管看得到「已讀／應讀」和未讀名單。</li>
+            <li>提問箱可匿名；夥伴投稿的經驗由主管審核後上架，疑似個資會被擋下。</li>
+          </ol>
+        </div>
+        <p class="result full">💡 用 Google 試算表當後台，<b>不用另外租伺服器</b>，內容由管理者直接在試算表維護。</p>
+        <div class="shots full">
+          <figure data-cap="登入：通行碼首次註冊＋個人密碼"><img loading="lazy" src="img/536450a671.jpg" alt="知識庫登入"><figcaption>登入畫面</figcaption></figure>
+          <figure data-cap="首頁：搜尋、常用關鍵字、分級公告"><img loading="lazy" src="img/13a6835e6a.jpg" alt="知識庫首頁公告"><figcaption>首頁：搜尋＋公告</figcaption></figure>
+          <figure data-cap="首頁：六大分類入口、新人從這裡開始、最近更新"><img loading="lazy" src="img/01ee8dd25b.jpg" alt="知識庫六大分類"><figcaption>六大分類</figcaption></figure>
+          <figure data-cap="主管視角：每則公告的已讀／應讀與未讀名單"><img loading="lazy" src="img/a2e56f49b9.jpg" alt="公告已讀統計"><figcaption>公告已讀統計</figcaption></figure>
+          <figure data-cap="新人進度：分階段清單與整體完成度"><img loading="lazy" src="img/f80dd919ca.jpg" alt="新人進度清單"><figcaption>新人進度清單</figcaption></figure>
+          <figure data-cap="提問箱：可匿名，送出前提醒不要寫個資"><img loading="lazy" src="img/f2f0ca669e.jpg" alt="匿名提問箱"><figcaption>匿名提問箱</figcaption></figure>
+          <figure data-cap="主管審核投稿：上架、退回（需寫原因）、下架"><img loading="lazy" src="img/14ea2a4fc0.jpg" alt="投稿審核"><figcaption>投稿審核上下架</figcaption></figure>
+          <figure data-cap="商品卡列表：全部為範例方案"><img loading="lazy" src="img/b7692dc16e.jpg" alt="範例商品卡"><figcaption>商品卡（範例方案）</figcaption></figure>
+          <figure data-cap="手機版首頁：底部導覽列"><img loading="lazy" src="img/9826a99a29.jpg" alt="手機版首頁"><figcaption>手機版首頁</figcaption></figure>
+        </div>
+        <p class="result full">🔒 內部系統不公開，這裡只放範例截圖。</p>
+      </div>
+    </article>
+
+    
+    <article class="work c3" id="w3">
+      <div class="work-top"><div class="num">3</div><div>
+        <h3>代購／團購毛利試算＋上架文案工具</h3>
+        <div class="tags"><span class="tag ok">本機可執行</span><span class="tag">匯率自動更新</span><span class="tag ex">範例商品</span></div>
+      </div></div>
+      <div class="work-body">
+        <div class="box problem"><h4>😣 解決什麼問題</h4><p>每次報價都要查匯率、扣平台費、分攤運費，手算容易錯，賣完才發現沒賺；每個商品還要再寫一次上架文案。</p></div>
+        <div class="box how"><h4>⚙️ 怎麼運作</h4>
+          <ol class="steps">
+            <li>開頁自動抓臺灣銀行牌告匯率，抓不到會改用備援來源並標示。</li>
+            <li>填外幣價、運費、關稅、包材，算出每件到岸成本。</li>
+            <li>蝦皮、露天、Pinkoi 毛利並排，依目標毛利率反推建議售價；一整箱可批次試算。</li>
+            <li>一鍵產生上架文案草稿，「最便宜」這類誇大字眼自動標紅、缺的資料標【待補】。</li>
+          </ol>
+        </div>
+        <div class="shots full">
+          <figure data-cap="到岸成本試算：匯率自動帶入"><img loading="lazy" src="img/c15398964f.jpg" alt="毛利計算器"><figcaption>到岸成本試算</figcaption></figure>
+          <figure data-cap="批次試算：同一箱多個範例商品"><img loading="lazy" src="img/3aca7d7fd8.jpg" alt="批次試算"><figcaption>批次試算</figcaption></figure>
+          <figure data-cap="上架文案草稿：自動標紅誇大用語、標出待補"><img loading="lazy" src="img/abdd01e019.jpg" alt="上架文案草稿"><figcaption>上架文案草稿＋自動檢核</figcaption></figure>
+        </div>
+        <a class="demo-btn full" data-demo="margin" href="#" target="_blank" rel="noopener" hidden>🖥️ 試玩線上 demo →</a>
+      </div>
+    </article>
+
+    
+    <article class="work c4" id="w4">
+      <div class="work-top"><div class="num">4</div><div>
+        <h3>店家 Google 評論彙整＋回覆草稿</h3>
+        <div class="tags"><span class="tag ok">本機可執行</span><span class="tag">每月報告</span><span class="tag ex">範例・巷口早午餐</span></div>
+      </div></div>
+      <div class="work-body">
+        <div class="box problem"><h4>😣 解決什麼問題</h4><p>評論散在 Google 上，負評放著沒回、回覆又很花腦力；看完一堆評論也說不出這個月的問題到底在哪。</p></div>
+        <div class="box how"><h4>⚙️ 怎麼運作</h4>
+          <ol class="steps">
+            <li>從 Google 商家後台匯出或貼上評論（不爬網頁），重複的自動略過。</li>
+            <li>自動分成好評、普通、負評，並標出主題：口味、服務、等候、價格、衛生…</li>
+            <li>產生回覆草稿：負評不辯解、不亂承諾；老闆核准後再貼回 Google。</li>
+            <li>每月一份報告：平均星等、大家在談什麼、還有哪些沒回。</li>
+          </ol>
+        </div>
+        <div class="shots full">
+          <figure data-cap="評論列表：新評論通知、分類、優先處理"><img loading="lazy" src="img/0cafd9665b.jpg" alt="評論小幫手"><figcaption>評論彙整與分類</figcaption></figure>
+          <figure data-cap="每月評論報告：星等分布、主題稱讚與抱怨"><img loading="lazy" src="img/c89767b4c2.jpg" alt="每月評論報告"><figcaption>每月評論報告</figcaption></figure>
+        </div>
+        <a class="demo-btn full" data-demo="reviews" href="#" target="_blank" rel="noopener" hidden>🖥️ 試玩線上 demo →</a>
+      </div>
+    </article>
+
+    
+    <article class="work c5" id="w5">
+      <div class="work-top"><div class="num">5</div><div>
+        <h3>小店 LINE 官方帳號自動回覆／預約 demo</h3>
+        <div class="tags"><span class="tag ok">本機 demo</span><span class="tag">餐酒館／手作／補習班</span><span class="tag ex">範例・小森餐酒館</span></div>
+      </div></div>
+      <div class="work-body">
+        <div class="box problem"><h4>😣 解決什麼問題</h4><p>價格、營業時間、地址、停車一天被問好多次；LINE、電話、現場預約各記各的，容易超賣；客人忘記來也沒人提醒。</p></div>
+        <div class="box how"><h4>⚙️ 怎麼運作</h4>
+          <ol class="steps">
+            <li>常見問題用關鍵字自動回覆，老闆可在後台自己改內容。</li>
+            <li>客人在對話裡選日期 → 時段（看得到剩餘名額）→ 人數 → 確認，拿到預約編號。</li>
+            <li>LINE、電話、現場預約都記在同一張表，名額不會超賣。</li>
+            <li>開始前自動產生提醒草稿，老闆確認後送出；答不出來的訊息集中給老闆處理。</li>
+          </ol>
+        </div>
+        <p class="result full">💡 內建推播額度估算：回覆訊息不計費，主動推播才算，先幫你估好每月大概會用多少。</p>
+        <div class="shots full">
+          <figure data-cap="左邊是客人看到的對話預約，右邊是老闆後台"><img loading="lazy" src="img/9aacd4228c.jpg" alt="LINE 預約 demo"><figcaption>對話預約＋老闆後台</figcaption></figure>
+          <figure data-cap="預約完成與提醒草稿：老闆確認後才送出"><img loading="lazy" src="img/db4c526bf2.jpg" alt="提醒草稿"><figcaption>提醒草稿</figcaption></figure>
+        </div>
+        <a class="demo-btn full" data-demo="line" href="#" target="_blank" rel="noopener" hidden>🖥️ 試玩線上 demo →</a>
+      </div>
+    </article>
+
+    
+    <article class="work c6" id="w6">
+      <div class="work-top"><div class="num">6</div><div>
+        <h3>AI 服務營運管理系統</h3>
+        <div class="tags"><span class="tag ok">我自己接案在用</span><span class="tag">需求到收款全流程</span><span class="tag ex">範例案件</span></div>
+      </div></div>
+      <div class="work-body">
+        <div class="box problem"><h4>😣 解決什麼問題</h4><p>一人接案時，需求散在各處、每封信都要重寫、AI 產出不敢直接交、交件日和收款全靠記憶。這套系統讓我服務你的每一步都有紀錄、不漏接。</p></div>
+        <div class="box how"><h4>⚙️ 怎麼運作</h4>
+          <ol class="steps">
+            <li>客戶填需求表，自動建案件、產生確認信草稿。</li>
+            <li>AI 依客戶資料寫初稿，缺的留【待補】，不自己編。</li>
+            <li>自動檢核誇大、療效用語和交件清單，沒通過不能交件。</li>
+            <li>交件、追蹤、付款提醒都先變成草稿，看板一眼看到每個案子在哪一步。</li>
+          </ol>
+        </div>
+        <p class="result full">💡 對你的好處：交件前一定經過檢核，每個時間點都有提醒，<b>不會忘記回你</b>。</p>
+        <div class="shots full">
+          <figure data-cap="案件看板與提醒：快到期、逾期、待寄草稿"><img loading="lazy" src="img/34a68302fa.jpg" alt="經營系統看板"><figcaption>案件看板＋提醒</figcaption></figure>
+          <figure data-cap="案件詳情：AI 初稿與自動檢核清單"><img loading="lazy" src="img/b1712f47d0.jpg" alt="案件詳情與檢核"><figcaption>初稿＋自動檢核</figcaption></figure>
+          <figure data-cap="客戶端需求表"><img loading="lazy" src="img/b906773ceb.jpg" alt="客戶需求表"><figcaption>客戶需求表</figcaption></figure>
+        </div>
+        <a class="demo-btn full" data-demo="studio" href="#" target="_blank" rel="noopener" hidden>🖥️ 試玩線上 demo →</a>
+      </div>
+    </article>
+
+    
+    <article class="work c7" id="w7">
+      <div class="work-top"><div class="num">7</div><div>
+        <h3>客戶電子報自動產生系統</h3>
+        <div class="tags"><span class="tag ok">本機可執行</span><span class="tag">每週自動產生 PDF</span><span class="tag ex">範例期數</span></div>
+      </div></div>
+      <div class="work-body">
+        <div class="box problem"><h4>😣 解決什麼問題</h4><p>每週做一份給客戶看的小報，查天氣、抄匯率、找資料、排版就要花半天，還容易抄錯數字，或寫出不該寫的話。</p></div>
+        <div class="box how"><h4>⚙️ 怎麼運作</h4>
+          <ol class="steps">
+            <li>每週固定時間自動抓公開資料，每筆附來源和時間；抓不到標「待查證」。</li>
+            <li>同時產生不同對象的版本（例如年輕父母版、年輕人版）。</li>
+            <li>自動檢核：沒附來源的數字、療效用語、買賣建議都標紅。</li>
+            <li>排成大字、好讀、可列印的 PDF，放進「待核准」；按核准才產生正式版，預設不寄信。</li>
+          </ol>
+        </div>
+        <div class="shots full">
+          <figure data-cap="待核准頁面：各版本標紅數、待查證數、頁面填滿度"><img loading="lazy" src="img/1f90590ad4.jpg" alt="電子報待核准"><figcaption>待核准頁面</figcaption></figure>
+          <figure data-cap="第一頁：10 分鐘看重點（範例資料）"><img loading="lazy" src="img/fc1e114fc7.jpg" alt="電子報摘要頁"><figcaption>10 分鐘重點摘要頁</figcaption></figure>
+          <figure data-cap="自動檢核示範：違規用語與無來源數字被標紅"><img loading="lazy" src="img/c68d3a20c8.jpg" alt="自動檢核標紅"><figcaption>自動檢核標紅示範</figcaption></figure>
+        </div>
+        <a class="demo-btn full" data-demo="newsletter" href="#" target="_blank" rel="noopener" hidden>🖥️ 試玩線上 demo →</a>
+      </div>
+    </article>
+
+    
+    <article class="work c8" id="w8">
+      <div class="work-top"><div class="num">8</div><div>
+        <h3>IG 自動化流程</h3>
+        <div class="tags"><span class="tag plan">規劃中・流程示範</span><span class="tag">尚無實際成果</span></div>
+      </div></div>
+      <div class="work-body">
+        <div class="box problem"><h4>😣 想解決的問題</h4><p>小店老闆知道 IG 要經營，但拍完照還要想文案、想 hashtag、記得固定時間發，忙起來就斷更。</p></div>
+        <div class="box how"><h4>⚙️ 規劃中的流程</h4>
+          <p>沿用其他作品「AI 寫草稿、老闆核准」的做法，下面是預計的步驟：</p>
+        </div>
+        <div class="full">
+          <div class="flow">
+            <div class="flow-step"><div class="ico">📷</div><div><b>1. 丟素材</b><span>商品照、價格、活動資訊傳到指定資料夾或表單</span></div></div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step"><div class="ico">✍️</div><div><b>2. AI 寫草稿</b><span>貼文文案＋hashtag 草稿，缺的資訊標【待補】</span></div></div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step"><div class="ico">🔍</div><div><b>3. 自動檢核</b><span>誇大、療效用語標紅，跟其他作品同一套規則</span></div></div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step"><div class="ico">✅</div><div><b>4. 老闆核准</b><span>手機上看過、改好、按核准</span></div></div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step"><div class="ico">🗓️</div><div><b>5. 排程發布</b><span>預計用 IG 官方提供給專業帳號的發文功能</span></div></div>
+          </div>
+        </div>
+        <p class="result full">🚧 這一項目前<b>還沒有完成的程式和截圖</b>，上面是流程設計；做好後會補上 demo 畫面。</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+
+<section class="sec" id="about">
+  <div class="wrap">
+    <div class="sec-head"><svg><use href="#peng-mini"/></svg><h2>關於我</h2></div>
+    <p class="sec-sub">嗨，我是小穎 👋</p>
+    <div class="about">
+      <svg class="about-peng" viewBox="0 0 200 200" role="img" aria-label="小穎的企鵝吉祥物"><use href="#peng"/></svg>
+      <div>
+        <p>我 23 歲，住台北，資工背景、業務出身。跑業務那幾年，我最常看到的是：老闆和第一線的人都很努力，但時間被一堆重複的小事吃掉。</p>
+        <p>所以我開始用 AI 做小工具，先解決自己和身邊團隊的問題，像上面的團隊知識庫，現在有約 150 人的團隊在使用。現在我想把這些做法帶給更多小店。</p>
+        <ul>
+          <li><b>講人話</b>：不丟術語，用你的工作流程來說明。</li>
+          <li><b>先小後大</b>：先做一件最痛的事，看到效果再加。</li>
+          <li><b>你說了算</b>：所有對外訊息都是你核准才送出。</li>
+        </ul>
+        <div class="chips" style="margin-top:12px">
+          <span class="chip">LINE 官方帳號</span><span class="chip">Google 評論</span><span class="chip">文案草稿</span>
+          <span class="chip">試算工具</span><span class="chip">電子報</span><span class="chip">團隊知識庫</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec" id="plans">
+  <div class="wrap">
+    <div class="sec-head"><svg><use href="#peng-mini"/></svg><h2>服務方式｜小店內容管家</h2></div>
+    <p class="sec-sub">依你的店調整內容，價格都是<b>洽詢</b>，先聊需求再報價。</p>
+    <div class="plans">
+      <div class="plan">
+        <h3>🌱 一週試用</h3>
+        <div class="price">洽詢</div>
+        <div class="for">想先試試看效果的店家</div>
+        <ul>
+          <li>挑一件最困擾的事先做</li>
+          <li>例如：一批貼文草稿、評論回覆範本、LINE 常見問題回覆</li>
+          <li>一週內交付，不滿意就停在這裡</li>
+        </ul>
+      </div>
+      <div class="plan">
+        <h3>🌷 標準</h3>
+        <div class="price">洽詢</div>
+        <div class="for">想把日常內容固定交出去的店家</div>
+        <ul>
+          <li>每月固定的貼文／上架文案草稿</li>
+          <li>Google 評論整理與回覆草稿</li>
+          <li>LINE 自動回覆內容維護</li>
+          <li>每月一份簡單成果整理</li>
+        </ul>
+      </div>
+      <div class="plan">
+        <h3>🌟 進階</h3>
+        <div class="price">洽詢</div>
+        <div class="for">想要專屬小工具的店家</div>
+        <ul>
+          <li>包含標準方案內容</li>
+          <li>依需求客製：預約系統、毛利試算、客戶電子報、團隊知識庫等</li>
+          <li>教你和員工怎麼用，直到上手</li>
+        </ul>
+      </div>
+    </div>
+    <div class="process">
+      <div><b>STEP 1</b>填需求表或直接聊</div>
+      <div><b>STEP 2</b>我確認範圍和時程</div>
+      <div><b>STEP 3</b>交初稿（全部是草稿）</div>
+      <div><b>STEP 4</b>你看過、修改、核准</div>
+      <div><b>STEP 5</b>上線／交件，後續追蹤</div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec" id="contact">
+  <div class="wrap">
+    <div class="contact">
+      <div class="sec-head" style="margin:0"><svg><use href="#peng-mini"/></svg><h2>來聊聊你的店吧</h2></div>
+      <p style="margin:0">告訴我你的店是做什麼的、每天最花時間的事是什麼，我先幫你看哪一件最值得交給 AI。</p>
+      <div class="contact-list">
+        <div data-contact="line" hidden><b>LINE</b><span class="cv"></span></div>
+        <div data-contact="email" hidden><b>Email</b><span class="cv"></span></div>
+        <div data-contact="instagram" hidden><b>Instagram</b><span class="cv"></span></div>
+        <div data-contact="form" hidden><b>需求表</b><span class="cv"></span></div>
+        <p class="contact-empty" hidden>聯絡方式整理中，很快就會放上來。</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <svg width="40" height="40" style="display:block;margin:0 auto 6px"><use href="#peng-mini"/></svg>
+  本頁所有店家、人名、評論、預約與數字皆為範例資料。<br>© 小穎的 AI 小幫手
+</footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="截圖放大">
+  <button type="button" aria-label="關閉">×</button>
+  <img alt="">
+  <p></p>
+</div>
+
+<script>
+(function(){
+  var C=window.SITE_CONFIG||{},D=C.demo||{},K=C.contact||{};
+  function isUrl(v){return /^https:\/\//i.test(v)||/^http:\/\//i.test(v);}
+  document.querySelectorAll('[data-demo]').forEach(function(a){
+    var v=String(D[a.getAttribute('data-demo')]||'').trim();
+    if(isUrl(v)){a.href=v;a.hidden=false;}
+  });
+  var labels={line:'加 LINE 好友',instagram:'前往 IG',form:'填寫需求表'},shown=0;
+  document.querySelectorAll('[data-contact]').forEach(function(row){
+    var k=row.getAttribute('data-contact'),v=String(K[k]||'').trim(),box=row.querySelector('.cv');
+    if(!v)return;
+    var a=document.createElement('a');
+    if(k==='email'&&/^[^\s@]+@[^\s@]+$/.test(v)){a.href='mailto:'+v;a.textContent=v;}
+    else if(isUrl(v)){a.href=v;a.textContent=labels[k]||'前往';a.className='btn';a.target='_blank';a.rel='noopener';}
+    else{a=document.createElement('span');a.textContent=v;}
+    box.appendChild(a);row.hidden=false;shown++;
+  });
+  if(!shown)document.querySelector('.contact-empty').hidden=false;
+})();
+(function(){
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('a[href^="#"]');if(!a)return;
+    e.preventDefault();
+    var id=a.getAttribute('href').slice(1),el=id?document.getElementById(id):null;
+    var y=el?el.getBoundingClientRect().top+window.pageYOffset-68:0;
+    window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+  });
+  var lb=document.getElementById('lb'),img=lb.querySelector('img'),cap=lb.querySelector('p');
+  document.querySelectorAll('.shots figure').forEach(function(f){
+    f.addEventListener('click',function(){
+      var i=f.querySelector('img');img.src=i.src;img.alt=i.alt;cap.textContent=f.dataset.cap||'';
+      lb.classList.add('on');document.body.style.overflow='hidden';
+    });
+  });
+  function close(){lb.classList.remove('on');document.body.style.overflow='';}
+  lb.addEventListener('click',function(e){if(e.target!==img)close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+})();
+</script>
+</body>
+</html>
