@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>名詞與公式說明｜小資紀律提醒（示範版）</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🔔%3C/text%3E%3C/svg%3E">
+
+<base>
+<style>
+:root{
+  --bg:#fbf7f4; --card:#fff; --ink:#4a4458; --muted:#9a93a8; --line:#f0e6ef;
+  --lav:#b8a4e3; --lav-d:#7c6a9e; --lav-l:#efe8fb; --peach:#fbd9c9; --pink:#f7c5cc; --mint:#c8ead9; --sky:#cfe3f7; --butter:#fbf0c4;
+  --up-tw:#e2747e; --down-tw:#4fa883; --up-us:#4fa883; --down-us:#e2747e;
+  --r:16px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+a{color:var(--lav-d)}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+.narrow{max-width:460px}
+header.top{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:6px 0 14px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:var(--lav-d);text-decoration:none}
+.brand img{width:30px;height:30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(124,106,158,.05)}
+.center{text-align:center}
+h1{font-size:22px;margin:0 0 8px;color:var(--lav-d)}
+h2{font-size:16px;margin:0 0 10px;color:var(--lav-d)}
+.muted{color:var(--muted);font-size:13px}
+.hero{background:linear-gradient(135deg,var(--lav-l),#fdeee8 60%,#eaf6ef);border:none}
+.hero ul{padding-left:18px;margin:8px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:999px;padding:9px 16px;font:inherit;font-weight:600;background:var(--lav);color:#fff;cursor:pointer;text-decoration:none;min-height:40px}
+.btn:hover{filter:brightness(.97)}
+.btn.ghost{background:var(--lav-l);color:var(--lav-d)}
+.btn.soft{background:#f6f1f8;color:var(--ink);font-weight:500}
+.btn.danger{background:#fbe1e4;color:#b4505c}
+.btn.sm{padding:4px 10px;min-height:30px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input,select{font:inherit;color:var(--ink);border:1px solid var(--line);background:#fdfbfd;border-radius:12px;padding:9px 12px;min-height:40px;width:100%}
+input:focus,select:focus{outline:2px solid var(--lav);border-color:transparent}
+label.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:8px 0}
+label.chk input{width:18px;height:18px;min-height:0;margin-top:3px;flex:none}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.row>.btn{flex:none}
+.stack>*+*{margin-top:10px}
+.tabs{display:flex;background:#f3edf7;border-radius:999px;padding:4px;gap:4px}
+.tabs button{flex:1;border:none;background:transparent;border-radius:999px;padding:7px 14px;font:inherit;color:var(--muted);cursor:pointer;font-weight:600}
+.tabs button.on{background:#fff;color:var(--lav-d);box-shadow:0 1px 4px rgba(124,106,158,.15)}
+.status{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:13px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;background:var(--lav-l);color:var(--lav-d)}
+.pill.mint{background:var(--mint);color:#2f7356}.pill.peach{background:var(--peach);color:#9a5136}.pill.butter{background:var(--butter);color:#8a6d12}.pill.gray{background:#f1eef3;color:var(--muted)}
+.notice{background:var(--butter);border-radius:12px;padding:10px 12px;font-size:14px}
+.stock{padding:14px}
+.stock .head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.sym{font-weight:700;font-size:17px}
+.name{color:var(--muted);font-size:13px}
+.price{font-size:22px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.chg{font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.meta{font-size:12px;color:var(--muted);margin-top:4px}
+.alerts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;background:var(--sky)}
+.chip.below{background:#fde3e6}
+.chip.above{background:#dff3e8}
+.chip.done{background:#eee;color:var(--muted);text-decoration:line-through}
+.chip button{border:none;background:rgba(255,255,255,.7);border-radius:999px;width:24px;height:24px;cursor:pointer;color:var(--ink);font-size:13px;line-height:1}
+.addalert{display:grid;grid-template-columns:96px 1fr auto;gap:6px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:9;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plan{border:1px solid var(--line);border-radius:14px;padding:12px}
+.plan.cur{border-color:var(--lav);background:var(--lav-l)}
+.plan b{font-size:18px}
+.empty{text-align:center;color:var(--muted);padding:24px 8px}
+.foot{text-align:center;font-size:12px;color:var(--muted);padding:20px 8px 40px;line-height:1.8}
+.foot strong{color:var(--ink);font-weight:600}
+.hidden{display:none!important}
+.prose h2{margin-top:18px}.prose p,.prose li{font-size:14px}
+@media (max-width:480px){.plans{grid-template-columns:1fr}.addalert{grid-template-columns:88px 1fr auto}.price{font-size:20px}}
+.nav{position:sticky;top:6px;z-index:5;box-shadow:0 2px 10px rgba(124,106,158,.08)}
+.nav button{padding:8px 6px;font-size:14px}
+.lbl{display:block;font-size:13px;color:var(--muted);margin:0 0 4px 2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+fieldset.cond{border:1px dashed #e4d8ee;border-radius:14px;padding:10px 12px 12px;margin:0}
+fieldset.cond legend{font-size:13px;color:var(--lav-d);padding:0 6px}
+fieldset.cond .lbl{margin-top:8px}
+.feat{list-style:none;padding:0;margin:10px 0 0}
+.feat li{margin:6px 0;font-size:14px}
+.notice.soft{background:#f3eefb;margin-bottom:14px}
+.rule .top2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rule .sum{margin:8px 0 6px;font-size:14px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:10px;font-size:13px}
+.kv div{display:flex;justify-content:space-between;border-bottom:1px dashed #f1eaf3;padding:3px 0}
+.kv span:last-child{font-variant-numeric:tabular-nums;font-weight:600}
+.tx{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f5eff7;font-size:13px}
+.tx:last-child{border-bottom:none}
+.switch{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.switch input{width:18px;height:18px;min-height:0}
+@media (max-width:480px){.grid2,.kv{grid-template-columns:1fr 1fr}.nav button{font-size:13px;padding:8px 2px}}
+#ruleType button{padding:7px 4px;font-size:14px;white-space:nowrap}
+@media (max-width:480px){
+  .kv div{flex-direction:column;align-items:flex-start;gap:0}
+  .kv span:first-child{font-size:12px;color:var(--muted)}
+  #ruleType button{font-size:13px}
+}
+a{cursor:pointer}
+.logo{display:inline-flex;width:30px;height:30px;border-radius:9px;background:#e9defa;align-items:center;justify-content:center;font-size:16px}
+</style>
+</head>
+<body>
+<main class="wrap narrow">
+  <header class="top"><a class="brand" href="./"><span class="logo">🔔</span>小資紀律提醒</a></header>
+
+  <div class="notice" style="margin-bottom:14px">⚠️ 本頁只做<b>名詞解釋與計算方式說明</b>，不提供任何參數建議、不推薦標的，也不評論哪種方式比較好。<b>本站僅依使用者自訂條件提供提醒，不構成任何投資建議。</b></div>
+
+  <article class="card prose" id="types">
+    <h1>三種提醒方式是什麼</h1>
+    <h2>定期定額</h2>
+    <p>在固定的日期，投入固定的金額。例如「每月 6 日投入 3,000 元」。</p>
+    <p class="muted">本站做的事：在你設定的日期<b>前一天</b>與<b>當天</b>寄信提醒「你設定的扣款／買進日到了」。日期如果超過當月天數（例如 31 日遇到 2 月），以當月最後一天計算。</p>
+
+    <h2>定期不定額</h2>
+    <p>在固定的日期投入，但金額會依照投資人<b>自己事先訂好的規則</b>調整。規則與數字完全因人而異。</p>
+    <p class="muted">本站做的事：你設定日期、平常金額、一個條件（收盤價低於 X，或跌幅超過 Y%），以及條件成立時你要改成的金額 Z。提醒信會寫出「你設定的條件成立／未成立」，以及依你的設定這期是多少。跌幅可以選擇和「前一日收盤」比，或和「你自己交易紀錄算出的平均成本試算」比。</p>
+
+    <h2>不定期定額</h2>
+    <p>不固定日期，在投資人自己定義的情況出現時，投入固定金額。</p>
+    <p class="muted">本站做的事：收盤後檢查你設定的條件（收盤價跌破 X，或單日跌幅超過 Y%），成立就寄信。同一個條件同一個交易日只會通知一次。</p>
+
+    <h2>本站不做的事</h2>
+    <ul>
+      <li>不推薦任何標的、不提供預設策略或參數、不評分、不說該買或該賣。</li>
+      <li>不串接券商、不自動下單、不代扣款。實際下單請你自己在券商操作。</li>
+      <li>不做盤中即時通知：台股、美股都使用收盤資料，收盤後統一發信。</li>
+    </ul>
+
+    <h2>什麼時候寄信（台北時間）</h2>
+    <ul>
+      <li>台股條件：交易日 14:40 起（若資料尚未更新，16:00、18:00 再試）。</li>
+      <li>美股條件：隔天早上 06:30 起（美股收盤後）。</li>
+      <li>定期定額／定期不定額的日期提醒：每天 08:30，此時已有前一個交易日的收盤資料。</li>
+    </ul>
+    <h2>扣款日遇到休市怎麼辦</h2>
+    <p>如果你設定的日期剛好是該市場的休市日（週末或國定假日），不會在假日寄「明天／今天」的提醒，而是改在<b>扣款日前最後一個交易日收盤後</b>寄一次。例如台股 12/25 休市，設定 25 日的提醒會在 12/24 收盤後寄出；連假中的每一個設定日都會一起在連假前最後一個交易日寄出。</p>
+    <p class="muted">休市日依台股、美股各自的交易日曆判斷。實際扣款／成交日（順延或提前）以你的券商為準。</p>
+  </article>
+
+  <article class="card prose" id="formula">
+    <h1>投資紀錄試算公式</h1>
+    <p class="muted">所有數字都是<b>試算</b>，依你輸入的資料與最新收盤價計算，非即時報價、非投資建議。實際損益以券商對帳單為準。</p>
+
+    <h2>手續費與交易稅（預估值，可手動改）</h2>
+    <ul>
+      <li>台股手續費 = 成交金額 × 手續費率（預設 0.1425%）× 折扣，無條件捨去到元，低於最低手續費（預設 20 元）以最低計。</li>
+      <li>台股證交稅（只有賣出）= 成交金額 × 0.3%；代號 00 開頭的 ETF 以 0.1% 預估。債券 ETF、當沖等稅率不同，請依對帳單手動修改。</li>
+      <li>美股手續費依你在設定頁填的每筆金額；本站不計算美國稅務。</li>
+    </ul>
+
+    <h2>平均成本（移動平均法）</h2>
+    <p>買進時：持有成本 += 股數 × 成交價 + 手續費；持有股數 += 股數。</p>
+    <p>平均成本 = 持有成本 ÷ 持有股數（含手續費）。</p>
+    <p>賣出時：賣出部分的成本 = 平均成本 × 賣出股數，從持有成本扣掉；平均成本不變。</p>
+
+    <h2>累積投入</h2>
+    <p>所有買進的（股數 × 成交價 + 手續費）加總，賣出不扣除。</p>
+
+    <h2>目前市值、未實現損益</h2>
+    <p>目前市值 = 持有股數 × 最新收盤價。</p>
+    <p>未實現損益 = 目前市值 − 持有成本；未實現報酬率 = 未實現損益 ÷ 持有成本。</p>
+    <p class="muted">未實現損益沒有先扣掉「如果現在賣出」的手續費與交易稅。</p>
+
+    <h2>已實現損益</h2>
+    <p>每次賣出：（股數 × 成交價 − 手續費 − 交易稅）− 賣出部分的成本，逐筆加總。</p>
+
+    <h2>總報酬率</h2>
+    <p>（未實現損益 + 已實現損益）÷ 累積投入。</p>
+
+    <h2>簡單年化報酬率</h2>
+    <p>(1 + 總報酬率) ^ (365 ÷ 持有天數) − 1。持有天數 = 第一筆買進到最新收盤日。</p>
+    <p class="muted">這個算法把所有錢都當成第一天投入，對分批投入（例如定期定額）會低估；持有未滿一年時，年化後數字容易被放大。</p>
+
+    <h2>XIRR 年化報酬率</h2>
+    <p>把每一筆買進當成流出（負數）、每一筆賣出收入當成流入（正數），最後加上「目前市值」當成在最新收盤日的流入，找出讓所有現金流折現後總和為 0 的年化利率 r：</p>
+    <p style="text-align:center"><code>Σ 現金流ᵢ ÷ (1 + r)^(天數ᵢ ÷ 365) = 0</code></p>
+    <p class="muted">XIRR 會考慮每筆錢實際投入的時間，比較適合多筆定期定額。結果是試算值，資料筆數太少或期間太短時可能無解或波動很大。</p>
+
+    <h2>幣別</h2>
+    <p>台幣與美元分開加總，不做匯率換算。</p>
+  </article>
+  <footer class="foot"><strong>本站僅依使用者自訂條件提供提醒，不構成任何投資建議。</strong><br><a href="./">回首頁</a></footer>
+</main>
+</body>
+</html>

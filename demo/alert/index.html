@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>小資紀律提醒（示範版）</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🔔%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#fbf7f4; --card:#fff; --ink:#4a4458; --muted:#9a93a8; --line:#f0e6ef;
+  --lav:#b8a4e3; --lav-d:#7c6a9e; --lav-l:#efe8fb; --peach:#fbd9c9; --pink:#f7c5cc; --mint:#c8ead9; --sky:#cfe3f7; --butter:#fbf0c4;
+  --up-tw:#e2747e; --down-tw:#4fa883; --up-us:#4fa883; --down-us:#e2747e;
+  --r:16px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+a{color:var(--lav-d)}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+.narrow{max-width:460px}
+header.top{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:6px 0 14px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:var(--lav-d);text-decoration:none}
+.brand img{width:30px;height:30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(124,106,158,.05)}
+.center{text-align:center}
+h1{font-size:22px;margin:0 0 8px;color:var(--lav-d)}
+h2{font-size:16px;margin:0 0 10px;color:var(--lav-d)}
+.muted{color:var(--muted);font-size:13px}
+.hero{background:linear-gradient(135deg,var(--lav-l),#fdeee8 60%,#eaf6ef);border:none}
+.hero ul{padding-left:18px;margin:8px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:999px;padding:9px 16px;font:inherit;font-weight:600;background:var(--lav);color:#fff;cursor:pointer;text-decoration:none;min-height:40px}
+.btn:hover{filter:brightness(.97)}
+.btn.ghost{background:var(--lav-l);color:var(--lav-d)}
+.btn.soft{background:#f6f1f8;color:var(--ink);font-weight:500}
+.btn.danger{background:#fbe1e4;color:#b4505c}
+.btn.sm{padding:4px 10px;min-height:30px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input,select{font:inherit;color:var(--ink);border:1px solid var(--line);background:#fdfbfd;border-radius:12px;padding:9px 12px;min-height:40px;width:100%}
+input:focus,select:focus{outline:2px solid var(--lav);border-color:transparent}
+label.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:8px 0}
+label.chk input{width:18px;height:18px;min-height:0;margin-top:3px;flex:none}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.row>.btn{flex:none}
+.stack>*+*{margin-top:10px}
+.tabs{display:flex;background:#f3edf7;border-radius:999px;padding:4px;gap:4px}
+.tabs button{flex:1;border:none;background:transparent;border-radius:999px;padding:7px 14px;font:inherit;color:var(--muted);cursor:pointer;font-weight:600}
+.tabs button.on{background:#fff;color:var(--lav-d);box-shadow:0 1px 4px rgba(124,106,158,.15)}
+.status{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:13px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;background:var(--lav-l);color:var(--lav-d)}
+.pill.mint{background:var(--mint);color:#2f7356}.pill.peach{background:var(--peach);color:#9a5136}.pill.butter{background:var(--butter);color:#8a6d12}.pill.gray{background:#f1eef3;color:var(--muted)}
+.notice{background:var(--butter);border-radius:12px;padding:10px 12px;font-size:14px}
+.stock{padding:14px}
+.stock .head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.sym{font-weight:700;font-size:17px}
+.name{color:var(--muted);font-size:13px}
+.price{font-size:22px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.chg{font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.meta{font-size:12px;color:var(--muted);margin-top:4px}
+.alerts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;background:var(--sky)}
+.chip.below{background:#fde3e6}
+.chip.above{background:#dff3e8}
+.chip.done{background:#eee;color:var(--muted);text-decoration:line-through}
+.chip button{border:none;background:rgba(255,255,255,.7);border-radius:999px;width:24px;height:24px;cursor:pointer;color:var(--ink);font-size:13px;line-height:1}
+.addalert{display:grid;grid-template-columns:96px 1fr auto;gap:6px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:9;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plan{border:1px solid var(--line);border-radius:14px;padding:12px}
+.plan.cur{border-color:var(--lav);background:var(--lav-l)}
+.plan b{font-size:18px}
+.empty{text-align:center;color:var(--muted);padding:24px 8px}
+.foot{text-align:center;font-size:12px;color:var(--muted);padding:20px 8px 40px;line-height:1.8}
+.foot strong{color:var(--ink);font-weight:600}
+.hidden{display:none!important}
+.prose h2{margin-top:18px}.prose p,.prose li{font-size:14px}
+@media (max-width:480px){.plans{grid-template-columns:1fr}.addalert{grid-template-columns:88px 1fr auto}.price{font-size:20px}}
+.nav{position:sticky;top:6px;z-index:5;box-shadow:0 2px 10px rgba(124,106,158,.08)}
+.nav button{padding:8px 6px;font-size:14px}
+.lbl{display:block;font-size:13px;color:var(--muted);margin:0 0 4px 2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+fieldset.cond{border:1px dashed #e4d8ee;border-radius:14px;padding:10px 12px 12px;margin:0}
+fieldset.cond legend{font-size:13px;color:var(--lav-d);padding:0 6px}
+fieldset.cond .lbl{margin-top:8px}
+.feat{list-style:none;padding:0;margin:10px 0 0}
+.feat li{margin:6px 0;font-size:14px}
+.notice.soft{background:#f3eefb;margin-bottom:14px}
+.rule .top2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rule .sum{margin:8px 0 6px;font-size:14px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:10px;font-size:13px}
+.kv div{display:flex;justify-content:space-between;border-bottom:1px dashed #f1eaf3;padding:3px 0}
+.kv span:last-child{font-variant-numeric:tabular-nums;font-weight:600}
+.tx{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f5eff7;font-size:13px}
+.tx:last-child{border-bottom:none}
+.switch{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.switch input{width:18px;height:18px;min-height:0}
+@media (max-width:480px){.grid2,.kv{grid-template-columns:1fr 1fr}.nav button{font-size:13px;padding:8px 2px}}
+#ruleType button{padding:7px 4px;font-size:14px;white-space:nowrap}
+@media (max-width:480px){
+  .kv div{flex-direction:column;align-items:flex-start;gap:0}
+  .kv span:first-child{font-size:12px;color:var(--muted)}
+  #ruleType button{font-size:13px}
+}
+a{cursor:pointer}
+.logo{display:inline-flex;width:30px;height:30px;border-radius:9px;background:#e9defa;align-items:center;justify-content:center;font-size:16px}
+.demo-bar{margin:0 0 14px;font-size:14px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><span class="logo">🔔</span>小資紀律提醒</a>
+    <div id="who" class="muted"></div>
+  </header>
+
+  
+  <p class="notice demo-bar">🧪 <b>示範版</b>：價格是模擬的，資料只存在你的瀏覽器，不會寄信。<a href="../../#w-alert">回作品集</a></p>
+  <section id="guest" class="hidden">
+    <div class="card hero">
+      <h1>照你自己的紀律，<br>時間到了我們提醒你</h1>
+      <p>給小資族的投資紀律提醒。扣款日、金額、條件全部由你自己設定，網站只在<b>你設定的日期到了</b>或<b>你設定的條件成立</b>時寄 Email。</p>
+      <ul class="feat">
+        <li><span class="pill">定期定額</span> 扣款／買進日前一天＋當天提醒</li>
+        <li><span class="pill mint">定期不定額</span> 你設定的條件成立時，提醒這期金額改成你設定的數字</li>
+        <li><span class="pill peach">不定期定額</span> 收盤價跌破你設定的價位或跌幅就通知</li>
+        <li><span class="pill butter">投資紀錄試算</span> 平均成本、損益、XIRR 年化</li>
+      </ul>
+      <p class="muted" style="margin:10px 0 0">只用收盤資料，收盤後統一發信。不推薦標的、不給策略參數、不串券商、不代扣款。<a href="learn.html">名詞與公式說明</a></p>
+    </div>
+    <div class="card">
+      <button class="btn" id="tryBtn" style="width:100%">直接試用，不用註冊</button>
+      <p class="muted" style="margin:10px 0 0">正式版要註冊帳號，條件成立時會寄 Email；示範版只讓你看操作流程。</p>
+    </div>
+  </section>
+
+  
+  <section id="app" class="hidden">
+
+    <nav class="tabs nav" id="nav">
+      <button data-v="rules" class="on">紀律提醒</button>
+      <button data-v="pf">投資紀錄</button>
+      <button data-v="watch">到價提醒</button>
+      <button data-v="settings">設定</button>
+    </nav>
+    <div class="status muted" id="dataStatus" style="margin:10px 4px 14px"></div>
+
+    
+    <div data-view="rules">
+      <div class="card">
+        <h2>新增提醒</h2>
+        <p class="muted" style="margin-top:-4px">所有日期、金額、條件都由你自己決定，網站只照你的設定通知。<a href="learn.html#types">三種方式是什麼？</a></p>
+        <div class="tabs" id="ruleType">
+          <button data-type="dca" class="on">定期定額</button><button data-type="vdca">定期不定額</button><button data-type="dip">不定期定額</button>
+        </div>
+        <p class="muted" id="ruleHint" style="margin:8px 2px"></p>
+        <form id="ruleForm" class="stack">
+          <div class="row">
+            <select name="market" id="ruleMarket" style="flex:0 0 100px"></select>
+            <input name="symbol" placeholder="代號，例：0050" autocomplete="off" autocapitalize="characters" required>
+          </div>
+          <div data-for="dca vdca"><label class="lbl">每月哪幾天（逗號分隔，超過月底以月底計）</label><input name="days" placeholder="例：6,16,26" inputmode="numeric"></div>
+          <div><label class="lbl" id="amountLbl">每期金額</label><input name="amount" type="number" step="any" min="0" inputmode="decimal" placeholder="例：3000" required></div>
+          <fieldset data-for="vdca dip" class="cond">
+            <legend id="condLegend">條件（任一成立即算成立）</legend>
+            <label class="lbl">收盤價低於</label><input name="price_below" type="number" step="any" min="0" inputmode="decimal" placeholder="選填">
+            <label class="lbl" id="dropLbl">或跌幅超過（%）</label>
+            <div class="row"><input name="drop_pct" type="number" step="any" min="0" max="99" inputmode="decimal" placeholder="選填">
+              <select name="drop_basis" data-for="vdca" style="flex:0 0 150px"><option value="day">比前一日收盤</option><option value="avg_cost">比我的平均成本試算</option></select></div>
+          </fieldset>
+          <div data-for="vdca"><label class="lbl">條件成立時，這期金額改為</label><input name="alt_amount" type="number" step="any" min="0" inputmode="decimal" placeholder="例：6000"></div>
+          <input name="note" placeholder="備註（選填，例：薪水帳戶扣款）" maxlength="100">
+          <button class="btn" type="submit">建立提醒</button>
+        </form>
+      </div>
+      <div id="ruleList"></div>
+    </div>
+
+    
+    <div data-view="pf" class="hidden">
+      <div class="notice soft">🧮 <b>試算</b>，依你輸入的資料與最新收盤價計算，非即時報價、非投資建議。<a href="learn.html#formula">公式怎麼算？</a></div>
+      <div id="pfTotals"></div>
+      <div id="pfItems"></div>
+      <div class="card">
+        <h2>新增一筆交易</h2>
+        <form id="txForm" class="stack">
+          <div class="tabs" id="txSide"><button type="button" data-side="buy" class="on">買進</button><button type="button" data-side="sell">賣出</button></div>
+          <div class="row">
+            <select name="market" id="txMarket" style="flex:0 0 100px"></select>
+            <input name="symbol" placeholder="代號" autocomplete="off" autocapitalize="characters" required>
+          </div>
+          <div class="grid2">
+            <div><label class="lbl">日期</label><input name="trade_date" type="date" required></div>
+            <div><label class="lbl">股數／單位</label><input name="shares" type="number" step="any" min="0" inputmode="decimal" required></div>
+            <div><label class="lbl">成交價</label><input name="price" type="number" step="any" min="0" inputmode="decimal" required></div>
+            <div><label class="lbl">手續費 <span class="muted" id="feeHint"></span></label><input name="fee" type="number" step="any" min="0" inputmode="decimal"></div>
+            <div><label class="lbl">交易稅</label><input name="tax" type="number" step="any" min="0" inputmode="decimal"></div>
+          </div>
+          <p class="muted" style="margin:0">手續費、稅會依你的設定自動帶入預估值，可直接改成券商對帳單上的金額。</p>
+          <button class="btn" type="submit">記錄</button>
+        </form>
+      </div>
+      <div class="card"><h2>交易明細</h2><div id="txList"></div></div>
+    </div>
+
+    
+    <div data-view="watch" class="hidden">
+      <div class="card">
+        <div class="tabs" id="marketTabs"></div>
+        <div class="status" style="margin-top:12px">
+          <span id="updatedAt" class="muted">最後更新：—</span>
+          <button class="btn sm ghost" id="refreshBtn">↻ 模擬下一次收盤</button>
+        </div>
+        <form id="addForm" class="row" style="margin-top:12px">
+          <input name="symbol" id="symbolInput" placeholder="輸入代號" autocomplete="off" autocapitalize="characters">
+          <button class="btn" type="submit">加入</button>
+        </form>
+        <div class="muted" id="usage" style="margin-top:6px"></div>
+      </div>
+      <div id="list"></div>
+    </div>
+
+    
+    <div data-view="settings" class="hidden">
+      <div class="card">
+        <h2>手續費設定（試算用）</h2>
+        <form id="feeForm" class="stack">
+          <div class="grid2">
+            <div><label class="lbl">台股手續費率（%）</label><input name="tw_fee_rate_pct" type="number" step="any" min="0" inputmode="decimal"></div>
+            <div><label class="lbl">券商折扣（折，例 2.8）</label><input name="tw_fee_discount_zhe" type="number" step="any" min="0" max="10" inputmode="decimal"></div>
+            <div><label class="lbl">台股最低手續費（元）</label><input name="tw_fee_min" type="number" step="any" min="0" inputmode="decimal"></div>
+            <div><label class="lbl">美股每筆手續費（USD）</label><input name="us_fee_default" type="number" step="any" min="0" inputmode="decimal"></div>
+          </div>
+          <p class="muted" style="margin:0">台股賣出證交稅：股票 0.3%、代號 00 開頭的 ETF 0.1%（自動帶入，個別交易可手動改）。</p>
+          <button class="btn" type="submit">儲存</button>
+        </form>
+      </div>
+      <div id="plansCard"></div>
+      <div class="card">
+        <h2>示範資料</h2>
+        <p class="muted" style="margin-top:-4px">你輸入的內容只存在這個瀏覽器。</p>
+        <button class="btn soft" id="resetBtn">清除並回到一開始的範例</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <strong>本站僅依使用者自訂條件提供提醒，不構成任何投資建議。</strong><br>
+    不推薦任何標的、不提供策略參數、不串券商、不自動下單、不代扣款。<br>
+    示範版的價格是模擬的。正式版使用臺灣證券交易所、證券櫃檯買賣中心 OpenAPI 與免費美股收盤資料。<br>
+    <a href="learn.html">名詞與公式說明</a>　<span id="modeNote"></span>
+  </footer>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+
+/* 示範版後端：取代 Google Apps Script，全部在瀏覽器執行。
+   價格是模擬的，資料只存在這個瀏覽器，不寄信、不連外。
+   計算公式與說明頁（learn.html）一致。 */
+const store = (() => {
+  const mem = {}; const P = 'demo-alert:';
+  return {
+    getItem(k) { try { return localStorage.getItem(P + k); } catch (e) { return mem[k] ?? null; } },
+    setItem(k, v) { mem[k] = String(v); try { localStorage.setItem(P + k, v); } catch (e) { /* 無痕或停用儲存時只留在記憶體 */ } },
+    removeItem(k) { delete mem[k]; try { localStorage.removeItem(P + k); } catch (e) { /* 同上 */ } }
+  };
+})();
+
+const demo = (() => {
+  const LIMITS = { maxSymbols: 10, maxAlertsPerSymbol: 5 };
+  const MARKETS = [{ id: 'TW', name: '台股', example: '00DEMO' }, { id: 'US', name: '美股', example: 'DEMO' }];
+  const CUR = { TW: 'TWD', US: 'USD' };
+  const KNOWN = { 'TW:00DEMO': { name: '範例 ETF', base: 52.4, first: -0.034 }, 'TW:DEMO88': { name: '範例股票', base: 98.5, first: 0.012 } };
+  const DAY = 864e5;
+  const iso = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(d);
+  const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
+  const ago = (n) => iso(new Date(Date.now() - n * DAY));
+  const round = (n, d = 2) => Math.round((n + Number.EPSILON) * 10 ** d) / 10 ** d;
+  const fail = (msg) => { throw new Error(msg); };
+
+  function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return (h >>> 0) / 4294967296; }
+  function lastClose(market) {
+    const d = new Date(Date.now() - (market === 'US' ? DAY : 0));
+    const hm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit' }).format(new Date());
+    if (market === 'TW' && hm < '14:40') d.setTime(d.getTime() - DAY);
+    while ([0, 6].includes(new Date(iso(d) + 'T00:00:00Z').getUTCDay())) d.setTime(d.getTime() - DAY);
+    return iso(d);
+  }
+  function quote(market, symbol) {
+    const key = `${market}:${symbol}`; const k = KNOWN[key];
+    const prev = k ? k.base : round(market === 'US' ? 40 + hash(key) * 360 : 15 + hash(key) * 185);
+    const move = k && db.tick === 0 ? k.first : (hash(`${key}#${db.tick}`) - 0.5) * 0.09;
+    return { name: k ? k.name : '模擬報價，非真實價格', price: round(prev * (1 + move)), prev_close: prev, quote_time: lastClose(market), source: '模擬資料' };
+  }
+
+  function seed() {
+    const buys = [[172, 60, 47.2], [141, 60, 48.1], [111, 65, 46.3], [80, 60, 49.8], [49, 60, 50.6], [19, 60, 51.9]];
+    let id = 100;
+    const tx = buys.map(([d, shares, price]) => ({ id: ++id, market: 'TW', symbol: '00DEMO', side: 'buy', trade_date: ago(d), shares, price, fee: 20, tax: 0 }));
+    tx.push({ id: ++id, market: 'TW', symbol: 'DEMO88', side: 'buy', trade_date: ago(95), shares: 200, price: 91.5, fee: 26, tax: 0 });
+    tx.push({ id: ++id, market: 'TW', symbol: 'DEMO88', side: 'sell', trade_date: ago(30), shares: 80, price: 101.5, fee: 20, tax: 24 });
+    return {
+      tick: 0, next: 200, updated: new Date().toISOString(),
+      settings: { tw_fee_rate: 0.001425, tw_fee_discount: 1, tw_fee_min: 20, us_fee_default: 0 },
+      watch: [{ id: 1, market: 'TW', symbol: '00DEMO' }, { id: 2, market: 'TW', symbol: 'DEMO88' }],
+      alerts: [{ id: 11, watchId: 2, direction: 'above', target: 102, status: 'active' }, { id: 12, watchId: 2, direction: 'below', target: 92, status: 'active' }],
+      rules: [
+        { id: 21, type: 'vdca', market: 'TW', symbol: '00DEMO', days: [10], amount: 3000, price_below: null, drop_pct: 3, drop_basis: 'day', alt_amount: 6000, note: '範例設定，可以刪掉改成自己的', active: true },
+        { id: 22, type: 'dca', market: 'TW', symbol: '00DEMO', days: [6, 16, 26], amount: 3000, note: '範例：薪水帳戶扣款', active: true },
+        { id: 23, type: 'dip', market: 'TW', symbol: 'DEMO88', amount: 10000, price_below: 92, drop_pct: 5, drop_basis: 'day', note: '', active: true }
+      ],
+      tx
+    };
+  }
+  let db;
+  const save = () => store.setItem('db', JSON.stringify(db));
+  function load() { try { db = JSON.parse(store.getItem('db')); } catch (e) { db = null; } if (!db || !Array.isArray(db.rules)) { db = seed(); save(); } }
+  load();
+  const nextId = () => ++db.next;
+
+  /* ---------- 共用 ---------- */
+  function symbolOf(market, raw) {
+    if (!MARKETS.some((m) => m.id === market)) fail('請選擇市場');
+    const s = String(raw || '').trim().toUpperCase();
+    if (!/^[0-9A-Z.\-]{1,10}$/.test(s)) fail('代號只能用英文、數字');
+    return s;
+  }
+  const num = (v, label, { optional = false, max = 1e9 } = {}) => {
+    if (v === '' || v == null) { if (optional) return null; fail(`請輸入${label}`); }
+    const n = Number(v);
+    if (!Number.isFinite(n) || n <= 0 || n > max) fail(`${label}要大於 0`);
+    return n;
+  };
+  function ensureWatch(market, symbol) {
+    let w = db.watch.find((x) => x.market === market && x.symbol === symbol);
+    if (!w) {
+      if (db.watch.length >= LIMITS.maxSymbols) fail(`最多觀察 ${LIMITS.maxSymbols} 檔`);
+      w = { id: nextId(), market, symbol }; db.watch.push(w);
+    }
+    return w;
+  }
+  const countOn = (w) => db.alerts.filter((a) => a.watchId === w.id).length + db.rules.filter((r) => r.market === w.market && r.symbol === w.symbol).length;
+  const owned = (list, id) => list.find((x) => x.id === id) || fail('找不到這筆資料');
+  const cash = (n, market) => (market === 'US' ? '$' : '') + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }) + (market === 'US' ? '' : ' 元');
+
+  /* ---------- 提醒 ---------- */
+  function condText(r) {
+    const c = [];
+    if (r.price_below) c.push(`收盤價低於 ${r.price_below}`);
+    if (r.drop_pct) c.push(r.drop_basis === 'avg_cost' ? `比平均成本低超過 ${r.drop_pct}%` : `單日跌幅超過 ${r.drop_pct}%`);
+    return c.join('，或');
+  }
+  function condMet(r) {
+    const q = quote(r.market, r.symbol);
+    if (r.price_below && q.price < r.price_below) return true;
+    if (!r.drop_pct) return false;
+    const basis = r.drop_basis === 'avg_cost' ? holding(r.market, r.symbol)?.avgCost : q.prev_close;
+    return !!basis && (basis - q.price) / basis * 100 > r.drop_pct;
+  }
+  function describe(r) {
+    const days = r.days && `每月 ${r.days.join('、')} 日`;
+    if (r.type === 'dca') return `${days}，每期 ${cash(r.amount, r.market)}`;
+    const met = condMet(r);
+    if (r.type === 'vdca') return `${days}，平常 ${cash(r.amount, r.market)}；${condText(r)}時改為 ${cash(r.alt_amount, r.market)}。以目前模擬收盤：條件${met ? '成立' : '未成立'}，這期 ${cash(met ? r.alt_amount : r.amount, r.market)}`;
+    return `${condText(r)}時提醒，預計 ${cash(r.amount, r.market)}。以目前模擬收盤：條件${met ? '成立，會寄提醒信' : '未成立'}`;
+  }
+  function addRule(p) {
+    if (!['dca', 'vdca', 'dip'].includes(p.type)) fail('請選擇提醒方式');
+    const market = p.market; const symbol = symbolOf(market, p.symbol);
+    const r = { type: p.type, market, symbol, amount: num(p.amount, '金額'), note: String(p.note || '').slice(0, 100), active: true };
+    if (p.type !== 'dip') {
+      const days = [...new Set(String(p.days || '').split(/[,，、\s]+/).filter(Boolean).map(Number))].sort((a, b) => a - b);
+      if (!days.length) fail('請輸入每月哪幾天');
+      if (days.some((d) => !Number.isInteger(d) || d < 1 || d > 31)) fail('日期要在 1 到 31 之間');
+      r.days = days;
+    }
+    if (p.type !== 'dca') {
+      r.price_below = num(p.price_below, '收盤價', { optional: true });
+      r.drop_pct = num(p.drop_pct, '跌幅', { optional: true, max: 99 });
+      r.drop_basis = p.drop_basis === 'avg_cost' ? 'avg_cost' : 'day';
+      if (!r.price_below && !r.drop_pct) fail('請至少設定一個條件');
+    }
+    if (p.type === 'vdca') r.alt_amount = num(p.alt_amount, '條件成立時的金額');
+    const existing = db.watch.find((x) => x.market === market && x.symbol === symbol);
+    if (existing && countOn(existing) >= LIMITS.maxAlertsPerSymbol) fail(`每檔最多 ${LIMITS.maxAlertsPerSymbol} 個提醒`);
+    ensureWatch(market, symbol);
+    r.id = nextId(); db.rules.unshift(r);
+    return { id: r.id };
+  }
+
+  /* ---------- 投資紀錄試算 ---------- */
+  const isEtf = (s) => s.startsWith('00');
+  function costs({ market, symbol, side, shares, price }) {
+    const amount = Number(shares) * Number(price); const s = db.settings;
+    if (market === 'US') return { fee: s.us_fee_default, tax: 0 };
+    const fee = Math.max(Math.floor(round(amount * s.tw_fee_rate * s.tw_fee_discount, 6)), s.tw_fee_min);
+    return { fee, tax: side === 'sell' ? Math.floor(round(amount * (isEtf(String(symbol).toUpperCase()) ? 0.001 : 0.003), 6)) : 0 };
+  }
+  const ordered = (list) => [...list].sort((a, b) => a.trade_date.localeCompare(b.trade_date) || a.id - b.id);
+  function walk(list) {
+    const h = { qty: 0, cost: 0, invested: 0, realized: 0, feesPaid: 0, taxPaid: 0, oversold: false };
+    for (const t of ordered(list)) {
+      h.feesPaid += t.fee; h.taxPaid += t.tax;
+      if (t.side === 'buy') { const c = t.shares * t.price + t.fee; h.cost += c; h.invested += c; h.qty += t.shares; continue; }
+      if (t.shares > h.qty + 1e-9) { h.oversold = true; return h; }
+      const part = h.cost / h.qty * t.shares;
+      h.realized += t.shares * t.price - t.fee - t.tax - part; h.cost -= part; h.qty -= t.shares;
+      if (h.qty < 1e-9) { h.qty = 0; h.cost = 0; }
+    }
+    return h;
+  }
+  const txOf = (market, symbol) => db.tx.filter((t) => t.market === market && t.symbol === symbol);
+  function holding(market, symbol) { const h = walk(txOf(market, symbol)); return h.qty > 0 ? { ...h, avgCost: h.cost / h.qty } : null; }
+  function xirr(flows) {
+    if (!flows.some((f) => f.v > 0) || !flows.some((f) => f.v < 0)) return null;
+    const t0 = flows[0].d; const npv = (r) => flows.reduce((a, f) => a + f.v / (1 + r) ** (daysBetween(t0, f.d) / 365), 0);
+    let lo = -0.9999; let hi = 1;
+    while (npv(lo) * npv(hi) > 0) { hi *= 2; if (hi > 1e6) return null; }
+    for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (npv(lo) * npv(mid) <= 0) hi = mid; else lo = mid; }
+    return (lo + hi) / 2;
+  }
+  function portfolio() {
+    const keys = [...new Set(ordered(db.tx).map((t) => `${t.market}:${t.symbol}`))];
+    const totals = {};
+    const items = keys.map((key) => {
+      const [market, symbol] = key.split(':'); const list = ordered(txOf(market, symbol)); const h = walk(list); const q = quote(market, symbol);
+      const marketValue = h.qty * q.price; const unrealized = marketValue - h.cost;
+      const lastTx = list[list.length - 1].trade_date; const valuationDate = q.quote_time > lastTx ? q.quote_time : lastTx;
+      const holdDays = daysBetween(list[0].trade_date, valuationDate);
+      const totalReturn = h.invested ? (unrealized + h.realized) / h.invested : null;
+      const flows = list.map((t) => ({ d: t.trade_date, v: t.side === 'buy' ? -(t.shares * t.price + t.fee) : t.shares * t.price - t.fee - t.tax }));
+      if (marketValue > 0) flows.push({ d: valuationDate, v: marketValue });
+      const currency = CUR[market];
+      const tot = totals[currency] ??= { invested: 0, marketValue: 0, unrealized: 0, realized: 0, missingPrice: 0 };
+      tot.invested += h.invested; tot.marketValue += marketValue; tot.unrealized += unrealized; tot.realized += h.realized;
+      return {
+        market, symbol, currency, name: q.name, qty: h.qty, avgCost: h.qty ? h.cost / h.qty : null, invested: h.invested, lastClose: q.price, marketValue, unrealized,
+        unrealizedPct: h.cost ? unrealized / h.cost : null, realized: h.realized, totalReturn,
+        simpleAnnual: holdDays > 0 && totalReturn != null && totalReturn > -1 ? (1 + totalReturn) ** (365 / holdDays) - 1 : null,
+        xirr: holdDays > 0 ? xirr(flows) : null, valuationDate, holdDays, shortPeriod: holdDays < 365, feesPaid: h.feesPaid, taxPaid: h.taxPaid
+      };
+    });
+    for (const t of Object.values(totals)) t.totalReturn = t.invested ? (t.unrealized + t.realized) / t.invested : null;
+    return { totals, items, transactions: ordered(db.tx).reverse(), settings: { ...db.settings } };
+  }
+  function addTransaction(p) {
+    const market = p.market; const symbol = symbolOf(market, p.symbol); const side = p.side === 'sell' ? 'sell' : 'buy';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(p.trade_date || '')) fail('請選擇日期');
+    if (p.trade_date > iso(new Date())) fail('日期不能是未來');
+    const shares = num(p.shares, '股數'); const price = num(p.price, '成交價'); const est = costs({ market, symbol, side, shares, price });
+    const cost = (v, d) => { if (v === '' || v == null) return d; const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : fail('手續費和稅不能是負數'); };
+    const t = { id: nextId(), market, symbol, side, trade_date: p.trade_date, shares, price, fee: cost(p.fee, est.fee), tax: cost(p.tax, est.tax) };
+    if (walk([...txOf(market, symbol), t]).oversold) fail('賣出股數超過當時的持有股數');
+    db.tx.push(t); return { id: t.id };
+  }
+
+  /* ---------- 與原本後端相同的動作 ---------- */
+  const user = () => ({ email: '示範帳號', emailVerified: true, newsletter: false, limits: LIMITS });
+  const actions = {
+    meta: () => ({ markets: MARKETS, quoteMode: 'mock', closeDates: MARKETS.map((m) => ({ market: m.id, trade_date: lastClose(m.id) })) }),
+    me: () => ({ user: user() }),
+    login: () => ({ token: 'demo', user: user() }),
+    rules: () => ({ rules: db.rules.map((r) => ({ ...r, ...quote(r.market, r.symbol), summary: describe(r) })) }),
+    addRule,
+    toggleRule: ({ id, active }) => { owned(db.rules, id).active = !!active; },
+    deleteRule: ({ id }) => { owned(db.rules, id); db.rules = db.rules.filter((r) => r.id !== id); },
+    watchlist: () => ({
+      items: db.watch.map((w) => ({ ...w, ...quote(w.market, w.symbol), alerts: db.alerts.filter((a) => a.watchId === w.id) })),
+      lastUpdated: MARKETS.map((m) => ({ market: m.id, last_ok_at: db.updated }))
+    }),
+    addSymbol: ({ market, symbol }) => {
+      const s = symbolOf(market, symbol);
+      if (db.watch.some((w) => w.market === market && w.symbol === s)) fail('這檔已經在清單裡');
+      ensureWatch(market, s);
+    },
+    removeSymbol: ({ id }) => {
+      const w = owned(db.watch, id);
+      if (db.rules.some((r) => r.market === w.market && r.symbol === w.symbol)) fail('這檔還有紀律提醒，請先刪除提醒');
+      db.watch = db.watch.filter((x) => x.id !== id); db.alerts = db.alerts.filter((a) => a.watchId !== id);
+    },
+    addAlert: ({ watchId, target, direction }) => {
+      const w = owned(db.watch, watchId); const t = num(target, '提醒價位');
+      if (countOn(w) >= LIMITS.maxAlertsPerSymbol) fail(`每檔最多 ${LIMITS.maxAlertsPerSymbol} 個提醒`);
+      const dir = ['above', 'below'].includes(direction) ? direction : t >= quote(w.market, w.symbol).price ? 'above' : 'below';
+      db.alerts.push({ id: nextId(), watchId, direction: dir, target: t, status: 'active' });
+    },
+    removeAlert: ({ id }) => { owned(db.alerts, id); db.alerts = db.alerts.filter((a) => a.id !== id); },
+    rearmAlert: ({ id }) => { const a = owned(db.alerts, id); a.status = 'active'; delete a.triggered_price; },
+    refresh: () => {
+      db.tick += 1; db.updated = new Date().toISOString(); let fired = 0;
+      for (const a of db.alerts) {
+        const w = db.watch.find((x) => x.id === a.watchId); const { price } = quote(w.market, w.symbol);
+        if (a.status === 'active' && (a.direction === 'above' ? price >= a.target : price <= a.target)) { a.status = 'triggered'; a.triggered_price = price; fired++; }
+      }
+      return { updated: db.watch.length, fired };
+    },
+    estimate: (p) => costs(p),
+    portfolio,
+    addTransaction,
+    deleteTransaction: ({ id }) => {
+      const t = owned(db.tx, id);
+      if (walk(txOf(t.market, t.symbol).filter((x) => x.id !== id)).oversold) fail('這筆刪掉後，後面的賣出會超過持有股數');
+      db.tx = db.tx.filter((x) => x.id !== id);
+    },
+    saveSettings: (p) => {
+      for (const k of Object.keys(db.settings)) { const n = Number(p[k]); if (!Number.isFinite(n) || n < 0) fail('費率不能是負數'); db.settings[k] = n; }
+      if (db.settings.tw_fee_discount > 1) db.settings.tw_fee_discount = 1;
+    },
+    reset: () => { db = seed(); }
+  };
+  return { call(action, payload) { const before = JSON.stringify(db); try { const r = actions[action](payload || {}) ?? {}; save(); return JSON.parse(JSON.stringify(r)); } catch (e) { db = JSON.parse(before); throw e; } } };
+})();
+
+async function api(action, payload) { return demo.call(action, payload); }
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const fmt = (n, d = 4) => (n == null ? '—' : Number(n).toLocaleString('en-US', { maximumFractionDigits: d }));
+const money = (n, cur) => (n == null ? '—' : (cur === 'USD' ? '$' : '') + Number(n).toLocaleString('en-US', { maximumFractionDigits: cur === 'USD' ? 2 : 0 }));
+const pct = (x) => (x == null ? '—' : `${x > 0 ? '+' : ''}${(x * 100).toFixed(2)}%`);
+const todayTaipei = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date());
+
+const RULE_INFO = {
+  dca: { name: '定期定額', pill: '', hint: '你設定每月的日期與金額，日期前一天和當天各提醒一次。', amount: '每期金額' },
+  vdca: { name: '定期不定額', pill: 'mint', hint: '你設定每月日期與平常的金額，再設定一個條件；提醒時會告訴你條件有沒有成立、這期依你的設定是多少。', amount: '平常每期金額' },
+  dip: { name: '不定期定額', pill: 'peach', hint: '你設定一個條件，收盤後條件成立就提醒你；金額由你自填。', amount: '你預計的金額' },
+};
+
+const state = { meta: null, user: null, items: [], rules: [], pf: null, market: store.getItem('market') || 'TW', view: store.getItem('view') || 'rules', authMode: 'login', lastUpdated: [], ruleType: 'dca', txSide: 'buy' };
+
+
+const TOKEN_KEY = 'pa_token';
+const getToken = () => { try { return store.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } };
+const setToken = (t) => { try { t ? store.setItem(TOKEN_KEY, t) : store.removeItem(TOKEN_KEY); } catch (e) {   } };
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+function timeAgo(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso); const s = (Date.now() - d) / 1000;
+  const abs = d.toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+  if (s < 60) return `剛剛（${abs}）`;
+  if (s < 3600) return `${Math.floor(s / 60)} 分鐘前（${abs}）`;
+  if (s < 86400) return `${Math.floor(s / 3600)} 小時前（${abs}）`;
+  return abs;
+}
+const mkName = (id) => state.meta.markets.find((m) => m.id === id)?.name || id;
+const colorFor = (market, v) => (v == null || v === 0 ? 'var(--muted)' : (v > 0) === (market !== 'US') ? 'var(--up-tw)' : 'var(--down-tw)');
+
+
+function renderShell() {
+  const logged = !!state.user;
+  $('#guest').classList.toggle('hidden', logged);
+  $('#app').classList.toggle('hidden', !logged);
+  $('#who').textContent = logged ? state.user.email : '';
+  $('#modeNote').textContent = state.meta?.quoteMode === 'mock' ? '・目前為模擬價格（展示用）' : '';
+  if (!logged) return;
+  const opts = state.meta.markets.map((m) => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
+  for (const sel of ['#ruleMarket', '#txMarket']) { const v = $(sel).value; $(sel).innerHTML = opts; if (v) $(sel).value = v; }
+  $$('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.v === state.view));
+  $$('[data-view]').forEach((v) => v.classList.toggle('hidden', v.dataset.view !== state.view));
+  const cd = state.meta.closeDates || [];
+  $('#dataStatus').innerHTML = '最新收盤資料：' + state.meta.markets.map((m) => `${esc(m.name)} <b>${esc(cd.find((c) => c.market === m.id)?.trade_date || '尚無')}</b>`).join('・') + '　<span>收盤後統一發信</span>';
+  renderRuleForm(); renderRules(); renderPortfolio(); renderWatch(); renderSettings();
+}
+
+function renderRuleForm() {
+  const t = state.ruleType;
+  $$('#ruleType button').forEach((b) => b.classList.toggle('on', b.dataset.type === t));
+  $('#ruleHint').textContent = RULE_INFO[t].hint;
+  $('#amountLbl').textContent = RULE_INFO[t].amount;
+  $$('#ruleForm [data-for]').forEach((el) => el.classList.toggle('hidden', !el.dataset.for.split(' ').includes(t)));
+  $('#dropLbl').textContent = t === 'vdca' ? '或跌幅超過（%）' : '或單日跌幅超過（%）';
+  $('#condLegend').textContent = t === 'vdca' ? '你的條件（任一成立即算成立）' : '提醒條件（任一成立即算成立）';
+}
+
+function renderRules() {
+  if (!state.rules.length) { $('#ruleList').innerHTML = '<div class="card empty">還沒有提醒。先建立一個你自己的紀律吧 🐧</div>'; return; }
+  $('#ruleList').innerHTML = state.rules.map((r) => {
+    const info = RULE_INFO[r.type];
+    const chg = r.price != null && r.prev_close ? (r.price - r.prev_close) / r.prev_close : null;
+    return `<div class="card rule">
+      <div class="top2"><span class="pill ${info.pill}">${info.name}</span>
+        <label class="switch"><input type="checkbox" data-act="toggleRule" data-id="${r.id}" ${r.active ? 'checked' : ''}> ${r.active ? '提醒中' : '已暫停'}</label></div>
+      <div style="margin-top:8px"><span class="sym">${esc(r.symbol)}</span> <span class="name">${esc(mkName(r.market))}・${esc(r.name || '等待收盤資料')}</span></div>
+      <div class="sum">${esc(r.summary)}</div>
+      ${r.note ? `<div class="muted">備註：${esc(r.note)}</div>` : ''}
+      <div class="meta">最新收盤 ${fmt(r.price)} <span style="color:${colorFor(r.market, chg)}">${pct(chg)}</span>${r.quote_time ? '・' + esc(String(r.quote_time).slice(0, 10)) : ''}</div>
+      <div style="text-align:right;margin-top:6px"><button class="btn sm soft" data-act="delRule" data-id="${r.id}">刪除</button></div>
+    </div>`;
+  }).join('');
+}
+
+function renderPortfolio() {
+  const p = state.pf; if (!p) return;
+  const curs = Object.entries(p.totals);
+  $('#pfTotals').innerHTML = curs.length ? curs.map(([cur, t]) => `<div class="card"><h2>合計（${cur === 'TWD' ? '台幣' : '美元'}）<span class="pill gray">試算</span></h2>
+    <div class="kv"><div><span>累積投入</span><span>${money(t.invested, cur)}</span></div><div><span>目前市值</span><span>${money(t.marketValue, cur)}</span></div>
+    <div><span>未實現損益</span><span>${money(t.unrealized, cur)}</span></div><div><span>已實現損益</span><span>${money(t.realized, cur)}</span></div>
+    <div><span>總報酬率</span><span>${pct(t.totalReturn)}</span></div>${t.missingPrice ? `<div><span>缺收盤價</span><span>${t.missingPrice} 檔</span></div>` : ''}</div></div>`).join('') : '';
+  $('#pfItems').innerHTML = p.items.length ? p.items.map((it) => `<div class="card">
+    <div class="top2" style="display:flex;justify-content:space-between"><div><span class="sym">${esc(it.symbol)}</span> <span class="name">${esc(mkName(it.market))}・${esc(it.name)}</span></div><span class="pill gray">試算</span></div>
+    <div class="kv">
+      <div><span>持有</span><span>${fmt(it.qty)}</span></div>
+      <div><span>平均成本(含費)</span><span>${fmt(it.avgCost, 2)}</span></div>
+      <div><span>累積投入</span><span>${money(it.invested, it.currency)}</span></div>
+      <div><span>最新收盤</span><span>${fmt(it.lastClose)}</span></div>
+      <div><span>目前市值</span><span>${money(it.marketValue, it.currency)}</span></div>
+      <div><span>未實現</span><span style="color:${colorFor(it.market, it.unrealized)}">${money(it.unrealized, it.currency)}（${pct(it.unrealizedPct)}）</span></div>
+      <div><span>已實現</span><span style="color:${colorFor(it.market, it.realized)}">${money(it.realized, it.currency)}</span></div>
+      <div><span>總報酬率</span><span>${pct(it.totalReturn)}</span></div>
+      <div><span>簡單年化</span><span>${pct(it.simpleAnnual)}</span></div>
+      <div><span>XIRR 年化</span><span>${pct(it.xirr)}</span></div>
+    </div>
+    <div class="meta">估值日 ${esc(it.valuationDate || '—')}・持有 ${it.holdDays ?? '—'} 天${it.shortPeriod ? '・未滿一年，年化數字容易被放大' : ''}・已付手續費 ${fmt(it.feesPaid, 2)}、稅 ${fmt(it.taxPaid, 2)}</div>
+  </div>`).join('') : '<div class="card empty">還沒有交易紀錄。記下你實際買的第一筆吧。</div>';
+  $('#txList').innerHTML = p.transactions.length ? p.transactions.map((t) => `<div class="tx">
+    <div><span class="pill ${t.side === 'buy' ? 'mint' : 'peach'}">${t.side === 'buy' ? '買' : '賣'}</span> ${esc(t.trade_date)}　<b>${esc(t.symbol)}</b> ${fmt(t.shares)} @ ${fmt(t.price)}<div class="muted">手續費 ${fmt(t.fee, 2)}・稅 ${fmt(t.tax, 2)}</div></div>
+    <button class="btn sm soft" data-act="delTx" data-id="${t.id}">刪除</button></div>`).join('') : '<p class="muted">（無）</p>';
+}
+
+function renderWatch() {
+  $('#marketTabs').innerHTML = state.meta.markets.map((m) => `<button data-m="${m.id}" class="${m.id === state.market ? 'on' : ''}">${esc(m.name)}</button>`).join('');
+  const m = state.meta.markets.find((x) => x.id === state.market) || state.meta.markets[0];
+  state.market = m.id;
+  $('#symbolInput').placeholder = `輸入${m.name}代號，例：${m.example}`;
+  const run = state.lastUpdated.find((r) => r.market === state.market);
+  $('#updatedAt').innerHTML = `最後更新：<b>${esc(timeAgo(run?.last_ok_at))}</b>${run?.last_error ? ' <span class="pill peach" title="' + esc(run.last_error) + '">部分來源失敗</span>' : ''}`;
+  const items = state.items.filter((i) => i.market === state.market);
+  const { maxSymbols, maxAlertsPerSymbol } = state.user.limits;
+  $('#usage').textContent = `觀察 ${state.items.length} / ${maxSymbols} 檔・每檔最多 ${maxAlertsPerSymbol} 個提醒（含紀律提醒）`;
+  if (!items.length) { $('#list').innerHTML = `<div class="card empty">清單還是空的</div>`; return; }
+  $('#list').innerHTML = items.map((it) => {
+    const chg = it.price != null && it.prev_close ? it.price - it.prev_close : null;
+    const p = chg != null ? chg / it.prev_close : null;
+    const alerts = it.alerts.map((a) => {
+      const done = a.status === 'triggered';
+      return `<span class="chip ${done ? 'done' : a.direction}" title="${done ? '已觸發（' + fmt(a.triggered_price) + '）' : '監控中'}">
+        ${a.direction === 'above' ? '▲ 漲到' : '▼ 跌到'} ${fmt(a.target)}
+        ${done ? `<button data-act="rearm" data-id="${a.id}" title="重新啟用">↺</button>` : ''}
+        <button data-act="delAlert" data-id="${a.id}" title="刪除">✕</button></span>`;
+    }).join('');
+    return `<div class="card stock">
+      <div class="head">
+        <div><div class="sym">${esc(it.symbol)}</div><div class="name">${esc(it.name || '等待報價…')}</div></div>
+        <div><div class="price">${fmt(it.price)}</div><div class="chg" style="color:${colorFor(it.market, chg)}">${chg == null ? '—' : `${chg > 0 ? '+' : ''}${fmt(Math.round(chg * 100) / 100)}（${pct(p)}）`}</div></div>
+      </div>
+      <div class="meta">${it.quote_time ? '資料時間 ' + esc(String(it.quote_time).replace('T', ' ').slice(0, 16)) + '・' : ''}${it.source ? '來源 ' + esc(it.source) : '尚無報價'}</div>
+      <div class="alerts">${alerts || '<span class="muted">還沒有到價提醒</span>'}</div>
+      <form class="addalert" data-watch="${it.id}">
+        <select name="direction"><option value="">自動</option><option value="above">▲ 漲到</option><option value="below">▼ 跌到</option></select>
+        <input name="target" type="number" step="any" min="0" inputmode="decimal" placeholder="提醒價位" required>
+        <button class="btn sm">＋</button>
+      </form>
+      <div style="text-align:right;margin-top:8px"><button class="btn sm soft" data-act="delWatch" data-id="${it.id}">移出清單</button></div>
+    </div>`;
+  }).join('');
+}
+
+function renderSettings() {
+  const s = state.pf?.settings; if (!s) return;
+  const f = $('#feeForm');
+  if (document.activeElement?.form !== f) {
+    f.tw_fee_rate_pct.value = +(s.tw_fee_rate * 100).toFixed(6);
+    f.tw_fee_discount_zhe.value = +(s.tw_fee_discount * 10).toFixed(4);
+    f.tw_fee_min.value = s.tw_fee_min;
+    f.us_fee_default.value = s.us_fee_default;
+  }
+  
+}
+
+
+async function loadAll() {
+  state.meta = await api('meta');
+  try { state.user = getToken() ? (await api('me')).user : null; } catch (e) { state.user = null; setToken(''); }
+  if (state.user) await loadData();
+  renderShell();
+}
+async function loadData() {
+  const [w, r, p] = await Promise.all([api('watchlist'), api('rules'), api('portfolio')]);
+  state.items = w.items; state.lastUpdated = w.lastUpdated; state.rules = r.rules; state.pf = p;
+}
+async function reload() {
+  state.meta = await api('meta');
+  await loadData(); state.user = (await api('me')).user; renderShell();
+}
+
+
+$('#tryBtn').addEventListener('click', async () => { const r = await api('login'); setToken(r.token); state.user = r.user; await loadData(); renderShell(); window.scrollTo({ top: 0 }); });
+
+$('#nav').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.view = b.dataset.v; store.setItem('view', state.view); renderShell(); window.scrollTo({ top: 0 });
+});
+$('#ruleType').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; e.preventDefault(); state.ruleType = b.dataset.type; renderRuleForm(); });
+$('#ruleForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target; const t = state.ruleType;
+  const body = { type: t, market: f.market.value, symbol: f.symbol.value.trim(), amount: f.amount.value, note: f.note.value };
+  if (t !== 'dip') body.days = f.days.value;
+  if (t !== 'dca') Object.assign(body, { price_below: f.price_below.value, drop_pct: f.drop_pct.value, drop_basis: t === 'vdca' ? f.drop_basis.value : 'day' });
+  if (t === 'vdca') body.alt_amount = f.alt_amount.value;
+  try { await api('addRule', body); f.reset(); toast('提醒已建立'); await reload(); } catch (err) { toast(err.message); }
+});
+
+$('#txSide').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; state.txSide = b.dataset.side; $$('#txSide button').forEach((x) => x.classList.toggle('on', x === b)); estimate(); });
+let estTimer; const touched = { fee: false, tax: false };
+async function estimate() {
+  const f = $('#txForm');
+  if (!f.symbol.value || !f.shares.value || !f.price.value) return;
+  try {
+    const r = await api('estimate', { market: f.market.value, symbol: f.symbol.value, side: state.txSide, shares: f.shares.value, price: f.price.value });
+    if (!touched.fee) f.fee.value = r.fee;
+    if (!touched.tax) f.tax.value = r.tax;
+    $('#feeHint').textContent = '（已帶入預估）';
+  } catch {   }
+}
+$('#txForm').addEventListener('input', (e) => {
+  if (e.target.name === 'fee' || e.target.name === 'tax') { touched[e.target.name] = true; return; }
+  clearTimeout(estTimer); estTimer = setTimeout(estimate, 300);
+});
+$('#txForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const body = { side: state.txSide, market: f.market.value, symbol: f.symbol.value.trim(), trade_date: f.trade_date.value, shares: f.shares.value, price: f.price.value, fee: f.fee.value, tax: f.tax.value };
+  try {
+    await api('addTransaction', body);
+    f.shares.value = f.price.value = f.fee.value = f.tax.value = ''; touched.fee = touched.tax = false; $('#feeHint').textContent = '';
+    toast('已記錄'); await reload();
+  } catch (err) { toast(err.message); }
+});
+
+$('#feeForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  try {
+    await api('saveSettings', { tw_fee_rate: Number(f.tw_fee_rate_pct.value) / 100, tw_fee_discount: Number(f.tw_fee_discount_zhe.value) / 10, tw_fee_min: Number(f.tw_fee_min.value), us_fee_default: Number(f.us_fee_default.value) });
+    toast('已儲存'); await reload();
+  } catch (err) { toast(err.message); }
+});
+
+$('#marketTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; state.market = b.dataset.m; store.setItem('market', state.market); renderWatch(); });
+$('#addForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const symbol = $('#symbolInput').value.trim(); if (!symbol) return;
+  try { await api('addSymbol', { market: state.market, symbol }); $('#symbolInput').value = ''; toast('已加入'); await reload(); } catch (err) { toast(err.message); }
+});
+$('#list').addEventListener('submit', async (e) => {
+  const f = e.target.closest('form.addalert'); if (!f) return;
+  e.preventDefault();
+  try { await api('addAlert', { watchId: Number(f.dataset.watch), target: Number(f.target.value), direction: f.direction.value || undefined }); toast('提醒已設定'); await reload(); } catch (err) { toast(err.message); }
+});
+
+document.addEventListener('change', async (e) => {
+  const el = e.target.closest('[data-act="toggleRule"]'); if (!el) return;
+  try { await api('toggleRule', { id: Number(el.dataset.id), active: el.checked }); await reload(); } catch (err) { toast(err.message); }
+});
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const id = Number(b.dataset.id);
+  try {
+    const act = b.dataset.act;
+    if (act === 'delAlert') await api('removeAlert', { id });
+    if (act === 'rearm') { await api('rearmAlert', { id }); toast('已重新啟用'); }
+    if (act === 'delWatch') await api('removeSymbol', { id });
+    if (act === 'delRule') await api('deleteRule', { id });
+    if (act === 'delTx') await api('deleteTransaction', { id });
+    await reload();
+  } catch (err) { toast(err.message); }
+});
+
+$('#refreshBtn').addEventListener('click', async (e) => {
+  e.target.disabled = true;
+  try { const r = await api('refresh'); toast(r.fired ? `已模擬新的收盤價，${r.fired} 個到價提醒觸發` : '已模擬新的收盤價，這次沒有提醒觸發'); await reload(); }
+  catch (err) { toast(err.message); } finally { e.target.disabled = false; }
+});
+$('#resetBtn').addEventListener('click', async () => { await api('reset'); toast('已回到範例資料'); await reload(); });
+
+$('#txForm').trade_date.value = todayTaipei();
+setInterval(() => { if (state.user && document.visibilityState === 'visible' && !document.activeElement?.form) reload().catch(() => {}); }, 120e3);
+toast('載入中…');
+loadAll().then(() => $('#toast').classList.remove('show')).catch((e) => toast(e.message));
+
+</script>
+</body>
+</html>
