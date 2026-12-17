@@ -192,13 +192,13 @@ h3{margin:0;font:900 clamp(22px,2.4vw,28px)/1.2 var(--sans)}
    ============================================ */
 var SITE_CONFIG = {
   demo: {
-    shop: 'https://script.google.com/macros/s/AKfycbyo9xS_p3osdKjZNALCP1s5qojigQTZ8K-ckQQChL77gzy02D8gQeJjoS2g5r-q26J5ug/exec',  // 小店 demos 總覽
+    shop: '',  // 小店 demos 總覽：頁內連結會跳到空白頁，修好前先隱藏
     margin: 'https://script.google.com/macros/s/AKfycbyo9xS_p3osdKjZNALCP1s5qojigQTZ8K-ckQQChL77gzy02D8gQeJjoS2g5r-q26J5ug/exec?page=margin%2Fapp',    // 毛利試算
     reviews: 'https://script.google.com/macros/s/AKfycbyo9xS_p3osdKjZNALCP1s5qojigQTZ8K-ckQQChL77gzy02D8gQeJjoS2g5r-q26J5ug/exec?page=reviews%2Fapp',  // 評論回覆
     line: 'https://script.google.com/macros/s/AKfycbyo9xS_p3osdKjZNALCP1s5qojigQTZ8K-ckQQChL77gzy02D8gQeJjoS2g5r-q26J5ug/exec?page=line%2Fapp',        // LINE 訊息
     studio: 'https://script.google.com/macros/s/AKfycbyo9xS_p3osdKjZNALCP1s5qojigQTZ8K-ckQQChL77gzy02D8gQeJjoS2g5r-q26J5ug/exec?page=studio%2Fapp',    // 工作室接案
     intake: 'https://script.google.com/macros/s/AKfycbyo9xS_p3osdKjZNALCP1s5qojigQTZ8K-ckQQChL77gzy02D8gQeJjoS2g5r-q26J5ug/exec?page=studio%2Fintake', // 接案表單
-    alert: 'https://script.google.com/macros/s/AKfycbxybQn9omBQpYU01mNfnkEKXvofBLXPhJQb7jFu3Ln-dJWsciOGeiexKc4Aly-LBFU/exec',  // 小資紀律提醒
+    alert: '',  // 小資紀律提醒：改版中，先隱藏
     portfolio: 'https://script.google.com/macros/s/AKfycbwH3D_RHttbKmM2-eFuekzyew3qe2QsCAXlLrrjdNRWkjaEQ-XlzzwFnuOsuXCblP8J/exec',  // 作品集（Apps Script 版）
     newsletter: '',  // 健康金融每週小報：目前不公開，留空顯示「範例截圖」
     hq: ''           // AI 總部辦公室
@@ -282,7 +282,7 @@ var SITE_CONFIG = {
 
 <section class="sec" id="projects">
   <div class="wrap">
-    <div class="sec-head"><h2>作品集</h2><p class="sub">每件都是我提出需求、和 AI 協作完成：先聽懂問題，再做成能用的工具。截圖可以左右滑，有線上 demo 的可以直接打開試用。</p><p class="pf-gas"><a class="btn demo" data-demo="portfolio" href="#" target="_blank" rel="noopener" hidden>小店老闆版作品集（Apps Script）</a></p></div>
+    <div class="sec-head"><h2>作品集</h2><p class="sub">每件都是我提出需求、和 AI 協作完成：先聽懂問題，再做成能用的工具。截圖可以左右滑，有線上 demo 的可以直接打開試用。</p><p class="sample">線上 demo 第一次大約要等 10 秒。如果出現「無法開啟這個檔案」，請改用無痕（私密瀏覽）視窗打開。</p><p class="pf-gas"><a class="btn demo" data-demo="portfolio" href="#" target="_blank" rel="noopener" hidden>小店老闆版作品集（Apps Script）</a></p></div>
     <nav class="w-index" aria-label="作品快速選單"><a href="#w-shop">小店 AI demos</a><a href="#w-alert">小資紀律提醒</a><a href="#w-news">每週小報</a><a href="#w-lineoa">LINE 官方帳號</a><a href="#w-hq">AI 總部辦公室</a><a href="#w-more">開團試算・店家健檢</a></nav>
     <div class="works">
       <article class="work" id="w-shop">
