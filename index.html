@@ -159,14 +159,59 @@ h3{margin:0;font:900 clamp(22px,2.4vw,28px)/1.2 var(--sans)}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:clamp(44px,6vw,76px);padding-top:18px;border-top:1px solid rgba(243,250,246,.16);font-size:14px;color:var(--on-band-muted)}
 .foot a{color:var(--on-band-muted)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
+
+[hidden]{display:none!important}
+.w-index{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-8px 0 26px;padding-bottom:4px}
+.w-index::-webkit-scrollbar{display:none}
+.w-index a{flex:none;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--tint);font-size:14px;font-weight:700;text-decoration:none;color:var(--ink)}
+.w-index a:hover{border-color:var(--brand);color:var(--brand)}
+.works{display:grid;gap:28px}
+.work{display:grid;background:var(--tint);border:1px solid var(--line);border-radius:18px;overflow:hidden;scroll-margin-top:84px}
+@media(min-width:900px){.work{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}.work .shots{border-right:1px solid var(--line)}}
+.shots{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px;background:var(--art-bg);align-items:flex-start}
+.shots:focus-visible{outline:3px solid var(--brand);outline-offset:-3px}
+.shots figure{margin:0;flex:0 0 86%;scroll-snap-align:start;background:var(--bg);border-radius:12px;overflow:hidden;box-shadow:0 1px 0 rgba(16,35,28,.06),0 6px 16px rgba(16,35,28,.10)}
+.shots img{display:block;width:100%;height:240px;object-fit:cover;object-position:left top}
+@media(min-width:900px){.shots{align-items:stretch}.shots figure{display:flex;flex-direction:column}.shots img{height:auto;flex:1;min-height:330px}}
+.shots figcaption{font-size:13px;color:var(--muted);padding:7px 12px}
+.sample{margin:0;font-size:13px;color:var(--muted);background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:6px 10px}
+.demos{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.demos .demo{margin-top:0;align-self:auto}
+.demo-wait{font-size:14px;font-weight:700;color:var(--muted);border:1.5px dashed var(--line);border-radius:999px;padding:9px 16px}
+.p-dl dd b{color:var(--brand)}
+.more-h{margin:clamp(40px,5vw,64px) 0 20px;font-size:clamp(20px,2vw,24px);scroll-margin-top:84px}
+.c-list{display:flex;flex-wrap:wrap;gap:12px}
+@media(max-width:600px){.p-dl div{grid-template-columns:3.4em minmax(0,1fr);gap:10px}}
 </style>
+<script>
+/* ============ 網站設定：只要改這裡 ============
+   demo：各作品的線上 demo 網址（https 開頭）。留空 '' 就不顯示按鈕。
+   contact：聯絡管道網址（https 開頭）。留空 '' 就不顯示。
+   ============================================ */
+var SITE_CONFIG = {
+  demo: {
+    margin: '',      // 小店 demos：毛利試算
+    reviews: '',     // 小店 demos：評論回覆
+    line: '',        // 小店 demos：LINE 預約
+    studio: '',      // 小店 demos：接案表單
+    alert: '',       // 小資紀律提醒
+    newsletter: '',  // 健康金融每週小報
+    hq: ''           // AI 總部辦公室
+  },
+  contact: {
+    line: '',
+    instagram: '',
+    form: ''
+  }
+};
+</script>
 </head>
 <body>
 <header class="nav" id="top">
   <div class="nav-in wrap">
     <a class="logo" href="#top" aria-label="Herry.dev，回到頂端"><svg class="mark" viewBox="0 0 34 20" aria-hidden="true"><circle cx="11" cy="10" r="8"/><circle cx="23" cy="10" r="8"/></svg>Herry.dev</a>
     <nav class="links" aria-label="主要區塊">
-      <a href="#about">ABOUT</a><a href="#skills">SKILLS</a><a href="#projects">PROJECTS</a><a href="#contact">CONTACT</a>
+      <a href="#about">ABOUT</a><a href="#skills">SKILLS</a><a href="#projects">作品集</a><a href="#contact">CONTACT</a>
     </nav>
   </div>
 </header>
@@ -184,7 +229,7 @@ h3{margin:0;font:900 clamp(22px,2.4vw,28px)/1.2 var(--sans)}
       </article>
     </div>
     <div class="intro">
-      <p class="lede">我是 Herry，資工系大四。24 歲升任新光人壽行銷襄理，在第一線練出聽懂需求的能力。習慣用 AI 把問題做成工具，已完成代購試算、店家健檢等 4 個網頁工具。下一步想成為幫客戶用 AI 開發工具的解決方案業務。</p>
+      <p class="lede">我是 Herry，資工系大四。24 歲升任業務單位行銷襄理，在第一線練出聽懂需求的能力。習慣用 AI 把問題做成工具，已完成小店自動化 demo、到價提醒網站、每週小報系統等 10 件作品。下一步想成為幫客戶用 AI 開發工具的解決方案業務。</p>
       <div class="cta"><a class="btn solid" href="#projects">看作品</a><a class="btn ghost" href="#contact">聯絡我</a></div>
     </div>
   </div>
@@ -195,8 +240,8 @@ h3{margin:0;font:900 clamp(22px,2.4vw,28px)/1.2 var(--sans)}
     <div class="sec-head"><h2>學歷、經歷與證照</h2></div>
     <dl class="facts">
       <div class="fact"><dt>學歷</dt><dd><b>臺北城市科技大學 資訊工程系</b><span>預計 2027 年 6 月畢業</span></dd></div>
-      <div class="fact"><dt>經歷</dt><dd><b>新光人壽 行銷襄理</b><span>24 歲升任</span></dd></div>
-      <div class="fact"><dt>已取得證照</dt><dd><b>人身保險業務員、外幣保險商品業務員</b><span>保險業務資格</span></dd></div>
+      <div class="fact"><dt>經歷</dt><dd><b>業務單位 行銷襄理</b><span>24 歲升任</span></dd></div>
+      <div class="fact"><dt>作品</dt><dd><b>10 件 AI 協作作品</b><span>小店自動化、提醒網站、電子報、LINE 規劃</span></dd></div>
     </dl>
     <div class="pursuing">
       <span class="p-label">正在考取</span>
@@ -204,7 +249,7 @@ h3{margin:0;font:900 clamp(22px,2.4vw,28px)/1.2 var(--sans)}
     </div>
     <div class="en" lang="en">
       <h3 class="en-h">In English</h3>
-      <p>I'm Herry Tu, a senior studying computer science and information engineering in Taipei. At 24, I was promoted to Marketing Assistant Manager at Shin Kong Life, where I learned to listen for what customers really need. I use AI to turn those needs into working tools and have built four web tools so far. Next, I want to work in AI solutions sales, helping businesses build their own tools with AI. I'm also preparing for the iPAS AI Application Planner certification and the JLPT, GEPT and TOPIK exams.</p>
+      <p>I'm Herry Tu, a senior studying computer science and information engineering in Taipei. At 24, I was promoted to Marketing Assistant Manager in a sales organization, where I learned to listen for what customers really need. I use AI to turn those needs into working tools and have built ten projects so far, from small-shop automation demos to an alert website and a weekly newsletter system. Next, I want to work in AI solutions sales, helping businesses build their own tools with AI. I'm also preparing for the iPAS AI Application Planner certification and the JLPT, GEPT and TOPIK exams.</p>
     </div>
   </div>
 </section>
@@ -220,9 +265,10 @@ h3{margin:0;font:900 clamp(22px,2.4vw,28px)/1.2 var(--sans)}
       </p>
     </div>
     <div class="skills">
-      <div class="skill"><div class="s-name">需求分析與溝通</div><div class="s-level"><span class="meter" data-v="3" aria-hidden="true"><i></i><i></i><i></i></span>熟悉</div><p class="s-proof">新光人壽行銷襄理的第一線業務經驗</p></div>
-      <div class="skill"><div class="s-name">AI 協作開發（Claude、Gemini）</div><div class="s-level"><span class="meter" data-v="3" aria-hidden="true"><i></i><i></i><i></i></span>熟悉</div><p class="s-proof">用 AI 做出開團試算器、共好店家健檢等 4 個網頁工具</p></div>
-      <div class="skill"><div class="s-name">HTML／CSS／JavaScript</div><div class="s-level"><span class="meter" data-v="2" aria-hidden="true"><i></i><i></i><i></i></span>使用過</div><p class="s-proof">兩件作品都是單頁網頁，在 AI 協助下完成</p></div>
+      <div class="skill"><div class="s-name">需求分析與溝通</div><div class="s-level"><span class="meter" data-v="3" aria-hidden="true"><i></i><i></i><i></i></span>熟悉</div><p class="s-proof">行銷襄理的第一線業務經驗</p></div>
+      <div class="skill"><div class="s-name">AI 協作開發（Claude、Gemini）</div><div class="s-level"><span class="meter" data-v="3" aria-hidden="true"><i></i><i></i><i></i></span>熟悉</div><p class="s-proof">用 AI 做出小店自動化 demo、到價提醒網站、每週小報系統等 10 件作品</p></div>
+      <div class="skill"><div class="s-name">HTML／CSS／JavaScript</div><div class="s-level"><span class="meter" data-v="2" aria-hidden="true"><i></i><i></i><i></i></span>使用過</div><p class="s-proof">作品都在 AI 協助下完成，包含單頁網頁與 Google Apps Script 雲端版</p></div>
+      <div class="skill"><div class="s-name">Google Apps Script</div><div class="s-level"><span class="meter" data-v="2" aria-hidden="true"><i></i><i></i><i></i></span>使用過</div><p class="s-proof">提醒網站、小店 demo、每週小報都做了 Apps Script 版，在 AI 協助下完成</p></div>
       <div class="skill"><div class="s-name">Python</div><div class="s-level"><span class="meter" data-v="1" aria-hidden="true"><i></i><i></i><i></i></span>學習中</div><p class="s-proof">還在練習，目前沒有作品</p></div>
     </div>
   </div>
@@ -230,7 +276,56 @@ h3{margin:0;font:900 clamp(22px,2.4vw,28px)/1.2 var(--sans)}
 
 <section class="sec" id="projects">
   <div class="wrap">
-    <div class="sec-head"><h2>兩件解決真實問題的作品</h2><p class="sub">兩件都是我和 Claude 協作開發，也是我想帶客戶一起走的做法；卡片裡寫清楚哪些是我做的。</p></div>
+    <div class="sec-head"><h2>作品集</h2><p class="sub">每件都是我提出需求、和 AI 協作完成：先聽懂問題，再做成能用的工具。截圖可以左右滑，有線上 demo 的可以直接打開試用。</p></div>
+    <nav class="w-index" aria-label="作品快速選單"><a href="#w-shop">小店 AI demos</a><a href="#w-alert">小資紀律提醒</a><a href="#w-news">每週小報</a><a href="#w-lineoa">LINE 官方帳號</a><a href="#w-hq">AI 總部辦公室</a><a href="#w-more">開團試算・店家健檢</a></nav>
+    <div class="works">
+      <article class="work" id="w-shop">
+        <div class="shots" tabindex="0" aria-label="作品截圖，可左右滑動"><figure><img src="assets/works/shop-margin.jpg" alt="毛利試算：到岸成本" loading="lazy" decoding="async"><figcaption>毛利試算：到岸成本</figcaption></figure><figure><img src="assets/works/shop-copy.jpg" alt="上架文案草稿＋自動檢核" loading="lazy" decoding="async"><figcaption>上架文案草稿＋自動檢核</figcaption></figure><figure><img src="assets/works/shop-reviews.jpg" alt="評論彙整與分類" loading="lazy" decoding="async"><figcaption>評論彙整與分類</figcaption></figure><figure><img src="assets/works/shop-report.jpg" alt="每月評論報告" loading="lazy" decoding="async"><figcaption>每月評論報告</figcaption></figure><figure><img src="assets/works/shop-line.jpg" alt="LINE 對話預約＋老闆後台" loading="lazy" decoding="async"><figcaption>LINE 對話預約＋老闆後台</figcaption></figure><figure><img src="assets/works/shop-form.jpg" alt="接案需求表" loading="lazy" decoding="async"><figcaption>接案需求表</figcaption></figure><figure><img src="assets/works/shop-studio.jpg" alt="接案看板與提醒" loading="lazy" decoding="async"><figcaption>接案看板與提醒</figcaption></figure></div>
+        <div class="p-body">
+          <div class="p-head"><h3>小店 AI 自動化 demos</h3><span class="p-kind">4 個 demo</span></div>
+          <p class="sample">畫面中的店家、人名、評論、預約皆為範例資料。</p><p class="p-what">給團購、網拍、餐酒館、工作室的四個小工具：AI 只寫草稿，老闆按核准才送出。</p>
+          <dl class="p-dl"><div><dt>解決</dt><dd>報價手算容易錯、評論沒空回、LINE 一直被問一樣的事、接案流程靠記憶。</dd></div><div><dt>內容</dt><dd><b>毛利試算</b>：匯率自動帶入、平台毛利並排、一鍵上架文案。<b>評論回覆</b>：自動分類、回覆草稿、每月報告。<b>LINE 預約</b>：關鍵字回覆、對話預約不超賣。<b>接案表單</b>：需求表到交件、收款提醒。</dd></div><div><dt>把關</dt><dd>誇大、療效用語自動標紅，缺的資料標【待補】，不自己編。</dd></div><div><dt>技術</dt><dd><span class="tags"><span class="tag">Node.js</span><span class="tag">Google Apps Script</span><span class="tag">Claude API（選用）</span><span class="tag">26 項測試通過</span></span></dd></div></dl>
+          <div class="demos"><a class="btn demo" data-demo="margin" href="#" target="_blank" rel="noopener" hidden>毛利試算 demo</a><a class="btn demo" data-demo="reviews" href="#" target="_blank" rel="noopener" hidden>評論回覆 demo</a><a class="btn demo" data-demo="line" href="#" target="_blank" rel="noopener" hidden>LINE 預約 demo</a><a class="btn demo" data-demo="studio" href="#" target="_blank" rel="noopener" hidden>接案表單 demo</a><span class="demo-wait" hidden>線上 demo 準備中</span></div>
+        </div>
+      </article>
+      <article class="work" id="w-alert">
+        <div class="shots" tabindex="0" aria-label="作品截圖，可左右滑動"><figure><img src="assets/works/alert-home.jpg" alt="首頁：條件全部自己設定" loading="lazy" decoding="async"><figcaption>首頁：條件全部自己設定</figcaption></figure><figure><img src="assets/works/alert-rules.jpg" alt="新增提醒：三種提醒方式" loading="lazy" decoding="async"><figcaption>新增提醒：三種提醒方式</figcaption></figure></div>
+        <div class="p-body">
+          <div class="p-head"><h3>小資紀律提醒</h3><span class="p-kind">自動盯盤</span></div>
+          <p class="sample">本站僅依使用者自訂條件提醒，不構成任何投資建議。</p><p class="p-what">自己設定日期和條件，條件成立時自動寄 Email 通知；網站不推薦標的、不給建議。</p>
+          <dl class="p-dl"><div><dt>解決</dt><dd>訂好的紀律常常忘記，一忙就沒去看，整天盯盤又太花時間。</dd></div><div><dt>怎麼做</dt><dd>每天收盤後用公開收盤資料檢查使用者自己設的條件，成立才寄信，一次只寄一封彙整信；另有交易紀錄試算。</dd></div><div><dt>技術</dt><dd><span class="tags"><span class="tag">Node.js</span><span class="tag">Google Apps Script</span><span class="tag">排程</span><span class="tag">Email 通知</span><span class="tag">32 項測試通過</span></span></dd></div></dl>
+          <div class="demos"><a class="btn demo" data-demo="alert" href="#" target="_blank" rel="noopener" hidden>開啟提醒網站</a><span class="demo-wait" hidden>線上 demo 準備中</span></div>
+        </div>
+      </article>
+      <article class="work" id="w-news">
+        <div class="shots" tabindex="0" aria-label="作品截圖，可左右滑動"><figure><img src="assets/works/news-summary.jpg" alt="第一頁：10 分鐘看重點" loading="lazy" decoding="async"><figcaption>第一頁：10 分鐘看重點</figcaption></figure><figure><img src="assets/works/news-queue.jpg" alt="待核准頁面" loading="lazy" decoding="async"><figcaption>待核准頁面</figcaption></figure><figure><img src="assets/works/news-check.jpg" alt="自動檢核標紅示範" loading="lazy" decoding="async"><figcaption>自動檢核標紅示範</figcaption></figure></div>
+        <div class="p-body">
+          <div class="p-head"><h3>健康金融每週小報</h3><span class="p-kind">自動電子報</span></div>
+          <p class="sample">截圖為範例期數，數字皆為範例資料。</p><p class="p-what">每週自動抓公開資料、產生三個版本、檢核後排成好讀的 PDF，按核准才產生正式版。</p>
+          <dl class="p-dl"><div><dt>解決</dt><dd>查天氣、抄匯率、找活動、排版要花半天，還容易抄錯數字或寫出不該寫的話。</dd></div><div><dt>怎麼做</dt><dd>每筆資料附來源和時間，抓不到標「待查證」；療效用語、買賣建議、沒來源的數字自動標紅；預設不寄信。</dd></div><div><dt>技術</dt><dd><span class="tags"><span class="tag">Node.js</span><span class="tag">Google Apps Script</span><span class="tag">PDF 排版</span><span class="tag">16 項測試通過</span></span></dd></div></dl>
+          <div class="demos"><a class="btn demo" data-demo="newsletter" href="#" target="_blank" rel="noopener" hidden>開啟每週小報 demo</a><span class="demo-wait" hidden>線上 demo 準備中</span></div>
+        </div>
+      </article>
+      <article class="work" id="w-lineoa">
+        <div class="shots" tabindex="0" aria-label="作品截圖，可左右滑動"><figure><img src="assets/works/line-flow.jpg" alt="選單與卡片分流" loading="lazy" decoding="async"><figcaption>選單與卡片分流</figcaption></figure><figure><img src="assets/works/line-tags.jpg" alt="5 個標籤分眾" loading="lazy" decoding="async"><figcaption>5 個標籤分眾</figcaption></figure><figure><img src="assets/works/line-weekly.jpg" alt="每週經營節奏" loading="lazy" decoding="async"><figcaption>每週經營節奏</figcaption></figure></div>
+        <div class="p-body">
+          <div class="p-head"><h3>LINE 官方帳號規劃</h3><span class="p-kind">經營規劃</span></div>
+          <p class="p-what">從圖文選單、卡片分流、標籤分眾到每週經營節奏，整套照著做就能上線的規劃。</p>
+          <dl class="p-dl"><div><dt>內容</dt><dd>主選單 → 更多功能 → 類別卡片 → 分支卡片，全部用自動回應完成，不吃群發額度；5 個標籤分眾，每週固定節奏。</dd></div><div><dt>交付</dt><dd>可直接貼進後台的文字、20 張卡片圖、上線檢查清單與 PDF 企劃書。</dd></div><div><dt>技術</dt><dd><span class="tags"><span class="tag">LINE 官方帳號</span><span class="tag">圖文選單</span><span class="tag">多頁訊息</span><span class="tag">AI 生圖</span></span></dd></div></dl>
+          
+        </div>
+      </article>
+      <article class="work" id="w-hq">
+        <div class="shots" tabindex="0" aria-label="作品截圖，可左右滑動"><figure><img src="assets/works/hq-mobile.jpg" alt="手機版主辦公室" loading="lazy" decoding="async"><figcaption>手機版主辦公室</figcaption></figure><figure><img src="assets/works/hq-office.jpg" alt="電腦版辦公室平面圖" loading="lazy" decoding="async"><figcaption>電腦版辦公室平面圖</figcaption></figure></div>
+        <div class="p-body">
+          <div class="p-head"><h3>AI 總部辦公室</h3><span class="p-kind">AI 團隊儀表板</span></div>
+          <p class="p-what">把我指揮多個 AI 工作的狀態，做成一間 Q 版辦公室：誰在工作、誰在待命、哪些事等我決定。</p>
+          <dl class="p-dl"><div><dt>解決</dt><dd>同時用好幾個 AI 做不同任務，進度、決策和花費很容易散掉。</dd></div><div><dt>內容</dt><dd>主辦公室、任務看板、決策中心、費用與用量、工作日誌、專案、公司記憶七個分頁；點房間看成員。</dd></div><div><dt>技術</dt><dd><span class="tags"><span class="tag">HTML</span><span class="tag">CSS 動畫</span><span class="tag">SVG 角色</span><span class="tag">Node.js 即時版</span></span></dd></div></dl>
+          <div class="demos"><a class="btn demo" data-demo="hq" href="#" target="_blank" rel="noopener" hidden>開啟 AI 總部 demo</a><span class="demo-wait" hidden>線上 demo 準備中</span></div>
+        </div>
+      </article>
+    </div>
+    <h3 class="more-h" id="w-more">更早的兩件作品</h3>
     <div class="projects">
       <article class="proj">
         <figure class="art">
@@ -271,7 +366,6 @@ h3{margin:0;font:900 clamp(22px,2.4vw,28px)/1.2 var(--sans)}
           <a class="btn demo" href="https://claude.ai/artifact/PcxgX46SoiFQauTXTiZf7q" target="_blank" rel="noopener">開啟 Demo</a>
         </div>
       </article>
-
       <article class="proj">
         <figure class="art">
           <svg viewBox="0 0 400 250" role="img" aria-label="示意圖：一間小店的店面旁邊是健檢結果卡，有分數圈和四個面向的長條">
@@ -341,10 +435,14 @@ h3{margin:0;font:900 clamp(22px,2.4vw,28px)/1.2 var(--sans)}
 <section class="sec contact" id="contact">
   <div class="wrap">
     <div class="c-grid">
-      <div><h2>求職聯絡</h2><p class="c-sub">想聊聊你的團隊能怎麼用 AI 做出自己的工具，歡迎來信。</p></div>
+      <div><h2>聯絡我</h2><p class="c-sub">想聊聊你的店或團隊能怎麼用 AI 做出自己的工具，歡迎透過下面的管道找我。</p></div>
       <div class="mail">
-        <a class="addr" id="addr" href="mailto:lilying43@gmail.com">lilying43@gmail.com</a>
-        <button class="btn solid" id="copyMail" type="button">複製信箱</button>
+        <div class="c-list">
+          <a class="btn solid" data-contact="line" href="#" target="_blank" rel="noopener" hidden>LINE 官方帳號</a>
+          <a class="btn solid" data-contact="instagram" href="#" target="_blank" rel="noopener" hidden>Instagram</a>
+          <a class="btn solid" data-contact="form" href="#" target="_blank" rel="noopener" hidden>填寫需求表</a>
+        </div>
+        <p class="note c-empty" hidden>聯絡管道整理中，很快就會放上來。</p>
       </div>
     </div>
     <footer class="foot"><span>© 2026 Herry Tu</span><a href="#top">回到頂端</a></footer>
@@ -354,26 +452,24 @@ h3{margin:0;font:900 clamp(22px,2.4vw,28px)/1.2 var(--sans)}
 
 <script>
 {
-  const addr = document.getElementById('addr');
-  const copyBtn = document.getElementById('copyMail');
-  let resetTimer = 0;
-  copyBtn.addEventListener('click', async () => {
-    const text = addr.textContent.trim();
-    try {
-      await navigator.clipboard.writeText(text);
-      copyBtn.textContent = '已複製';
-    } catch (err) {
-      const range = document.createRange();
-      range.selectNodeContents(addr);
-      const sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(range);
-      copyBtn.textContent = '已選取，請長按複製';
+  const C = window.SITE_CONFIG || {}, D = C.demo || {}, K = C.contact || {};
+  const ok = v => /^https:\/\//i.test(String(v || '').trim());
+  for (const box of document.querySelectorAll('.demos')) {
+    let n = 0;
+    for (const a of box.querySelectorAll('[data-demo]')) {
+      const v = D[a.dataset.demo];
+      if (ok(v)) { a.href = v.trim(); a.hidden = false; n++; }
     }
-    clearTimeout(resetTimer);
-    resetTimer = setTimeout(() => { copyBtn.textContent = '複製信箱'; }, 2400);
-  });
-
+    if (!n) box.querySelector('.demo-wait').hidden = false;
+  }
+  let shown = 0;
+  for (const a of document.querySelectorAll('[data-contact]')) {
+    const v = K[a.dataset.contact];
+    if (ok(v)) { a.href = v.trim(); a.hidden = false; shown++; }
+  }
+  if (!shown) document.querySelector('.c-empty').hidden = false;
+}
+{
   const links = Array.from(document.querySelectorAll('.links a'));
   const spy = new IntersectionObserver((entries) => {
     for (const entry of entries) {
