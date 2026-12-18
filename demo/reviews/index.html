@@ -241,7 +241,7 @@ function reviewHTML(r) {
   const note = !r.a ? '' : s === 'reading' ? '<div class="ai-note"><span class="lbl">AI</span><span class="reading">讀取中</span></div>'
     : `<div class="ai-note"><span class="lbl">AI 判斷（只有你看得到）</span><span class="badge ${r.a.urgent ? 'bad' : r.rating >= 4 ? 'good' : r.rating === 3 ? 'mid' : 'bad'}">${esc(r.a.label)}</span>${r.a.topics.slice(0, 3).map((t) => `<span class="badge gray">${esc(t)}</span>`).join('')}<span class="route">${ROUTE_TXT[r.route] || ''}</span></div>`;
   const reply = r.reply ? `<div class="g-reply"><span class="rh">業主回覆 <span>· ${ago(r.reply.at)}</span></span><span>${esc(r.reply.text)}</span></div>
-      <span class="small muted">${r.reply.by === 'auto' ? '🤖 系統自動發布（1 分鐘內）' : '👆 老闆在 LINE 按「送出」後發布'}</span>`
+      <span class="small muted">${r.reply.by === 'auto' ? '🤖 系統自動發布（15 分鐘內）' : '👆 老闆在 LINE 按「送出」後發布'}</span>`
     : s === 'waiting' ? '<span class="small" style="color:#9a6f07">⏳ 回覆已寫好，等老闆在 LINE 按「送出」</span>'
     : s === 'urgent' ? '<span class="small" style="color:var(--red)">🔴 已通知老闆優先處理（建議先聯絡客人再公開回覆）</span>'
     : s === 'skipped' ? '<span class="small muted">老闆選擇不回覆</span>' : '';
@@ -462,7 +462,7 @@ connectSection($('#after'), {
     { ic: '⭐', t: '客人在 Google 地圖留評論', d: '跟平常一樣，你什麼都不用做' },
     { ic: '🔄', t: '每 15 分鐘自動檢查', d: '用 Google 商家檔案的官方 API 讀新評論，不是爬網頁' },
     { ic: '🤖', t: 'AI 讀評論、寫回覆', d: '只用你的店家資料：招牌、特色、可客製項目、處理原則' },
-    { ic: '✅', t: '好評直接發布', d: '4–5 星 1 分鐘內回到 Google' },
+    { ic: '✅', t: '好評直接發布', d: '4–5 星 15 分鐘內自動回到 Google' },
     { ic: '📱', t: '其他傳到你的 LINE', d: '負評、食安客訴先問你：送出、修改、不回，按一下', you: true },
     { ic: '📊', t: '每月 1 號傳月報', d: '大家稱讚什麼、抱怨什麼、建議先改哪裡' }
   ],
@@ -472,7 +472,8 @@ connectSection($('#after'), {
   costNote: '不含建置費。AI 費用依評論長度與使用的模型浮動；LINE 方案以 2026 年 11 月起的台灣價格為準。',
   more: [
     { q: '全自動會不會回錯話？', a: '<p>預設只有 4–5 星會自動回，回覆只引用你在店家資料寫的事實（例如「蛋餅皮每天早上現桿」），不會自己編優惠、不會在公開回覆承諾補償。3 星以下、提到食安的評論一定先傳給你；你也可以改成「每則都先問我」。</p>' },
-    { q: 'Google 的 API 權限沒過怎麼辦？', a: '<p>一樣能用「半自動」：AI 照樣讀評論、寫好回覆傳到你的 LINE，你按「複製」貼到 Google 商家 App 回覆，一則大約 10 秒。</p>' },
+    { q: 'Google 的 API 權限沒過怎麼辦？', a: '<p>API 要向 Google 申請、由 Google 審核（常見說法約 2 週，也有被退件的例子），所以不保證一定過。沒過一樣能用「半自動」：Google 寄給你的新評論通知信、或你在 LINE 轉貼評論給它，AI 寫好回覆傳回你的 LINE，你按「複製」貼到 Google 商家 App，一則大約 10 秒。</p>' },
+    { q: 'Google 會不會擋自動回覆？', a: '<p>Google 會審核每一則回覆（審核中／通過／退回），重複、像廣告、含個資或離題的回覆會被退回。所以每則都依評論內容寫、不放電話和優惠；萬一被退回，系統會傳 LINE 通知你。</p>' },
     { q: '可以用在其他平台的評價嗎？', a: '<p>流程一樣，換資料來源就好：有開放 API 的平台可以做到自動回覆，沒有的就用半自動（AI 寫好、你貼上）。</p>' }
   ],
   honest: '<b>示範版說明：</b>這頁沒有連到 Google，也沒有連 AI。回覆是網頁裡的規則程式依評論內容組出來的，用來模擬 AI 的效果；正式版每一則都由 AI 依你的店家資料即時撰寫。'
