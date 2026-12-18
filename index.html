@@ -161,10 +161,10 @@ h3{margin:0;font:900 clamp(22px,2.4vw,28px)/1.2 var(--sans)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
 
 [hidden]{display:none!important}
-.w-index{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-8px 0 26px;padding-bottom:4px}
-.w-index::-webkit-scrollbar{display:none}
+.w-index{display:flex;flex-wrap:wrap;gap:8px;margin:-8px 0 26px}
 .w-index a{flex:none;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--tint);font-size:14px;font-weight:700;text-decoration:none;color:var(--ink)}
 .w-index a:hover{border-color:var(--brand);color:var(--brand)}
+@media(max-width:640px){.w-index{gap:6px}.w-index a{padding:6px 11px;font-size:13px}}
 .works{display:grid;gap:28px}
 .work{display:grid;background:var(--tint);border:1px solid var(--line);border-radius:18px;overflow:hidden;scroll-margin-top:84px}
 @media(min-width:900px){.work{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}.work .shots{border-right:1px solid var(--line)}}

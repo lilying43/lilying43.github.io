@@ -1,4 +1,4 @@
-/* 小店 AI 自動化 demos：共用小工具（LINE、評論、工作室接案三個 demo 共用）
+/* 小店 AI 自動化 demos：共用小工具（LINE、評論、工作室接案三個 demo 共用；毛利試算頁有自己的一份）
    聯絡方式跟首頁 index.html 的 SITE_CONFIG.contact 一致；要換只改 CONTACT 這裡。 */
 export const CONTACT = {
   line: 'https://line.me/ti/p/~gggn892',
@@ -49,7 +49,7 @@ export function store(name, version, seed) {
 /* 上方選單：四個小店 demo 互相切換 */
 export function topnav(active) {
   const items = [
-    [CONTACT.home, '← 作品集', 'home'],
+    [active ? `../../#w-${active}` : CONTACT.home, '← 作品集', 'home'],
     ['../line/', 'LINE 自動回覆＋預約', 'line'],
     ['../reviews/', '評論自動回覆', 'reviews'],
     ['../studio/', '工作室接案', 'studio'],
