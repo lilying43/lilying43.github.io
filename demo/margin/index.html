@@ -1151,14 +1151,14 @@ function renderCheck(container, text) {
 function topnav(active) {
   const items = [
     ["../../#w-shop", "← 作品集", "home"],
-    ["../margin/", "毛利計算器", "margin"],
-    ["../line/", "LINE 預約", "line"],
-    ["../reviews/", "評論小幫手", "reviews"],
-    ["../studio/", "經營系統", "studio"]
+    ["../line/", "LINE 自動回覆＋預約", "line"],
+    ["../reviews/", "評論自動回覆", "reviews"],
+    ["../studio/", "工作室接案", "studio"],
+    ["../margin/", "毛利試算", "margin"]
   ];
   const el = document.createElement("header");
   el.className = "topnav no-print";
-  el.innerHTML = `<div class="in"><a class="brand" href="../../#w-shop"><i></i>小店 AI 自動化</a><nav>${items.map(([h, t, k]) => `<a href="${h}" class="${k === active ? "on" : ""}">${t}</a>`).join("")}</nav><span class="demo-flag">示範版・範例資料</span></div>`;
+  el.innerHTML = `<div class="in"><a class="brand" href="../../#w-shop"><i></i>小店 AI 自動化</a><nav>${items.map(([h, t, k]) => `<a href="${h}" class="${k === active ? "on" : ""}">${t}</a>`).join("")}</nav><span class="demo-flag">示範版・資料都是範例</span></div>`;
   document.body.prepend(el);
 }
 

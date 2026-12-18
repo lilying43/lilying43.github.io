@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>小穎的小店 AI 自動化作品集</title>
-<meta name="description" content="幫台灣小店把回訊息、寫文案、整理評論、算毛利這些重複工作交給 AI。AI 只寫草稿，老闆核准才送出。">
+<meta name="description" content="幫台灣小店把回訊息、預約、回評論、接案收款、算毛利這些重複工作交給系統。固定的事自動做，重要的事先問老闆。">
 <link rel="icon" href="data:image/svg&#43;xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='36' rx='22' ry='24' fill='%23435a7a'/%3E%3Cellipse cx='32' cy='40' rx='15' ry='17' fill='%23fff'/%3E%3Ccircle cx='25' cy='28' r='3' fill='%23222'/%3E%3Ccircle cx='39' cy='28' r='3' fill='%23222'/%3E%3Cpath d='M28 34 L36 34 L32 39Z' fill='%23f7b267'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -92,6 +92,9 @@ h2{font-size:1.55rem}
 .shots figure{margin:0;flex:0 0 78%;scroll-snap-align:start;background:#faf7fc;border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:zoom-in}
 .shots img{width:100%;height:190px;object-fit:cover;object-position:top}
 .shots figcaption{font-size:.8rem;padding:6px 10px;color:var(--muted)}
+.shots.phones figure{flex-basis:58%}
+.shots.phones img{height:auto;aspect-ratio:2/3}
+.result a{color:var(--mint-d);font-weight:700}
 .c1 .num{background:var(--lav)}.c2 .num{background:var(--sky)}.c3 .num{background:var(--butter)}.c4 .num{background:var(--pink)}
 .c5 .num{background:var(--mint)}.c6 .num{background:var(--peach)}.c7 .num{background:var(--sky)}.c8 .num{background:var(--lav)}
 
@@ -147,7 +150,7 @@ footer{padding:36px 0 60px;text-align:center;color:var(--muted);font-size:.85rem
  
 .lb{position:fixed;inset:0;background:rgba(40,34,60,.88);display:none;z-index:50;padding:16px;overflow:auto}
 .lb.on{display:block}
-.lb img{margin:40px auto 10px;max-width:min(1200px,100%);border-radius:12px;background:#fff}
+.lb img{margin:40px auto 10px;max-width:min(1200px,100%);max-height:calc(100vh - 110px);width:auto;border-radius:12px;background:#fff}
 .lb p{color:#fff;text-align:center;margin:0 0 30px}
 .lb button{position:fixed;top:12px;right:14px;border:0;background:#fff;border-radius:999px;width:40px;height:40px;font-size:1.3rem;cursor:pointer}
 
@@ -161,6 +164,7 @@ footer{padding:36px 0 60px;text-align:center;color:var(--muted);font-size:.85rem
   .work-body{grid-template-columns:1fr 1fr}
   .work-body .full{grid-column:1/-1}
   .shots figure{flex-basis:46%}
+  .shots.phones figure{flex-basis:30%}
   .shots img{height:230px}
   .about{grid-template-columns:160px 1fr;align-items:start}
   .plans{grid-template-columns:repeat(3,1fr)}
@@ -246,8 +250,8 @@ var SITE_CONFIG = {
       <h1>重複的雜事交給 AI，<br><em>老闆專心顧店</em>就好。</h1>
       <p>我是小穎，幫台灣小店把「回一樣的訊息、寫上架文案、整理評論、算毛利、記預約」這些每天重複的工作，做成簡單好用的小工具。</p>
       <div class="pill-row">
-        <span class="pill">🧾 AI 只寫草稿</span>
-        <span class="pill">✅ 老闆按核准才送出</span>
+        <span class="pill">🤖 固定的事自動做</span>
+        <span class="pill">✅ 重要的事先問你</span>
         <span class="pill">🚫 不編數字</span>
       </div>
       <div class="cta-row">
@@ -263,9 +267,9 @@ var SITE_CONFIG = {
     <h2 style="font-size:1.2rem;margin-bottom:12px">你的店最常卡在哪裡？點一下直接看👇</h2>
     <div class="quick">
       <a href="#w5"><div class="q-ico">💬</div><b>LINE 一直被問一樣的事</b><span>自動回覆＋預約</span></a>
-      <a href="#w4"><div class="q-ico">⭐</div><b>Google 評論沒空回</b><span>彙整＋回覆草稿</span></a>
+      <a href="#w4"><div class="q-ico">⭐</div><b>Google 評論沒空回</b><span>好評自動回、負評先問你</span></a>
       <a href="#w3"><div class="q-ico">🧮</div><b>團購代購算不清毛利</b><span>試算＋上架文案</span></a>
-      <a href="#w8"><div class="q-ico">📸</div><b>IG 想發卻沒時間</b><span>自動化流程（規劃中）</span></a>
+      <a href="#w6"><div class="q-ico">📷</div><b>接案來回問、追款靠記憶</b><span>報價到收尾款自動跑</span></a>
     </div>
   </div>
 </section>
@@ -273,7 +277,7 @@ var SITE_CONFIG = {
 <section class="sec" style="padding-top:28px">
   <div class="wrap">
     <div class="promise">
-      <div><b>🧾 AI 只寫草稿</b>回覆、文案、提醒都先變成草稿，你看過、按「核准」才會送出。</div>
+      <div><b>🤖 固定的事自動做，重要的事先問你</b>營業時間、預約、好評回覆、催款提醒，系統自動處理；負評、客訴、報價這種要判斷的，先傳到你的 LINE，按一下才送出。</div>
       <div><b>🚫 不亂寫、不編數字</b>只用你給的資料；沒有的資訊標成【待補】，誇大或療效字眼自動標紅。</div>
       <div><b>🐧 一步一步陪你上手</b>從一週試用開始，先看到效果再決定要不要繼續。</div>
     </div>
@@ -371,22 +375,23 @@ var SITE_CONFIG = {
     
     <article class="work c4" id="w4">
       <div class="work-top"><div class="num">4</div><div>
-        <h3>店家 Google 評論彙整＋回覆草稿</h3>
-        <div class="tags"><span class="tag ok">本機可執行</span><span class="tag">每月報告</span><span class="tag ex">範例・巷口早午餐</span></div>
+        <h3>Google 評論自動回覆</h3>
+        <div class="tags"><span class="tag ok">線上 demo</span><span class="tag">好評自動回・負評先問你</span><span class="tag ex">範例・巷口早午餐</span></div>
       </div></div>
       <div class="work-body">
-        <div class="box problem"><h4>😣 解決什麼問題</h4><p>評論散在 Google 上，負評放著沒回、回覆又很花腦力；看完一堆評論也說不出這個月的問題到底在哪。</p></div>
+        <div class="box problem"><h4>😣 解決什麼問題</h4><p>評論一多就回不完，負評放著沒回最傷；套模板的回覆，客人一看就知道，等於沒回。</p></div>
         <div class="box how"><h4>⚙️ 怎麼運作</h4>
           <ol class="steps">
-            <li>從 Google 商家後台匯出或貼上評論（不爬網頁），重複的自動略過。</li>
-            <li>自動分成好評、普通、負評，並標出主題：口味、服務、等候、價格、衛生…</li>
-            <li>產生回覆草稿：負評不辯解、不亂承諾；老闆核准後再貼回 Google。</li>
-            <li>每月一份報告：平均星等、大家在談什麼、還有哪些沒回。</li>
+            <li>新評論一進來，AI 讀完內容、照你的店家資料寫回覆，每則都不一樣。</li>
+            <li>好評直接發布到 Google；負評先傳到你的 LINE，按「送出」或改一改再送。</li>
+            <li>提到食安、衛生的評論，不管幾星都先通知你，附建議的處理步驟。</li>
+            <li>自動化程度你自己選（每則都先問／好評自動回／全自動），每週摘要傳到 LINE。</li>
           </ol>
         </div>
-        <div class="shots full">
-          <figure data-cap="評論列表：新評論通知、分類、優先處理"><img loading="lazy" src="img/0cafd9665b.jpg" alt="評論小幫手"><figcaption>評論彙整與分類</figcaption></figure>
-          <figure data-cap="每月評論報告：星等分布、主題稱讚與抱怨"><img loading="lazy" src="img/c89767b4c2.jpg" alt="每月評論報告"><figcaption>每月評論報告</figcaption></figure>
+        <p class="result full">💡 上線方式：Google 商家 API＋Google Apps Script，主機 0 元；AI 寫回覆約 NT$0.5／則。</p>
+        <div class="shots full phones">
+          <figure data-cap="客人在 Google 看到的評論區：好評已自動回覆，負評等老闆按送出"><img loading="lazy" src="../../assets/works/shop-reviews.jpg" alt="Google 評論區（模擬）"><figcaption>Google 評論區：好評自動回</figcaption></figure>
+          <figure data-cap="老闆的 LINE：負評附 AI 寫好的回覆，按「送出」才發布"><img loading="lazy" src="../../assets/works/shop-reviews-owner.jpg" alt="老闆的 LINE 通知"><figcaption>老闆的 LINE：負評先問你</figcaption></figure>
         </div>
         <a class="demo-btn full" data-demo="reviews" href="#" target="_blank" rel="noopener" hidden>🖥️ 試玩線上 demo →</a>
       </div>
@@ -395,23 +400,24 @@ var SITE_CONFIG = {
     
     <article class="work c5" id="w5">
       <div class="work-top"><div class="num">5</div><div>
-        <h3>小店 LINE 官方帳號自動回覆／預約 demo</h3>
-        <div class="tags"><span class="tag ok">本機 demo</span><span class="tag">餐酒館／手作／補習班</span><span class="tag ex">範例・小森餐酒館</span></div>
+        <h3>LINE 自動回覆＋預約</h3>
+        <div class="tags"><span class="tag ok">線上 demo＋可安裝程式</span><span class="tag">餐酒館／手作／補習班</span><span class="tag ex">範例・小森餐酒館</span></div>
       </div></div>
       <div class="work-body">
         <div class="box problem"><h4>😣 解決什麼問題</h4><p>價格、營業時間、地址、停車一天被問好多次；LINE、電話、現場預約各記各的，容易超賣；客人忘記來也沒人提醒。</p></div>
         <div class="box how"><h4>⚙️ 怎麼運作</h4>
           <ol class="steps">
-            <li>常見問題用關鍵字自動回覆，老闆可在後台自己改內容。</li>
-            <li>客人在對話裡選日期 → 時段（看得到剩餘名額）→ 人數 → 確認，拿到預約編號。</li>
-            <li>LINE、電話、現場預約都記在同一張表，名額不會超賣。</li>
-            <li>開始前自動產生提醒草稿，老闆確認後送出；答不出來的訊息集中給老闆處理。</li>
+            <li>常見問題 24 小時自動回，內容在 Google 試算表自己改。</li>
+            <li>客人直接打「明天晚上 7 點 2 位」或點選單預約，額滿自動擋；電話預約也記在同一張表。</li>
+            <li>前一天自動傳提醒，客人按「會準時到／改時間／取消」，少放鳥。</li>
+            <li>答不出來的才轉到老闆 LINE；你回一次就加進常見問題，下次自動回。</li>
           </ol>
         </div>
-        <p class="result full">💡 內建推播額度估算：回覆訊息不計費，主動推播才算，先幫你估好每月大概會用多少。</p>
-        <div class="shots full">
-          <figure data-cap="左邊是客人看到的對話預約，右邊是老闆後台"><img loading="lazy" src="img/9aacd4228c.jpg" alt="LINE 預約 demo"><figcaption>對話預約＋老闆後台</figcaption></figure>
-          <figure data-cap="預約完成與提醒草稿：老闆確認後才送出"><img loading="lazy" src="img/db4c526bf2.jpg" alt="提醒草稿"><figcaption>提醒草稿</figcaption></figure>
+        <p class="result full">💡 LINE 免費方案就能跑：回覆客人不算則數，提醒每月 200 則內 0 元。附可以直接裝的程式和 <a href="../../kit/line-booking-bot/">12 步安裝教學</a>。</p>
+        <div class="shots full phones">
+          <figure data-cap="客人的 LINE：常見問題秒回，直接在對話裡預約"><img loading="lazy" src="../../assets/works/shop-line.jpg" alt="客人的 LINE 對話（模擬）"><figcaption>客人：問題秒回、直接預約</figcaption></figure>
+          <figure data-cap="老闆的 LINE：每天早上的預約總覽，只轉答不出來的問題"><img loading="lazy" src="../../assets/works/shop-line-owner.jpg" alt="老闆的 LINE 通知"><figcaption>老闆：只收要決定的事</figcaption></figure>
+          <figure data-cap="前一天自動提醒，客人按一下就確認"><img loading="lazy" src="../../assets/works/shop-line-remind.jpg" alt="前一天的預約提醒"><figcaption>前一天自動提醒</figcaption></figure>
         </div>
         <a class="demo-btn full" data-demo="line" href="#" target="_blank" rel="noopener" hidden>🖥️ 試玩線上 demo →</a>
       </div>
@@ -420,24 +426,24 @@ var SITE_CONFIG = {
     
     <article class="work c6" id="w6">
       <div class="work-top"><div class="num">6</div><div>
-        <h3>AI 服務營運管理系統</h3>
-        <div class="tags"><span class="tag ok">我自己接案在用</span><span class="tag">需求到收款全流程</span><span class="tag ex">範例案件</span></div>
+        <h3>工作室接案自動化</h3>
+        <div class="tags"><span class="tag ok">線上 demo</span><span class="tag">攝影／設計／木作</span><span class="tag ex">範例・光點攝影</span></div>
       </div></div>
       <div class="work-body">
-        <div class="box problem"><h4>😣 解決什麼問題</h4><p>一人接案時，需求散在各處、每封信都要重寫、AI 產出不敢直接交、交件日和收款全靠記憶。這套系統讓我服務你的每一步都有紀錄、不漏接。</p></div>
+        <div class="box problem"><h4>😣 解決什麼問題</h4><p>詢價要一個一個回、報價要手算；訂金匯了沒、什麼時候該提醒、尾款誰還沒付，全靠記憶，常常漏。</p></div>
         <div class="box how"><h4>⚙️ 怎麼運作</h4>
           <ol class="steps">
-            <li>客戶填需求表，自動建案件、產生確認信草稿。</li>
-            <li>AI 依客戶資料寫初稿，缺的留【待補】，不自己編。</li>
-            <li>自動檢核誇大、療效用語和交件清單，沒通過不能交件。</li>
-            <li>交件、追蹤、付款提醒都先變成草稿，看板一眼看到每個案子在哪一步。</li>
+            <li>客人在報價頁自己選項目、數量、日期，金額當場算好；只列出還有空的檔期。</li>
+            <li>你在 LINE 按「接案」，報價單和訂金資訊自動寄出；沒匯款自動提醒，過期自動釋出檔期。</li>
+            <li>確認訂金後，準備清單、前一天的行前提醒自動寄；交件按一下，交件信＋尾款通知自動寄。</li>
+            <li>尾款逾期自動提醒 2 次，還沒付才通知你親自聯絡；結案自動寄感謝信＋評論邀請。</li>
           </ol>
         </div>
-        <p class="result full">💡 對你的好處：交件前一定經過檢核，每個時間點都有提醒，<b>不會忘記回你</b>。</p>
-        <div class="shots full">
-          <figure data-cap="案件看板與提醒：快到期、逾期、待寄草稿"><img loading="lazy" src="img/34a68302fa.jpg" alt="經營系統看板"><figcaption>案件看板＋提醒</figcaption></figure>
-          <figure data-cap="案件詳情：AI 初稿與自動檢核清單"><img loading="lazy" src="img/b1712f47d0.jpg" alt="案件詳情與檢核"><figcaption>初稿＋自動檢核</figcaption></figure>
-          <figure data-cap="客戶端需求表"><img loading="lazy" src="img/b906773ceb.jpg" alt="客戶需求表"><figcaption>客戶需求表</figcaption></figure>
+        <p class="result full">💡 一個案子你只按 4 下：<b>接案、確認訂金、已交件、確認尾款</b>，其他信全部自動寄。</p>
+        <div class="shots full phones">
+          <figure data-cap="客人的報價頁：自己選項目，當場看到金額"><img loading="lazy" src="../../assets/works/shop-form.jpg" alt="線上報價頁（模擬）"><figcaption>客人：當場看到報價</figcaption></figure>
+          <figure data-cap="客人的信箱：確認信、提醒、尾款通知都是系統自動寄"><img loading="lazy" src="../../assets/works/shop-studio.jpg" alt="客人收到的信（模擬）"><figcaption>每封信都自動寄</figcaption></figure>
+          <figure data-cap="你的 LINE：只在需要你按一下的時候通知"><img loading="lazy" src="../../assets/works/shop-studio-owner.jpg" alt="老闆的 LINE 通知"><figcaption>你：只按 4 下</figcaption></figure>
         </div>
         <a class="demo-btn full" data-demo="studio" href="#" target="_blank" rel="noopener" hidden>🖥️ 試玩線上 demo →</a>
       </div>
@@ -511,7 +517,7 @@ var SITE_CONFIG = {
         <ul>
           <li><b>講人話</b>：不丟術語，用你的工作流程來說明。</li>
           <li><b>先小後大</b>：先做一件最痛的事，看到效果再加。</li>
-          <li><b>你說了算</b>：所有對外訊息都是你核准才送出。</li>
+          <li><b>你說了算</b>：哪些事自動做、哪些要先問你，由你決定。</li>
         </ul>
         <div class="chips" style="margin-top:12px">
           <span class="chip">LINE 官方帳號</span><span class="chip">Google 評論</span><span class="chip">文案草稿</span>
@@ -534,7 +540,7 @@ var SITE_CONFIG = {
         <div class="for">想先試試看效果的店家</div>
         <ul>
           <li>挑一件最困擾的事先做</li>
-          <li>例如：一批貼文草稿、評論回覆範本、LINE 常見問題回覆</li>
+          <li>例如：LINE 常見問題自動回覆、Google 評論自動回覆、一批貼文草稿</li>
           <li>一週內交付，不滿意就停在這裡</li>
         </ul>
       </div>
@@ -544,7 +550,7 @@ var SITE_CONFIG = {
         <div class="for">想把日常內容固定交出去的店家</div>
         <ul>
           <li>每月固定的貼文／上架文案草稿</li>
-          <li>Google 評論整理與回覆草稿</li>
+          <li>Google 評論自動回覆（好評自動、負評先問你）</li>
           <li>LINE 自動回覆內容維護</li>
           <li>每月一份簡單成果整理</li>
         </ul>

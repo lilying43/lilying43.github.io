@@ -1,684 +1,687 @@
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
 <head>
-<script src="../shop-backend.js?v=3"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='10' height='10' rx='3' fill='%236f88a8'/%3E%3C/svg%3E">
-<title>AI 服務經營系統｜小穎自用（範例資料）</title>
+<title>工作室接案自動化 demo｜小店 AI 自動化（範例）</title>
+<meta name="description" content="客人填完需求馬上看到報價和可約日期；你在 LINE 按一下接案，報價單、訂金提醒、行前通知、交件請款、逾期催款、邀請評論全部自動寄。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='10' height='10' rx='3' fill='%236f86a3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../kit.css?v=1">
 <style>
- 
-:root{
-  --bg:#f6f2ea; --card:#fffdf9; --line:#e4ddd0; --ink:#3d4757; --muted:#7d8796;
-  --blue:#6f86a3; --blue-d:#566c88; --blue-soft:#e6ecf3; --mint:#9fcfbd; --mint-d:#5f9e86; --mint-soft:#e5f3ed;
-  --warn:#c48a6a; --warn-soft:#f7ebe3; --red:#c0504d; --red-soft:#fbe7e6; --amber:#b8860b; --amber-soft:#fbf1d6;
-  --radius:12px;
+.setup{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 14px;margin:4px 0 12px}
+.stage{display:grid;gap:16px;grid-template-columns:360px 330px minmax(0,1fr);align-items:start;margin-top:14px}
+.pane{display:grid;gap:6px;align-content:start;min-width:0}
+.pane>.label{min-height:20px}
+.stage .phone .scr{height:660px}
+.sbar{display:flex;justify-content:space-between;padding:6px 18px 0;font-size:11.5px;color:#fff;background:#243447;font-variant-numeric:tabular-nums}
+.phone.owner .sbar{background:#3b4a5e}
+.under{display:grid;gap:4px;justify-items:center;text-align:center}
+.under .small{max-width:330px}
+.tap{animation:tap .7s ease}
+@keyframes tap{0%{box-shadow:0 0 0 0 rgba(6,199,85,.75);transform:scale(.96)}60%{transform:scale(1)}100%{box-shadow:0 0 0 14px rgba(6,199,85,0)}}
+.lcard .lh .ot{float:right;font-weight:600;opacity:.8;font-size:11.5px;margin-left:8px}
+.lcard.gray .lh{background:#8a94a3}
+.lcard .lb .small{font-size:12.5px}
+.lcard .adj{display:grid;gap:6px;background:#f4f6f9;border-radius:10px;padding:8px}
+.lcard .adj input{font:inherit;font-size:15px;border:1px solid #d8dee7;border-radius:8px;padding:6px 9px;width:100%}
+
+/* 客人的手機：報價頁＋信箱 */
+.phone.client .scr{background:#f6f4ef}
+.ctabs{display:grid;grid-template-columns:1fr 1fr;background:#243447;padding:6px 8px 8px;gap:6px}
+.ctabs button{border:0;border-radius:10px;padding:7px 4px;font-weight:800;font-size:13.5px;background:rgba(255,255,255,.12);color:#dfe6ef;cursor:pointer;position:relative}
+.ctabs button[aria-selected=true]{background:#fff;color:#243447}
+.ctabs .n{display:inline-block;min-width:18px;border-radius:999px;background:#e5484d;color:#fff;font-size:11px;padding:0 5px;margin-left:4px;line-height:18px}
+.view{flex:1;overflow-y:auto;min-height:0;scroll-behavior:smooth}
+.q-head{display:flex;gap:10px;align-items:center;padding:12px 14px 6px}
+.q-head .ic{width:38px;height:38px;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:20px;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.q-head b{display:block;font-size:15px;line-height:1.3}
+.q-head small{color:var(--muted);font-size:12px}
+.q-sec{padding:6px 14px 8px}
+.q-sec h4{margin:4px 0 6px;font-size:13px;color:#4a5363}
+.svc{display:grid;gap:6px}
+.svc label{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:start;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.svc label:has(input:checked){border-color:var(--ink);box-shadow:0 0 0 2px rgba(61,71,87,.08)}
+.svc input{margin:3px 0 0;accent-color:var(--ink)}
+.svc b{font-size:14px}
+.svc .p{font-size:12.5px;font-weight:800;color:var(--mint-d);white-space:nowrap}
+.svc small{grid-column:2/-1;color:var(--muted);font-size:12px;line-height:1.45}
+.qty{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 8px}
+.qty button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:18px;font-weight:800;cursor:pointer}
+.qty output{flex:1;text-align:center;font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+.adds{display:grid;gap:4px}
+.adds label{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:13.5px;cursor:pointer}
+.adds label:has(input:checked){border-color:var(--mint-d);background:var(--mint-soft)}
+.adds .p{margin-left:auto;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.chips button{flex:none;border:1px solid var(--line);background:#fff;border-radius:10px;padding:5px 10px;font-size:13px;cursor:pointer;line-height:1.35}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.fields{display:grid;gap:6px}
+.fields input,.fields textarea{font:inherit;font-size:14px;border:1px solid #d8dee7;border-radius:10px;padding:7px 10px;background:#fff;width:100%}
+.fields textarea{min-height:58px;resize:vertical}
+.q-total{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:8px 12px 10px;display:grid;gap:6px;box-shadow:0 -6px 14px rgba(36,52,71,.06)}
+.q-total .sum{display:flex;align-items:baseline;gap:8px}
+.q-total .sum b{font-size:20px;font-variant-numeric:tabular-nums}
+.q-total .sum small{color:var(--muted);font-size:12px}
+.q-total details{font-size:12.5px;color:#4a5363}
+.q-total details summary{cursor:pointer;color:var(--blue-d);font-weight:700}
+.q-total ul{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:2px}
+.q-total li{display:flex;justify-content:space-between;gap:8px}
+.q-total .warn{color:#8a5a12;font-size:12px}
+.q-total .btn{width:100%}
+.q-done{padding:26px 16px;display:grid;gap:10px;text-align:center;justify-items:center}
+.q-done .big{font-size:40px}
+.q-done p{margin:0}
+/* 信箱 */
+.inbox{display:grid;align-content:start}
+.inbox .empty{padding:30px 16px;text-align:center;color:var(--muted);font-size:13.5px}
+.mail{background:#fff;border-bottom:1px solid #ebe6dc;padding:10px 12px;cursor:pointer}
+.mail.new{animation:pop .22s ease}
+#oMsgs>*{animation:none}
+#oMsgs>.new{animation:pop .22s ease}
+.mail .mh{display:flex;gap:6px;align-items:baseline;font-size:12px;color:var(--muted)}
+.mail .mh b{color:var(--ink);font-size:12.5px}
+.mail .mh time{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mail .sj{font-weight:700;font-size:13.5px;line-height:1.45;margin-top:1px}
+.mail .pv{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mail.unread .sj::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#2f6fb7;margin-right:6px;vertical-align:2px}
+.mail.open{cursor:default;background:#fffdf8}
+.mail.open .pv{display:none}
+.mail .bd{display:none;white-space:pre-wrap;font-size:13px;line-height:1.6;margin-top:6px;color:#3d4757}
+.mail.open .bd{display:block}
+.mail .act{display:none;margin-top:8px}
+.mail.open .act{display:grid;gap:6px}
+.mail .act .btn{min-height:36px;font-size:13.5px}
+.mail .pay{display:flex;gap:6px}
+.mail .pay input{flex:1;font:inherit;font-size:15px;letter-spacing:.12em;border:1px solid #d8dee7;border-radius:10px;padding:6px 10px;min-width:0}
+.mail .sent{font-size:12.5px;color:var(--mint-d);font-weight:700}
+.mail .auto{display:inline-block;font-size:10.5px;font-weight:800;background:var(--mint-soft);color:#2f6f58;border-radius:999px;padding:0 7px;margin-left:6px;vertical-align:1px}
+
+/* 案件看板 */
+.board{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.b-bar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #e6e9ee;background:#f8faf9;flex-wrap:wrap}
+.gs-ic{width:18px;height:22px;border-radius:3px;background:#1e8e3e;flex:none;background-image:linear-gradient(#fff,#fff),linear-gradient(#fff,#fff),linear-gradient(#fff,#fff);background-size:10px 1.5px,10px 1.5px,1.5px 9px;background-position:4px 9px,4px 13px,8.5px 8px;background-repeat:no-repeat}
+.b-bar b{font-size:14.5px}
+.money{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px;border-bottom:1px solid #eef0f2}
+.money div{background:#f7f8f6;border-radius:10px;padding:6px 10px}
+.money small{display:block;font-size:12px;color:var(--muted)}
+.money b{font-size:17px;font-variant-numeric:tabular-nums}
+.money .got b{color:var(--mint-d)}
+.stg{padding:8px 12px 4px}
+.stg h4{margin:0 0 5px;font-size:13px;display:flex;gap:6px;align-items:baseline}
+.stg h4 .c{background:#eef1f4;border-radius:999px;padding:0 7px;font-size:12px}
+.stg h4 small{color:var(--muted);font-weight:500;font-size:11.5px}
+.case{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;border:1px solid #edf0f2;border-radius:10px;padding:6px 9px;margin-bottom:5px;font-size:13px;background:#fff}
+.case b{font-size:13.5px}
+.case .amt{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.case .meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;align-items:center;color:var(--muted);font-size:12px}
+.case.mine{border-color:#b9d8ca;background:#f5fbf8}
+.case.flash{animation:rowflash 2.6s ease}
+@keyframes rowflash{0%,45%{background:#fff1b8}100%{background:#fff}}
+.case.off{opacity:.6}
+.stg .none{color:#a3aab4;font-size:12.5px;padding:0 0 6px}
+.b-log{border-top:1px solid #e6e9ee;padding:0 12px}
+.b-log summary{cursor:pointer;font-weight:700;font-size:13px;padding:9px 0}
+.b-log ol{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px;font-size:12.5px;max-height:200px;overflow:auto;line-height:1.5}
+.b-log time{color:var(--muted);font-variant-numeric:tabular-nums;margin-right:4px}
+.b-log .me{color:var(--blue-d);font-weight:700}
+
+/* 價目表 */
+.pt{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pt th,.pt td{text-align:left;padding:7px 9px;border-bottom:1px solid #eee7da;vertical-align:middle}
+.pt th{background:#f3efe6;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.pt input[type=number],.pt input[type=text],.rules input{font:inherit;font-size:14px;border:1px solid #d8dee7;border-radius:8px;padding:5px 8px;background:#fff;width:100%;max-width:92px}
+.pt input[type=text]{max-width:220px}
+.pt .how{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.pt-wrap{overflow-x:auto}
+.rules{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:12px;font-size:14px;align-items:center}
+.rules label{display:flex;gap:6px;align-items:center;font-weight:700}
+.rules input{width:76px}
+.ed-grid{display:grid;gap:14px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+@media(max-width:900px){.ed-grid{grid-template-columns:1fr}}
+
+/* 手機版：三個畫面用分頁切換 */
+.mtabs{display:none}
+@media(max-width:1099px){.stage{grid-template-columns:repeat(2,minmax(0,1fr))}.pane.boardp{grid-column:1/-1}}
+@media(max-width:900px){
+  .mtabs{display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;margin-top:12px}
+  .mtabs button{flex:1;border:0;background:none;border-radius:9px;padding:8px 2px;font-size:13.5px;font-weight:700;color:var(--muted);cursor:pointer;position:relative;white-space:nowrap}
+  .mtabs button[aria-selected=true]{background:var(--ink);color:#fff}
+  .mtabs i{position:absolute;top:4px;right:6px;width:8px;height:8px;border-radius:50%;background:#e5484d;display:none}
+  .mtabs i.on{display:block}
+  .stage{grid-template-columns:1fr;margin-top:8px}
+  .pane{display:none}.pane.on{display:grid}
+  .pane.boardp{grid-column:auto}
+  .stage .phone .scr{height:min(660px,calc(100svh - 160px));min-height:460px}
+  .is-playing .pane>.label{display:none}
+  .is-playing .pane .under{display:none}
+  .is-playing .stage .phone .scr{height:min(660px,calc(100svh - 285px));min-height:340px}
 }
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei","WenQuanYi Zen Hei",sans-serif}
-a{color:var(--blue-d)}
-.wrap{max-width:1100px;margin:0 auto;padding:16px 14px 48px}
-.wrap.narrow{max-width:780px}
-h1{font-size:22px;margin:6px 0 4px;font-weight:700;letter-spacing:.02em}
-h2{font-size:17px;margin:0 0 10px;font-weight:650;display:flex;align-items:center;gap:8px}
-h2 .no{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;flex:none}
-h3{font-size:15.5px;margin:0 0 6px;font-weight:650}
-.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
-
- 
-.topnav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-.topnav .in{max-width:1100px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.topnav .brand{font-weight:700;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:8px}
-.topnav .brand i{display:inline-block;width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,var(--blue),var(--mint))}
-.topnav nav{display:flex;gap:4px;flex-wrap:wrap}
-.topnav nav a{text-decoration:none;color:var(--muted);padding:4px 10px;border-radius:999px;font-size:13.5px}
-.topnav nav a.on{background:var(--blue-soft);color:var(--blue-d);font-weight:600}
-.demo-flag{margin-left:auto;font-size:12px;background:var(--amber-soft);color:#7a5a07;border-radius:999px;padding:3px 10px}
-
-section.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:14px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
-.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.grid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.grid .full{grid-column:1/-1}
-label.f{min-width:0;display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
-label.f span.l{color:var(--ink)}
-input[type=number],input[type=text],input[type=email],input[type=tel],input[type=date],input[type=time],input[type=search],select,textarea{
-  width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:38px}
-textarea{min-height:120px;resize:vertical;line-height:1.6}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--blue-soft);border-color:var(--blue)}
-.hint{font-size:12.5px;color:var(--muted);margin:4px 0 0}
-.note{background:var(--blue-soft);border-radius:8px;padding:8px 10px;font-size:13px;color:#4d5d73;margin-top:10px}
-.note.warn{background:var(--warn-soft);color:#7d5236}
-
-.btn{font:inherit;font-size:14px;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:8px;padding:7px 14px;cursor:pointer;min-height:36px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
-.btn:hover{background:var(--blue-d)}
-.btn.ghost{background:#fff;color:var(--blue-d)}
-.btn.ghost:hover{background:var(--blue-soft)}
-.btn.mint{background:var(--mint-d);border-color:var(--mint-d)}
-.btn.danger{background:#fff;color:var(--red);border-color:#e3b3b1}
-.btn.small{font-size:12.5px;padding:3px 9px;min-height:28px}
-.btn[disabled]{opacity:.45;cursor:not-allowed}
-.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-
-table.t{width:100%;border-collapse:collapse;font-size:13.5px}
-table.t th{text-align:left;color:var(--muted);font-weight:600;font-size:12.5px;border-bottom:1px solid var(--line);padding:6px 6px}
-table.t td{border-bottom:1px dashed var(--line);padding:6px 6px;vertical-align:top}
-table.t td.num,table.t th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.scroll-x{overflow-x:auto}
-
-.badge{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;background:var(--blue-soft);color:var(--blue-d);white-space:nowrap}
-.badge.good{background:var(--mint-soft);color:#3c7a63}
-.badge.bad{background:var(--red-soft);color:var(--red)}
-.badge.mid{background:var(--amber-soft);color:#7a5a07}
-.badge.gray{background:#eee;color:#666}
-
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.kpi .k{font-size:12px;color:var(--muted)}
-.kpi .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
-.kpi .v.pos{color:var(--mint-d)} .kpi .v.neg{color:var(--red)}
-
- 
-mark.risk{border-radius:3px;padding:0 2px}
-mark.risk.red{background:var(--red-soft);color:var(--red);text-decoration:underline wavy var(--red);text-underline-offset:3px}
-mark.risk.amber{background:var(--amber-soft);color:#7a5a07}
-.checked-text{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px;line-height:1.75}
-.check-sum{font-size:13px;margin-top:6px}
-.check-sum.ok{color:var(--mint-d)} .check-sum.bad{color:var(--red)} .check-sum.mid{color:#7a5a07}
-.src{font-size:12px;color:var(--muted)}
-
- 
-.hero{background:linear-gradient(135deg,#fff 0%,var(--blue-soft) 100%);border:1px solid var(--line);border-radius:16px;padding:22px 20px;margin-bottom:14px}
-.hero h1{font-size:26px}
-.hero .lead{font-size:16px;color:#4d5d73;margin:6px 0 14px}
-.pains{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-.pain{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
-.pain b{display:block;margin-bottom:4px}
-ul.tight{margin:6px 0;padding-left:20px} ul.tight li{margin:3px 0}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-
- 
-.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
-.flow .step{flex:1 1 140px;background:#fff;border:1.5px solid var(--blue);border-radius:10px;padding:8px 10px;position:relative;min-width:130px}
-.flow .step.human{border-color:var(--mint-d);background:var(--mint-soft)}
-.flow .step.auto{border-style:solid}
-.flow .step .n{font-size:11px;color:var(--muted)}
-.flow .step b{display:block;font-size:14px}
-.flow .step small{display:block;color:var(--muted);font-size:12px;line-height:1.45;margin-top:2px}
-.flow .arrow{align-self:center;color:var(--blue);font-weight:700}
-.legend{display:flex;gap:12px;font-size:12px;color:var(--muted);margin-top:8px}
-.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px;border:1.5px solid var(--blue);background:#fff}
-.legend span.h::before{border-color:var(--mint-d);background:var(--mint-soft)}
-
-.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}
-.shots figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.shots img{width:100%;display:block;border-bottom:1px solid var(--line)}
-.shots figcaption{font-size:13px;padding:8px 10px;color:var(--muted)}
-
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#333c;color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;z-index:99;pointer-events:none;opacity:0;transition:opacity .2s}
-.toast.on{opacity:1}
-footer.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:20px}
-.empty{color:var(--muted);text-align:center;padding:18px;font-size:14px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.spacer{flex:1}
-
-@media (max-width:720px){
-  .grid,.grid.g3,.grid.g4,.cols{grid-template-columns:1fr}
-  .flow .arrow{display:none}
-  .hero h1{font-size:22px}
-}
-@media print{
-  .topnav,.no-print{display:none!important}
-  body{background:#fff}
-  section.panel{break-inside:avoid;border-color:#ccc}
-}
-</style>
-<style>
-.alerts{display:flex;flex-direction:column;gap:6px}
-.alert{border-radius:8px;padding:7px 10px;font-size:13.5px;cursor:pointer}
-.alert.red{background:var(--red-soft);color:var(--red)} .alert.amber{background:var(--amber-soft);color:#7a5a07}
-.board{display:grid;grid-template-columns:repeat(6,minmax(150px,1fr));gap:8px;overflow-x:auto}
-.col{background:#efe9de;border-radius:10px;padding:8px;min-height:120px}
-.col h3{font-size:13px;color:var(--muted);margin:0 0 6px;display:flex;justify-content:space-between}
-.pc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 8px;margin-bottom:6px;cursor:pointer;font-size:13px}
-.pc:hover,.pc.on{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-soft)}
-.pc b{display:block;font-size:13.5px}
-.pc .due{font-size:12px;color:var(--muted)} .pc .due.late{color:var(--red)}
-.timeline{font-size:12.5px;color:var(--muted);border-left:2px solid var(--line);padding-left:10px;margin:0}
-.timeline li{list-style:none;margin:3px 0}
-.chk-list li{list-style:none} .chk-list li.ok::before{content:"✓ ";color:var(--mint-d)} .chk-list li.no::before{content:"✗ ";color:var(--red)}
-.mail{border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px;margin-bottom:10px}
-.mail textarea{min-height:160px}
-.mail .meta{display:grid;grid-template-columns:70px 1fr;gap:6px;align-items:center;font-size:13px;margin:6px 0}
-@media (max-width:900px){.board{grid-template-columns:repeat(6,200px)}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="row"><div><h1>AI 服務經營系統</h1><p class="sub" style="margin:0">需求表 → 確認信 → AI 產出 → 自動檢核 → 交件 → 追蹤 → 收款。所有對外訊息都是草稿，由你自己寄出。</p></div>
-    <span class="spacer"></span><a class="btn ghost small" href="intake.html" target="_blank">客戶需求表（客戶端）</a></div>
+<div class="wrap" id="root">
+  <section class="hero">
+    <span class="eyebrow">小店 AI 自動化 demo・攝影／設計／手作工作室</span>
+    <h1>工作室接案自動化</h1>
+    <p class="lead">客人填完需求，<b>馬上看到報價和可約日期</b>；你只要在 LINE 按「接案」，後面的報價單、訂金提醒、行前通知、交件請款、逾期催款、邀請評論，<b>全部自動寄</b>。</p>
+    <ul class="wins"><li>詢價<b>當場報價</b>，不用等你回</li><li>一個案子你只按 <b>4 下</b></li><li>訂金、尾款<b>自動追</b></li><li>檔期<b>不撞期</b></li></ul>
+    <div class="row"><button class="btn" id="play" type="button">▶ 看 45 秒自動示範</button><button class="btn ghost" id="tryIt" type="button">✍️ 自己當客人填填看</button><a class="btn ghost" href="#connect">真的上線怎麼串？</a></div>
+  </section>
 
-  <section class="panel" style="margin-top:12px"><div class="kpis" id="kpis"></div><div class="alerts" id="alerts" style="margin-top:10px"></div></section>
+  <div class="play-bar" id="bar" hidden aria-live="polite"><span class="step-txt" id="barTxt"></span><button class="btn ghost" id="fast" type="button">跳過動畫</button><button class="btn" id="stop" type="button">停止</button></div>
 
-  <section class="panel"><h2>案件看板</h2><div class="board" id="board"></div></section>
+  <section class="panel setup" aria-labelledby="kindLbl">
+    <span class="label" id="kindLbl">換一種工作室看看</span>
+    <div class="seg" role="radiogroup" aria-labelledby="kindLbl" id="kinds"></div>
+    <span class="spacer"></span><button class="btn ghost sm" id="reset" type="button">重來</button>
+  </section>
 
-  <section class="panel" id="detail" hidden></section>
+  <div class="kpis" id="kpis"></div>
 
-  <section class="panel"><div class="row"><h2 style="margin:0">待寄草稿</h2><span class="spacer"></span>
-    <label><input type="checkbox" id="showAll"> 顯示已寄出／略過</label></div>
-    <p class="hint">按「用郵件程式開啟」會在你的 Gmail／Outlook 開一封新信，寄出後回來按「我已送出」，系統才會推進到下一步。有標紅或【待補】時不能標記送出。</p>
-    <div id="outbox"></div></section>
-
-  <div class="cols">
-    <section class="panel"><h2>匯入 Google 表單回覆</h2><p class="hint">在 Google 表單的回覆試算表「檔案 → 下載 → CSV」，欄名要有店名、Email、需要的服務，就能整批匯入並自動產生確認信草稿。</p>
-      <div class="actions"><label class="btn ghost small" style="cursor:pointer">選擇 CSV<input type="file" id="csv" accept=".csv" hidden></label>
-      <a class="btn ghost small" href="/api/studio/deadlines.ics">交件日匯出到日曆（.ics）</a></div><div id="impMsg" class="note" hidden></div></section>
-    <section class="panel"><h2>我的設定</h2><form id="setF" class="grid">
-      <label class="f"><span class="l">署名</span><input type="text" name="signature"></label>
-      <label class="f"><span class="l">工作室名稱</span><input type="text" name="studioName"></label>
-      <label class="f"><span class="l">聯絡方式（信件尾）</span><input type="text" name="contact" placeholder="例：LINE @xxxx"></label>
-      <label class="f"><span class="l">我的 Email</span><input name="email" type="email"></label>
-      <label class="f full"><span class="l">付款方式（會出現在交件信與付款提醒）</span><input type="text" name="payment" placeholder="例：國泰世華 013，帳號 xxxx（請自行填寫）"></label>
-      <div class="full actions"><button class="btn small">儲存設定</button><button class="btn small danger" type="button" id="reset">重置範例資料</button></div></form></section>
+  <div class="mtabs" role="tablist" aria-label="切換畫面" id="mtabs">
+    <button type="button" role="tab" data-pane="cust" aria-selected="true">🧾 客人的手機<i></i></button>
+    <button type="button" role="tab" data-pane="owner" aria-selected="false">📲 你的 LINE<i></i></button>
+    <button type="button" role="tab" data-pane="board" aria-selected="false">📋 案件看板<i></i></button>
   </div>
-  <footer class="foot">案件與客戶皆為「範例」虛構資料；資料只存在你的瀏覽器，不會自動寄出任何信件或訊息。</footer>
+
+  <div class="stage" id="stage">
+    <section class="pane on" data-pane="cust" aria-label="客人的手機">
+      <span class="label">客人的手機：報價頁＋收到的信</span>
+      <div class="phone client" id="custPhone">
+        <div class="scr">
+          <div class="sbar"><span id="cClock">14:00</span><span>📶 🔋</span></div>
+          <div class="ctabs" role="tablist" aria-label="客人的手機">
+            <button type="button" role="tab" data-view="quote" aria-selected="true">🧾 報價頁</button>
+            <button type="button" role="tab" data-view="mail" aria-selected="false">📧 信箱<span class="n" id="mailN" hidden>0</span></button>
+          </div>
+          <div class="view" id="vQuote"></div>
+          <div class="view inbox" id="vMail" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="owner" aria-label="你的 LINE">
+      <span class="label">你的 LINE：只在需要你按一下時通知</span>
+      <div class="phone owner" id="ownerPhone">
+        <div class="scr">
+          <div class="sbar"><span id="oClock">14:00</span><span>LINE</span></div>
+          <div class="bar"><span class="av" aria-hidden="true">🤖</span><div><b>接案小幫手</b><small>只有你看得到（模擬）</small></div></div>
+          <div class="msgs" id="oMsgs" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="under"><button class="btn ghost sm" id="ff" type="button">⏩ 快轉到下一個自動動作</button><span class="small muted" id="ffTxt"></span></div>
+    </section>
+
+    <section class="pane boardp" data-pane="board" aria-label="案件看板">
+      <span class="label">案件看板：一張 Google 試算表，狀態自動更新</span>
+      <div class="board">
+        <div class="b-bar"><span class="gs-ic" aria-hidden="true"></span><b id="bName">案件表</b><span class="badge gray">Google 試算表（模擬）</span></div>
+        <div class="money"><div class="got"><small>已收款</small><b id="mGot">NT$0</b></div><div><small>待收款（系統在追）</small><b id="mWait">NT$0</b></div></div>
+        <div id="stages"></div>
+        <details class="b-log" open><summary>自動化紀錄</summary><ol id="log"></ol></details>
+      </div>
+    </section>
+  </div>
+
+  <section class="sec" id="data" aria-labelledby="dataH">
+    <div class="sec-h"><span class="label">你只要維護這張表</span><h2 id="dataH">價目表，就是報價系統的大腦</h2><p>客人看到的報價全部照這張表算。試試把價格改掉，再看報價頁的金額；特殊需求設成「另外報價」，系統就會先問你，不會自己亂報。</p></div>
+    <div class="ed-grid">
+      <div class="pt-wrap"><table class="pt" id="ptSvc"></table></div>
+      <div class="pt-wrap"><table class="pt" id="ptAdd"></table></div>
+    </div>
+    <div class="rules" id="rules"></div>
+  </section>
+
+  <div id="after"></div>
+  <p class="foot">工作室名稱、價格、人名、帳號全部是範例。這頁不會真的寄信或傳 LINE，資料只存在你的瀏覽器。</p>
 </div>
+
 <script type="module">
-// shared/compliance.js
-var RULES = [
-  // 醫療效能：食品、一般商品、餐飲都不能宣稱
-  {
-    level: "red",
-    group: "醫療效能",
-    reason: "一般商品／食品不得宣稱醫療效能",
-    words: [
-      "治療",
-      "治癒",
-      "根治",
-      "療效",
-      "消炎",
-      "殺菌",
-      "抗癌",
-      "防癌",
-      "降血壓",
-      "降血糖",
-      "降血脂",
-      "降膽固醇",
-      "預防疾病",
-      "改善失眠",
-      "治失眠",
-      "增強免疫力",
-      "提升免疫力",
-      "排毒",
-      "解毒",
-      "活血",
-      "補腎",
-      "壯陽",
-      "護肝",
-      "顧肝",
-      "減肥",
-      "瘦身",
-      "變瘦",
-      "會瘦",
-      "吃不胖",
-      "不發胖",
-      "不復胖",
-      "燃脂",
-      "消脂",
-      "溶脂",
-      "抑制食慾",
-      "幫助消化",
-      "改善便秘",
-      "降火",
-      "消腫",
-      "止痛",
-      "藥效"
-    ]
-  },
-  // 美容功效：沒有許可證明不要寫
-  {
-    level: "red",
-    group: "美容功效",
-    reason: "未經核可的美容功效宣稱",
-    words: [
-      "美白",
-      "淡斑",
-      "去斑",
-      "除皺",
-      "抗皺",
-      "抗老",
-      "逆齡",
-      "凍齡",
-      "回春",
-      "緊緻拉提",
-      "生髮",
-      "防掉髮",
-      "豐胸",
-      "瘦臉",
-      "小臉",
-      "去痘",
-      "消痘",
-      "毛孔消失",
-      "膠原蛋白增生",
-      "換膚"
-    ]
-  },
-  // 投資與金錢承諾
-  {
-    level: "red",
-    group: "投資承諾",
-    reason: "不提供投資建議或獲利保證",
-    words: [
-      "保證獲利",
-      "穩賺",
-      "穩賺不賠",
-      "保本",
-      "必漲",
-      "飆股",
-      "報酬率",
-      "年化報酬",
-      "投資建議",
-      "被動收入保證",
-      "躺著賺",
-      "財富自由",
-      "翻倍"
-    ]
-  },
-  // 超出服務範圍的話題（以 Unicode 跳脫寫，頁面與原始碼都不會出現這些字）
-  {
-    level: "red",
-    group: "超出服務範圍",
-    reason: "本服務不涉及此類商品或話題",
-    words: ["\u4fdd\u96aa", "\u4fdd\u55ae", "\u7406\u8ce0", "\u6295\u4fdd"]
-  },
-  // 絕對與誇大用語
-  {
-    level: "red",
-    group: "絕對用語",
-    reason: "絕對化或保證式用語容易被認定為誇大不實",
-    words: [
-      "最好",
-      "最強",
-      "最佳",
-      "最便宜",
-      "最低價",
-      "全台最低",
-      "最有效",
-      "最頂級",
-      "第一名",
-      "第一品牌",
-      "NO.1",
-      "No.1",
-      "唯一",
-      "百分之百",
-      "100%",
-      "保證",
-      "絕對",
-      "零風險",
-      "無副作用",
-      "永久有效",
-      "立即見效",
-      "一次見效"
-    ]
-  },
-  // 需要證據的說法：不能捏造
-  {
-    level: "amber",
-    group: "需有根據",
-    reason: "數字、排名、見證都要有真實來源，沒有就刪掉",
-    words: [
-      "好評如潮",
-      "萬人推薦",
-      "網友激推",
-      "銷售第一",
-      "銷量冠軍",
-      "回購率",
-      "滿意度",
-      "見證",
-      "親身實證",
-      "醫師推薦",
-      "專家推薦",
-      "營養師推薦",
-      "熱銷",
-      "秒殺",
-      "限量",
-      "原價"
-    ]
-  }
-];
-var CACHE = RULES.flatMap((r) => r.words.map((w) => ({ word: w, rule: r }))).sort((a, b) => b.word.length - a.word.length);
-function checkText(text) {
-  const s = String(text || "");
-  const hits = [];
-  const taken = new Array(s.length).fill(false);
-  for (const { word, rule } of CACHE) {
-    let from = 0;
-    const hay = /[A-Za-z]/.test(word) ? s.toLowerCase() : s;
-    const needle = /[A-Za-z]/.test(word) ? word.toLowerCase() : word;
-    while (true) {
-      const i = hay.indexOf(needle, from);
-      if (i < 0) break;
-      const end = i + needle.length;
-      let free = true;
-      for (let k = i; k < end; k++) if (taken[k]) {
-        free = false;
-        break;
-      }
-      if (free) {
-        for (let k = i; k < end; k++) taken[k] = true;
-        hits.push({ start: i, end, word: s.slice(i, end), level: rule.level, group: rule.group, reason: rule.reason });
-      }
-      from = end;
-    }
-  }
-  const re = /【待補[^】]*】/g;
-  let m;
-  while (m = re.exec(s)) {
-    hits.push({ start: m.index, end: m.index + m[0].length, word: m[0], level: "amber", group: "待補資料", reason: "送出前要填入真實資料" });
-  }
-  return hits.sort((a, b) => a.start - b.start);
+import { $, $$, esc, sleep, pace, toast, store, topnav, ctaBand, connectSection } from '../kit.js?v=1';
+import { createStudio, STAGES, isoOf, hmOf, msAt, addDays, dl, md, money } from './flow.js?v=1';
+import { PRESETS, seedData } from './presets.js?v=1';
+
+topnav('studio');
+const mobile = () => window.matchMedia('(max-width:900px)').matches;
+const H = 36e5;
+
+/* ---------- 示範資料（存在瀏覽器；隔天打開會重來） ---------- */
+function fresh(key = 'photo') {
+  const today = isoOf(Date.now()), v = msAt(today, '14:00');
+  return { key, day: today, data: seedData(key, v), mails: [], cards: [], log: [], stats: { mails: 0, reminders: 0, taps: 0 }, clockV: v, form: null, view: 'quote', openMail: null, flash: [] };
 }
-function summarize(hits) {
-  const red = hits.filter((h) => h.level === "red").length;
-  const amber = hits.length - red;
-  return {
-    red,
-    amber,
-    ok: red === 0 && amber === 0,
-    label: red ? `${red} 處建議改寫` + (amber ? `、${amber} 處請確認` : "") : amber ? `${amber} 處請確認` : "檢核通過"
-  };
+const db = store('studio', 1, fresh);
+let W = db.get();
+if (W.day !== isoOf(Date.now()) || !PRESETS[W.key]) W = db.reset(PRESETS[W.key] ? W.key : 'photo');
+let clockR = Date.now();
+const now = () => W.clockV + (Date.now() - clockR);
+let st = createStudio(W.data, { now });
+function rebind() { W = db.get(); clockR = Date.now(); st = createStudio(W.data, { now }); }
+function save() { W.clockV = now(); clockR = Date.now(); db.save(); }
+const P = () => PRESETS[W.key];
+const S = () => W.data.studio;
+const Wd = () => W.data.studio.w;
+const stamp = (ms) => (isoOf(ms) === isoOf(now()) ? hmOf(ms) : `${md(isoOf(ms))} ${hmOf(ms)}`);
+
+/* ---------- 報價頁 ---------- */
+function defaultForm() {
+  const sv = W.data.price.services[0];
+  const od = st.openDates(8)[0];
+  return { service: sv.id, qty: sv.def || sv.min || 1, addons: [], date: od?.date || null, slot: od?.slots[0] || null, name: '', email: '', note: '', sent: null };
 }
-function esc(t) {
-  return String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-}
-function highlightHTML(text) {
-  const s = String(text || "");
-  const hits = checkText(s);
-  let out = "", at = 0;
-  for (const h of hits) {
-    if (h.start < at) continue;
-    out += esc(s.slice(at, h.start));
-    out += `<mark class="risk ${h.level}" title="${esc(h.group + "：" + h.reason)}">${esc(s.slice(h.start, h.end))}</mark>`;
-    at = h.end;
+function F() { if (!W.form) W.form = defaultForm(); return W.form; }
+const priceTag = (sv) => (!sv.unit ? money(sv.base) : sv.per ? `${money(sv.per)}／${sv.unit}` : `${money(sv.base)} 起`);
+const addTag = (a, sv) => (a.manual ? '另外報價' : a.pct ? `+${a.pct}%` : a.per ? `+${money(a.per)}／${sv.unit || '件'}` : `+${money(a.price)}`);
+function renderQuote() {
+  const f = F(), el = $('#vQuote');
+  if (f.sent) {
+    const c = st.find(f.sent);
+    el.innerHTML = `<div class="q-done"><span class="big" aria-hidden="true">✅</span><b>已送出詢價！</b><p class="small">估價 <b>${money(c?.q.total)}</b>（訂金 ${money(c?.q.deposit)}）<br>確認信已經寄到你的信箱，${esc(S().owner)}確認檔期後會再寄正式報價。</p><div class="row" style="justify-content:center"><button class="btn sm" type="button" data-go="mail">📧 看信箱</button><button class="btn ghost sm" type="button" id="again">再填一份</button></div></div>`;
+    return;
   }
-  return out + esc(s.slice(at));
+  const sv = st.svc(f.service), adds = st.addonsFor(sv.id), od = st.openDates(8);
+  if (!od.some((o) => o.date === f.date)) { f.date = od[0]?.date || null; f.slot = od[0]?.slots[0] || null; }
+  const day = od.find((o) => o.date === f.date);
+  if (day && !day.slots.includes(f.slot)) f.slot = day.slots[0];
+  f.addons = f.addons.filter((id) => adds.some((a) => a.id === id));
+  const q = st.quote(f);
+  el.innerHTML = `
+    <div class="q-head"><span class="ic" aria-hidden="true">${P().icon}</span><div><b>${esc(S().name)}</b><small>${esc(P().tagline)}・線上報價</small></div></div>
+    <div class="q-sec"><h4>1. 想做什麼？</h4><div class="svc" id="fSvc">${W.data.price.services.map((s) => `<label><input type="radio" name="svc" value="${s.id}"${s.id === sv.id ? ' checked' : ''}><b>${esc(s.name)}</b><span class="p">${priceTag(s)}</span><small>${esc(s.inc || '')}</small></label>`).join('')}</div></div>
+    ${sv.unit ? `<div class="q-sec"><h4>2. ${sv.unit === 'cm' ? '尺寸（桌長）' : '數量'}</h4><div class="qty"><button type="button" data-q="-1" aria-label="減少">−</button><output id="fQty">${q.qty} ${esc(sv.unit)}</output><button type="button" data-q="1" aria-label="增加">＋</button></div></div>` : ''}
+    <div class="q-sec"><h4>${sv.unit ? 3 : 2}. 加購</h4><div class="adds" id="fAdd">${adds.map((a) => `<label><input type="checkbox" value="${a.id}"${f.addons.includes(a.id) ? ' checked' : ''}>${esc(a.label)}<span class="p">${addTag(a, sv)}</span></label>`).join('')}</div></div>
+    <div class="q-sec"><h4>${sv.unit ? 4 : 3}. ${esc(Wd().eventDay)}（只列出還有空的）</h4><div class="chips" id="fDate">${od.map((o) => `<button type="button" data-date="${o.date}" aria-pressed="${o.date === f.date}">${dl(o.date)}</button>`).join('') || '<span class="small muted">近期都滿了</span>'}</div>
+      ${S().slots.length && day ? `<div class="chips" id="fSlot" style="margin-top:6px">${S().slots.map((s) => `<button type="button" data-slot="${s.id}" aria-pressed="${s.id === f.slot}"${day.slots.includes(s.id) ? '' : ' disabled'}>${s.label} ${s.time}${day.slots.includes(s.id) ? '' : '（已滿）'}</button>`).join('')}</div>` : ''}</div>
+    <div class="q-sec"><h4>${sv.unit ? 5 : 4}. 你的資料</h4><div class="fields"><input id="fName" placeholder="怎麼稱呼你？例：王小姐" value="${esc(f.name)}" maxlength="20" aria-label="稱呼"><input id="fMail" type="email" placeholder="Email（報價單會寄到這裡）" value="${esc(f.email)}" maxlength="60" aria-label="Email"><textarea id="fNote" placeholder="想做的樣子、用途（選填）" maxlength="120" aria-label="需求">${esc(f.note)}</textarea></div></div>
+    <div class="q-total"><div class="sum"><span class="small">估價</span><b id="fTotal">${money(q.total)}</b><small>訂金 ${W.data.price.depositPct}%：${money(q.deposit)}</small></div>
+      <details><summary>看明細</summary><ul>${q.lines.map((l) => `<li><span>${esc(l.t)}</span><span>${l.n == null ? '另外報價' : money(l.n)}</span></li>`).join('')}</ul></details>
+      ${q.manual.length ? `<span class="warn">「${esc(q.manual.join('、'))}」由${esc(S().owner)}另外報價，送出後會一起回覆</span>` : ''}
+      <button class="btn green" type="button" id="fSend">送出詢價</button></div>`;
+}
+$('#vQuote').addEventListener('change', (e) => {
+  const f = F();
+  if (e.target.name === 'svc') { const sv = st.svc(e.target.value); f.service = sv.id; f.qty = sv.def || sv.min || 1; }
+  else if (e.target.closest('#fAdd')) f.addons = $$('#fAdd input').filter((x) => x.checked).map((x) => x.value);
+  else return;
+  renderQuote(); save();
+});
+$('#vQuote').addEventListener('input', (e) => {
+  const f = F(), id = e.target.id;
+  if (id === 'fName') f.name = e.target.value; else if (id === 'fMail') f.email = e.target.value; else if (id === 'fNote') f.note = e.target.value;
+});
+$('#vQuote').addEventListener('click', (e) => {
+  const f = F(), b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.q) { const sv = st.svc(f.service); f.qty = Math.min(sv.max, Math.max(sv.min, f.qty + (+b.dataset.q) * (sv.step || 1))); renderQuote(); save(); }
+  else if (b.dataset.date) { f.date = b.dataset.date; renderQuote(); save(); }
+  else if (b.dataset.slot) { f.slot = b.dataset.slot; renderQuote(); save(); }
+  else if (b.id === 'fSend') submit();
+  else if (b.id === 'again') { const keep = { name: f.name, email: f.email }; W.form = { ...defaultForm(), ...keep }; renderQuote(); save(); }
+  else if (b.dataset.go) setView(b.dataset.go);
+});
+function submit(auto) {
+  if (playing && !auto) return;
+  const f = F();
+  if (!f.name.trim() || !/^\S+@\S+\.\S+$/.test(f.email.trim())) { toast('請填稱呼和 Email（示範用，不會真的寄出）'); return false; }
+  if (!f.date) { toast('近期沒有空檔'); return false; }
+  const out = st.submit({ ...f, mine: true });
+  f.sent = out.case.id;
+  apply(out);
+  renderQuote(); save();
+  if (!auto) toast('已送出！看看你的信箱，還有右邊老闆的 LINE');
+  return out.case;
 }
 
-// shared/ui.js
-var $ = (sel2, root = document) => root.querySelector(sel2);
-var $$ = (sel2, root = document) => [...root.querySelectorAll(sel2)];
-function esc2(s) {
-  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+/* ---------- 信箱 ---------- */
+function setView(v) {
+  W.view = v;
+  $$('.ctabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+  $('#vQuote').hidden = v !== 'quote'; $('#vMail').hidden = v !== 'mail';
+  if (v === 'mail') { renderMail(); }
 }
-async function api(path, opts = {}) {
-  const init = { method: opts.method || (opts.body ? "POST" : "GET"), headers: {} };
-  if (opts.body !== void 0) {
-    init.headers["Content-Type"] = "application/json";
-    init.body = JSON.stringify(opts.body);
+$$('.ctabs button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+const myMails = () => W.mails.filter((m) => m.mine).slice().reverse();
+function mailHTML(m) {
+  const open = W.openMail === m.id, first = m.body.split('\n')[1] || m.body;
+  let act = '';
+  if (m.btn) {
+    if (m.btnDone) act = `<span class="sent">${esc(m.btnDone)}</span>`;
+    else if (['payDep', 'payFin'].includes(m.btn.act)) act = `<form class="pay" data-mid="${m.id}"><input inputmode="numeric" maxlength="5" placeholder="帳號末五碼" aria-label="匯款帳號末五碼" value="${esc(m.typed || '')}"><button class="btn green sm" type="submit">${esc(m.btn.act === 'payDep' ? '回報已匯訂金' : '回報已付尾款')}</button></form>`;
+    else act = `<button class="btn ghost sm" type="button" data-btn="${m.id}">${esc(m.btn.label)}</button>`;
   }
-  const r = await fetch(path, init);
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data.error || "發生錯誤（" + r.status + "）");
-  return data;
+  return `<article class="mail${open ? ' open' : ''}${m.read ? '' : ' unread'}${freshMail.has(m.id) ? ' new' : ''}" data-mid="${m.id}"><div class="mh"><b>${esc(S().short)}</b>${m.auto ? '<span class="auto">自動寄出</span>' : ''}<time>${stamp(m.at)}</time></div><div class="sj">${esc(m.subject)}</div><div class="pv">${esc(first)}</div><div class="bd">${esc(m.body)}</div><div class="act">${act}</div></article>`;
 }
-var toastEl;
-function toast(msg) {
-  if (!toastEl) {
-    toastEl = document.createElement("div");
-    toastEl.className = "toast";
-    document.body.appendChild(toastEl);
-  }
-  toastEl.textContent = msg;
-  toastEl.classList.add("on");
-  clearTimeout(toastEl._t);
-  toastEl._t = setTimeout(() => toastEl.classList.remove("on"), 2200);
+const freshMail = new Set(); // 剛寄到的信才有進場動畫，重畫時其他信不會閃
+function renderMail() {
+  const l = myMails();
+  $('#vMail').innerHTML = l.length ? l.map(mailHTML).join('') : '<p class="empty">還沒有信。<br>到「報價頁」送出一份詢價，確認信會馬上寄來。</p>';
+  freshMail.clear();
+  const n = l.filter((m) => !m.read).length;
+  $('#mailN').hidden = !n; $('#mailN').textContent = n;
 }
-async function copy(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand("copy");
-    ta.remove();
-  }
-  toast("已複製");
+function openMail(id) {
+  const m = W.mails.find((x) => x.id === id); if (!m) return;
+  W.openMail = id; m.read = true; renderMail();
+  const el = $(`#vMail [data-mid="${id}"]`);
+  if (el) $('#vMail').scrollTop = Math.max(0, el.offsetTop - 4);
 }
-function renderCheck(container, text) {
-  const hits = checkText(text);
-  const s = summarize(hits);
-  const cls = s.red ? "bad" : s.amber ? "mid" : "ok";
-  const reasons = [...new Map(hits.map((h) => [h.group, h])).values()].map((h) => `<li><b>${esc2(h.group)}</b>：${esc2(h.reason)}（${esc2(hits.filter((x) => x.group === h.group).map((x) => x.word).join("、"))}）</li>`).join("");
-  container.innerHTML = `<div class="checked-text">${highlightHTML(text)}</div>
-    <div class="check-sum ${cls}">${s.ok ? "✓ " : "⚠ "}自動檢核：${esc2(s.label)}</div>
-    ${reasons ? `<ul class="tight hint">${reasons}</ul>` : ""}`;
-  return s;
-}
-function fmtDate(iso, withTime = false) {
-  if (!iso) return "—";
-  const d = new Date(iso);
-  const p = (n) => String(n).padStart(2, "0");
-  const s = `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())}`;
-  return withTime ? `${s} ${p(d.getHours())}:${p(d.getMinutes())}` : s;
-}
-function nt(x) {
-  if (!isFinite(x)) return "—";
-  return (x < 0 ? "−NT$" : "NT$") + Math.abs(Math.round(x)).toLocaleString("zh-TW");
-}
-function topnav(active) {
-  const items = [
-    ["../../#w-shop", "← 作品集", "home"],
-    ["../margin/", "毛利計算器", "margin"],
-    ["../line/", "LINE 預約", "line"],
-    ["../reviews/", "評論小幫手", "reviews"],
-    ["../studio/", "經營系統", "studio"]
-  ];
-  const el = document.createElement("header");
-  el.className = "topnav no-print";
-  el.innerHTML = `<div class="in"><a class="brand" href="../../#w-shop"><i></i>小店 AI 自動化</a><nav>${items.map(([h, t, k]) => `<a href="${h}" class="${k === active ? "on" : ""}">${t}</a>`).join("")}</nav><span class="demo-flag">示範版・範例資料</span></div>`;
-  document.body.prepend(el);
-}
-
-// apps/studio/public/app.js
-topnav("studio");
-var S = null;
-var sel = null;
-var WD = ["日", "一", "二", "三", "四", "五", "六"];
-var dl = (d) => {
-  if (!d) return "未定";
-  const [y, m, dd] = d.split("-");
-  return `${+m}/${+dd}（${WD[new Date(+y, +m - 1, +dd).getDay()]}）`;
-};
-var daysLeft = (d) => Math.round((new Date(d) - new Date(S.today)) / 864e5);
-async function load() {
-  S = await api("/api/studio/state");
-  const active = S.projects.filter((p) => p.stage !== "closed").length;
-  const pend = S.outbox.filter((o) => o.status === "pending").length;
-  $("#kpis").innerHTML = [["進行中案件", active], ["待寄草稿", pend, pend ? "neg" : ""], ["未收款", nt(S.money.unpaid), S.money.unpaid ? "neg" : ""], ["本月已收", nt(S.money.paidThisMonth), "pos"]].map(([k, v, c]) => `<div class="kpi"><div class="k">${k}</div><div class="v ${c || ""}">${v}</div></div>`).join("");
-  $("#alerts").innerHTML = S.alerts.map((a) => `<div class="alert ${a.level}" ${a.projectId ? `data-pid="${a.projectId}"` : 'data-out="1"'}>${a.level === "red" ? "⚠" : "•"} ${esc2(a.text)}</div>`).join("") || '<div class="hint">目前沒有需要注意的事 👍</div>';
-  $("#board").innerHTML = Object.entries(S.stages).map(([k, name]) => {
-    const list = S.projects.filter((p) => p.stage === k);
-    return `<div class="col"><h3><span>${name}</span><span>${list.length}</span></h3>${list.map((p) => {
-      const left = p.deadline ? daysLeft(p.deadline) : null;
-      const due = k === "delivered" && p.invoice && !p.invoice.paidAt ? `<span class="due ${p.invoice.dueDate < S.today ? "late" : ""}">付款期限 ${dl(p.invoice.dueDate)}</span>` : k !== "closed" && k !== "delivered" && left !== null ? `<span class="due ${left < 0 ? "late" : ""}">交件 ${dl(p.deadline)}${left < 0 ? `・逾期 ${-left} 天` : left <= 2 ? `・剩 ${left} 天` : ""}</span>` : "";
-      return `<div class="pc ${sel === p.id ? "on" : ""}" data-pid="${p.id}"><b>${esc2(p.client.shop)}</b>${p.services.map((s) => S.services[s]).join("、")}<br>${due}</div>`;
-    }).join("")}</div>`;
-  }).join("");
-  const f = $("#setF");
-  for (const [k, v] of Object.entries(S.settings)) if (f[k]) f[k].value = v;
-  renderOutbox();
-  if (sel) renderDetail();
-}
-function renderOutbox() {
-  const all = $("#showAll").checked;
-  const list = S.outbox.filter((o) => all || o.status === "pending");
-  $("#outbox").innerHTML = list.length ? list.map((o) => {
-    const p = S.projects.find((x) => x.id === o.projectId);
-    return `<div class="mail" data-mid="${o.id}"><div class="row"><span class="badge">${S.kinds[o.kind]}</span><b>${esc2(p?.client.shop || "")}</b>
-      <span class="badge ${o.status === "pending" ? "mid" : o.status === "sent" ? "good" : "gray"}">${o.status === "pending" ? "待確認" : o.status === "sent" ? "已寄出 " + fmtDate(o.sentAt, true) : "已略過"}</span><span class="spacer"></span><span class="src">產生於 ${fmtDate(o.createdAt, true)}</span></div>
-      ${o.status === "pending" ? `<div class="meta"><span>收件人</span><input type="text" name="to" value="${esc2(o.to)}"><span>主旨</span><input type="text" name="subject" value="${esc2(o.subject)}"></div>
-      <textarea name="body">${esc2(o.body)}</textarea><div class="chk"></div>
-      <div class="actions" style="margin-top:6px"><button class="btn small" data-act="mailto">用郵件程式開啟</button><button class="btn small ghost" data-act="copy">複製內文</button>
-      <button class="btn small ghost" data-act="save">儲存修改</button><button class="btn small mint" data-act="sent">我已送出</button><button class="btn small danger" data-act="skip">略過</button></div>` : `<div class="hint">主旨：${esc2(o.subject)}</div>`}</div>`;
-  }).join("") : '<div class="empty">沒有待寄草稿</div>';
-  $$("#outbox .mail textarea").forEach((ta) => renderCheck(ta.nextElementSibling, $("[name=subject]", ta.closest(".mail")).value + "\n" + ta.value));
-}
-function renderDetail() {
-  const p = S.projects.find((x) => x.id === sel);
-  const el = $("#detail");
-  if (!p) {
-    el.hidden = true;
-    return;
-  }
-  el.hidden = false;
-  const d = p.deliverable;
-  el.innerHTML = `<div class="row"><h2 style="margin:0">${esc2(p.client.shop)}</h2><span class="badge">${S.stages[p.stage]}</span>${p.source === "sample" ? '<span class="badge gray">範例</span>' : ""}<span class="spacer"></span><button class="btn small ghost" data-act="close">收起</button></div>
-    <div class="cols" style="margin-top:10px"><div>
-      <table class="t"><tr><td>聯絡人</td><td>${esc2(p.client.contact)}｜${esc2(p.client.email)}${p.client.line ? "｜LINE " + esc2(p.client.line) : ""}${p.client.phone ? "｜" + esc2(p.client.phone) : ""}</td></tr>
-      <tr><td>產業</td><td>${esc2(p.client.industry)}</td></tr><tr><td>服務</td><td>${p.services.map((s) => S.services[s]).join("、")}</td></tr>
-      <tr><td>預算</td><td>${esc2(p.budget || "未填")}</td></tr><tr><td>需求</td><td>${esc2(p.brief || "未填")}</td></tr>
-      ${p.invoice ? `<tr><td>收款</td><td>${nt(p.invoice.amount)}，期限 ${dl(p.invoice.dueDate)}${p.invoice.paidAt ? "，已收 " + fmtDate(p.invoice.paidAt) : "，未收"}</td></tr>` : ""}</table>
-      <div class="grid" style="margin-top:8px"><label class="f"><span class="l">報價 NT$</span><input type="number" id="dPrice" value="${p.price || ""}"></label>
-        <label class="f"><span class="l">交件日</span><input type="date" id="dDeadline" value="${p.deadline || ""}"></label></div>
-      <div class="actions" style="margin-top:6px"><button class="btn small ghost" data-act="saveMeta">儲存報價與交件日</button></div>
-    </div><div><h3>時間軸</h3><ul class="timeline">${p.timeline.map((t) => `<li>${fmtDate(t.at, true)}　${esc2(t.text)}</li>`).join("")}</ul></div></div>
-    <h3 style="margin-top:14px">交件內容</h3>
-    ${["closed"].includes(p.stage) ? "" : `<div class="actions"><button class="btn small" data-act="gen">${d ? "重新用 AI 產出初稿" : "AI 產出內容初稿"}</button><span class="src">${d ? `來源：${d.source === "claude" ? "Claude" : d.source === "sample" ? "範例" : `內建範本・${d.label}`}・更新於 ${fmtDate(d.updatedAt, true)}` : ""}</span></div>`}
-    ${d ? `<textarea id="dText" style="min-height:240px;margin-top:8px" ${p.stage === "closed" || p.stage === "delivered" ? "readonly" : ""}>${esc2(d.text)}</textarea>
-      <div class="cols" style="margin-top:8px"><div id="dChk"></div><div><b>交件檢核清單</b><ul class="tight chk-list" id="dList"></ul></div></div>
-      <div class="actions" style="margin-top:8px">${p.stage === "review" || p.stage === "producing" || p.stage === "confirmed" || p.stage === "received" ? `
-        <button class="btn small ghost" data-act="saveText">儲存修改</button><button class="btn small mint" data-act="pass">標記檢核通過</button>
-        <button class="btn small" data-act="deliver" ${d.checkPassed ? "" : "disabled"}>產生交件信草稿</button>` : ""}
-        ${p.stage === "delivered" ? `<button class="btn small mint" data-act="paid">已收到款項（結案）</button>` : ""}
-        ${d.checkPassed ? '<span class="badge good">✓ 已通過檢核</span>' : ""}</div>` : ""}`;
-  if (d) runCheck();
-}
-var checkTimer;
-async function runCheck() {
-  const ta = $("#dText");
-  if (!ta) return;
-  renderCheck($("#dChk"), ta.value);
-  const r = await api(`/api/studio/projects/${sel}/check`, { body: { text: ta.value } });
-  $("#dList").innerHTML = r.checklist.map((c) => `<li class="${c.ok ? "ok" : "no"}">${esc2(c.label)}</li>`).join("");
-}
-document.addEventListener("click", async (e) => {
-  const pid = e.target.closest("[data-pid]")?.dataset.pid;
-  if (pid && !e.target.dataset.act) {
-    sel = pid;
-    await load();
-    $("#detail").scrollIntoView({ behavior: "smooth" });
-    return;
-  }
-  if (e.target.closest("[data-out]")) {
-    $("#outbox").scrollIntoView({ behavior: "smooth" });
-    return;
-  }
-  const act = e.target.dataset.act;
-  if (!act) return;
-  const mail = e.target.closest(".mail");
-  try {
-    if (mail) {
-      const id = mail.dataset.mid, val = (n) => $(`[name=${n}]`, mail).value;
-      if (act === "mailto") {
-        window.open(`mailto:${encodeURIComponent(val("to"))}?subject=${encodeURIComponent(val("subject"))}&body=${encodeURIComponent(val("body"))}`, "_blank");
-        return;
-      }
-      if (act === "copy") return copy(val("body"));
-      const body = { to: val("to"), subject: val("subject"), body: val("body") };
-      if (act === "sent" || act === "skip") body.action = act;
-      await api(`/api/studio/outbox/${id}`, { body });
-      toast(act === "sent" ? "已記錄寄出，流程往下一步" : act === "skip" ? "已略過" : "已儲存");
-      return load();
-    }
-    const p = `/api/studio/projects/${sel}`;
-    if (act === "close") {
-      sel = null;
-      $("#detail").hidden = true;
-      return load();
-    }
-    if (act === "saveMeta") {
-      await api(p, { method: "PUT", body: { price: $("#dPrice").value, deadline: $("#dDeadline").value } });
-      toast("已儲存");
-    }
-    if (act === "gen") {
-      e.target.disabled = true;
-      e.target.textContent = "產出中…";
-      const r = await api(p + "/generate", { body: {} });
-      if (r.note) toast(r.note);
-    }
-    if (act === "saveText") {
-      await api(p, { method: "PUT", body: { deliverable: $("#dText").value } });
-      toast("已儲存");
-    }
-    if (act === "pass") {
-      await api(p, { method: "PUT", body: { deliverable: $("#dText").value } });
-      await api(p + "/check", { body: { commit: true } });
-      toast("檢核通過");
-    }
-    if (act === "deliver") {
-      await api(p + "/deliver", { body: {} });
-      toast("交件信草稿已產生，請到下方確認");
-    }
-    if (act === "paid") {
-      await api(p + "/paid", { body: {} });
-      toast("已結案");
-    }
-    await load();
-  } catch (err) {
-    toast(err.message);
-    await load();
-  }
+$('#vMail').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-btn]');
+  if (b) { const m = W.mails.find((x) => x.id === b.dataset.btn); if (m?.btn.act === 'ics') toast('正式版會附上行事曆檔，點一下就加進 Google／Apple 日曆'); if (m?.btn.act === 'review') toast('正式版會直接連到你的 Google 商家評論頁'); return; }
+  if (e.target.closest('form,input')) return;
+  const a = e.target.closest('.mail'); if (a && W.openMail !== a.dataset.mid) { openMail(a.dataset.mid); save(); }
 });
-document.addEventListener("input", (e) => {
-  if (e.target.id === "dText") {
-    clearTimeout(checkTimer);
-    checkTimer = setTimeout(runCheck, 300);
-  }
-  const mail = e.target.closest?.(".mail");
-  if (mail && $("textarea", mail)) renderCheck($(".chk", mail), $("[name=subject]", mail).value + "\n" + $("textarea", mail).value);
-});
-$("#showAll").addEventListener("change", renderOutbox);
-$("#setF").addEventListener("submit", async (e) => {
+$('#vMail').addEventListener('submit', (e) => {
   e.preventDefault();
-  await api("/api/studio/settings", { method: "PUT", body: Object.fromEntries(new FormData(e.target)) });
-  toast("已儲存，未修改的草稿已套用新設定");
-  load();
+  if (playing && !ownerAuto) return;
+  const form = e.target.closest('form.pay'), m = W.mails.find((x) => x.id === form.dataset.mid);
+  const last5 = form.querySelector('input').value.replace(/\D/g, '');
+  if (last5.length !== 5) { toast('請輸入 5 位數字'); return; }
+  clientPay(m, last5);
 });
-$("#reset").addEventListener("click", async () => {
-  await api("/api/studio/reset", { body: {} });
-  sel = null;
-  toast("已重置");
-  load();
+$('#vMail').addEventListener('input', (e) => { const f = e.target.closest('form.pay'); if (f) { const m = W.mails.find((x) => x.id === f.dataset.mid); if (m) m.typed = e.target.value; } });
+function clientPay(m, last5) {
+  const out = st.client(m.caseId, m.btn.act, { last5 });
+  if (out.stale) { toast('這筆已經回報過了，等店家確認就好'); m.btnDone = '已回報過'; renderMail(); return; }
+  m.btnDone = `✅ 已回報（末五碼 ${last5}），等${S().short}確認`;
+  apply(out); save();
+  if (!playing) toast('已回報！老闆的 LINE 會跳出確認卡片');
+}
+
+/* ---------- 老闆的 LINE ---------- */
+const TONE = { blue: '', green: 'good', warn: 'warn', gray: 'gray' };
+function cardHTML(k, isNew) {
+  let foot = '';
+  if (k.state === 'open') foot = `<div class="lf">${k.btns.map((b) => `<button type="button" class="${b.act === 'accept' || b.act === 'depOk' || b.act === 'deliver' || b.act === 'finOk' ? 'primary' : ''}" data-kid="${k.id}" data-act="${b.act}">${esc(b.label)}</button>`).join('')}</div>`;
+  else if (k.state === 'adjust') foot = `<div class="lf"><button type="button" class="primary" data-kid="${k.id}" data-act="adjustSend">寄出新報價</button><button type="button" data-kid="${k.id}" data-act="adjustCancel">取消</button></div>`;
+  else if (k.state === 'done') foot = `<div class="lf"><span class="done">${esc(k.doneText)}</span></div>`;
+  const c = st.find(k.caseId);
+  const adj = k.state === 'adjust' ? `<label class="adj small">新的總金額（客人會收到新的報價單）<input type="number" inputmode="numeric" min="0" step="100" id="adj-${k.id}" value="${c ? c.q.total : ''}"></label>` : '';
+  return `<div class="lcard ${TONE[k.tone] ?? ''}${isNew ? ' new' : ''}" id="k-${k.id}"><div class="lh"><span class="ot">${stamp(k.at)}</span>${esc(k.title)}</div><div class="lb">${k.lines.map((l) => `<div>${esc(l)}</div>`).join('')}${k.note ? `<div class="small muted">${esc(k.note)}</div>` : ''}${adj}</div>${foot}</div>`;
+}
+const itemHTML = (k, isNew) => (k.sys ? `<div class="msg sys${isNew ? ' new' : ''}">${esc(k.sys)}</div>` : cardHTML(k, isNew));
+function renderOwner() {
+  $('#oMsgs').innerHTML = `<div class="msg sys">這是你的 LINE。接案小幫手只在「需要你按一下」的時候通知你。</div>` + W.cards.map((k) => itemHTML(k)).join('');
+  $('#oMsgs').scrollTop = $('#oMsgs').scrollHeight;
+}
+function appendOwner(list) {
+  const box = $('#oMsgs');
+  for (const k of list) box.insertAdjacentHTML('beforeend', itemHTML(k, true));
+  box.scrollTop = box.scrollHeight;
+}
+function refreshCard(k) { const el = $(`#k-${k.id}`); if (el) el.outerHTML = cardHTML(k); }
+$('#oMsgs').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-act]');
+  if (!b || (playing && !ownerAuto)) return;
+  ownerAct(b.dataset.kid, b.dataset.act);
 });
-$("#csv").addEventListener("change", async (e) => {
-  const f = e.target.files[0];
-  if (!f) return;
-  try {
-    const r = await api("/api/studio/import", { body: { csv: await f.text() } });
-    const m = $("#impMsg");
-    m.hidden = false;
-    m.textContent = `匯入 ${r.added} 筆` + (r.errors.length ? "；" + r.errors.join("；") : "");
-    load();
-  } catch (err) {
-    toast(err.message);
+function ownerAct(kid, what) {
+  const k = W.cards.find((x) => x.id === kid); if (!k) return;
+  if (what === 'adjust') { k.state = 'adjust'; refreshCard(k); $(`#adj-${k.id}`)?.focus(); return; }
+  if (what === 'adjustCancel') { k.state = 'open'; refreshCard(k); return; }
+  let out;
+  if (what === 'adjustSend') {
+    const v = Math.round(+$(`#adj-${k.id}`)?.value || 0);
+    if (!(v > 0)) { toast('請填總金額'); return; }
+    out = st.act(k.caseId, 'accept', { override: v });
+  } else out = st.act(k.caseId, what);
+  if (out.stale) { k.state = 'done'; k.doneText = '這張已經處理過了'; refreshCard(k); save(); return; }
+  W.stats.taps++;
+  k.state = 'done'; k.doneText = out.done;
+  refreshCard(k);
+  apply(out); save();
+}
+
+/* ---------- 看板 ---------- */
+function caseMeta(c) {
+  const w = Wd(), b = [], t = now(), today = isoOf(t);
+  if (c.stage === 'inquiry') b.push('<span class="badge mid">等你按接案</span>');
+  if (c.stage === 'deposit') {
+    b.push(`<span class="badge">保留到 ${stamp(c.acceptedAt + S().holdHours * H)}</span>`);
+    if (c.depRep) b.push('<span class="badge good">💰 客人已回報，等你確認</span>');
+    else if (c.flags.depRem) b.push('<span class="badge mid">⏰ 已自動提醒 1 次</span>');
   }
-  e.target.value = "";
+  if (c.stage === 'scheduled') {
+    const before = c.date > today;
+    b.push(`<span class="badge good">${before ? (S().makingBefore ? w.making : '等' + w.event) : (c.date === today ? `今天${w.event}` : w.making)}</span>`);
+    if (c.flags.eve) b.push('<span class="badge gray">🔔 已行前提醒</span>');
+  }
+  if (c.stage === 'billing') {
+    const late = Math.round((msAt(today, '12:00') - msAt(c.due, '12:00')) / 864e5);
+    b.push(late > 0 ? `<span class="badge bad">逾期 ${late} 天</span>` : `<span class="badge">期限 ${dl(c.due)}</span>`);
+    if (c.finRep) b.push('<span class="badge good">💰 客人已回報，等你確認</span>');
+    else if (c.flags.finRem2) b.push('<span class="badge mid">⏰ 已自動提醒 2 次・已通知你</span>');
+    else if (c.flags.finRem) b.push('<span class="badge mid">⏰ 已自動提醒 1 次</span>');
+  }
+  if (c.stage === 'done') b.push('<span class="badge good">⭐ 已邀評論</span>');
+  if (c.stage === 'declined') b.push('<span class="badge gray">已婉拒</span>');
+  if (c.stage === 'expired') b.push('<span class="badge gray">未付訂金・檔期已釋出</span>');
+  return b.join('');
+}
+function amountOf(c) {
+  if (c.stage === 'deposit') return `訂金 ${money(c.q.deposit)}`;
+  if (c.stage === 'billing') return `尾款 ${money(c.q.balance)}`;
+  return money(c.q.total);
+}
+function renderBoard() {
+  $('#bName').textContent = `案件表・${S().name}`;
+  const m = st.money();
+  $('#mGot').textContent = money(m.got); $('#mWait').textContent = money(m.wait);
+  const groups = STAGES.map((g) => ({ ...g, list: W.data.cases.filter((c) => (g.id === 'done' ? ['done', 'declined', 'expired'].includes(c.stage) : c.stage === g.id)) }));
+  const done = groups.find((g) => g.id === 'done');
+  done.list.sort((a, b) => (b.closedAt || 0) - (a.closedAt || 0)); done.more = done.list.length > 3; done.list = done.list.slice(0, 3);
+  $('#stages').innerHTML = groups.map((g) => `<div class="stg"><h4>${g.name}<span class="c">${g.id === 'done' ? W.data.cases.filter((c) => ['done', 'declined', 'expired'].includes(c.stage)).length : g.list.length}</span><small>${g.hint}</small></h4>${g.list.length ? g.list.map((c) => `<div class="case${c.mine ? ' mine' : ''}${W.flash.includes(c.id) ? ' flash' : ''}${['declined', 'expired'].includes(c.stage) ? ' off' : ''}"><span><b>${esc(c.name)}</b>${c.mine ? ' <span class="badge good">你</span>' : ''} <span class="small muted">#${c.id}</span></span><span class="amt">${amountOf(c)}</span><span class="meta">${esc(st.svcLine(c))}・${esc(st.when(c))} ${caseMeta(c)}</span></div>`).join('') : '<div class="none">（沒有）</div>'}</div>`).join('');
+  W.flash = [];
+  $('#log').innerHTML = W.log.length ? W.log.slice(0, 40).map((l) => `<li><time>${stamp(l.at)}</time>${l.ic} <span class="${l.auto ? '' : 'me'}">${esc(l.text)}</span></li>`).join('') : '<li class="muted">還沒有動作。按上面的「▶ 看 45 秒自動示範」，或在報價頁送出一份詢價。</li>';
+  const n = st.nextAuto();
+  $('#ffTxt').textContent = n ? `下一個：${stamp(n.at)} ${n.label}` : '目前沒有排定的自動動作';
+}
+
+/* ---------- 套用流程引擎的結果 ---------- */
+const REMIND = ['depRem', 'eve', 'finRem', 'finRem2', 'released'];
+function apply(out) {
+  for (const m of out.mails) { m.auto = true; W.mails.push(m); if (m.mine) { badge('cust'); freshMail.add(m.id); } }
+  for (const k of out.cards) { W.cards.push(k); badge('owner'); }
+  for (const l of out.logs) W.log.unshift(l);
+  W.stats.mails += out.mails.length;
+  W.stats.reminders += out.mails.filter((m) => REMIND.includes(m.kind)).length + out.cards.filter((k) => k.kind === 'ask').length;
+  W.flash.push(...new Set([...out.mails, ...out.cards].map((x) => x.caseId)));
+  if (out.cards.length) appendOwner(out.cards);
+  if (out.mails.some((m) => m.mine)) renderMail();
+  renderBoard(); kpis();
+}
+
+/* ---------- 時鐘：從今天下午 2 點開始，可以快轉 ---------- */
+function tickClock() { const t = now(), s = `${md(isoOf(t))} ${hmOf(t)}`; $('#cClock').textContent = s; $('#oClock').textContent = s; }
+setInterval(tickClock, 15000);
+function goTo(target, quiet) {
+  if (!target || target <= now()) return null;
+  W.clockV = target; clockR = Date.now(); tickClock();
+  const sys = { id: 'sys' + Date.now(), sys: `⏩ 快轉到 ${dl(isoOf(target))} ${hmOf(target)}` };
+  W.cards.push(sys); appendOwner([sys]);
+  const out = st.due();
+  apply(out); save();
+  if (!quiet && !out.mails.length && !out.cards.length) toast('這段時間沒有要自動做的事');
+  return out;
+}
+$('#ff').addEventListener('click', () => {
+  if (playing) return;
+  const n = st.nextAuto();
+  if (!n) { toast('目前沒有排定的自動動作：先送出一份詢價，再按接案'); return; }
+  const out = goTo(n.at + 60e3, true);
+  if (out) toast(`⏩ ${n.label}`);
+  if (out?.mails.some((m) => m.mine)) { const m = out.mails.filter((x) => x.mine).pop(); setView('mail'); openMail(m.id); }
 });
-var q = new URLSearchParams(location.search).get("p");
-if (q) sel = q;
-await load();
-window.__studio = { load, select: (id) => {
-  sel = id;
-  return load();
-} };
+
+/* ---------- 數字 ---------- */
+function kpis() {
+  const s = W.stats, m = st.money();
+  $('#kpis').innerHTML = [
+    ['📧 自動寄出', `${s.mails} <small>封</small>`],
+    ['🔔 自動提醒', `${s.reminders} <small>次</small>`],
+    ['👆 你只按了', `${s.taps} <small>下</small>`],
+    ['⚡ 詢價回覆', '立刻'],
+    ['💰 待收款', money(m.wait).replace('NT$', '<small>NT$</small>')],
+    ['⏱ 幫你省下', `約 ${s.mails * 5} <small>分鐘</small>`, 'good']
+  ].map(([k, v, c]) => `<div class="kpi ${c || ''}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('') + '<p class="small muted" style="grid-column:1/-1;margin:0">「省下時間」以手寫一封報價、提醒或請款信 5 分鐘估算；待收款＝還沒付的訂金＋尾款，系統會自動追。</p>';
+}
+
+/* ---------- 手機版分頁 ---------- */
+function showPane(name) {
+  $$('#mtabs button').forEach((b) => { const on = b.dataset.pane === name; b.setAttribute('aria-selected', String(on)); if (on) b.querySelector('i').classList.remove('on'); });
+  $$('#stage .pane').forEach((p) => p.classList.toggle('on', p.dataset.pane === name));
+  if (name === 'owner') $('#oMsgs').scrollTop = $('#oMsgs').scrollHeight;
+}
+function badge(name) { if (!mobile()) return; const b = $(`#mtabs button[data-pane="${name}"]`); if (b && b.getAttribute('aria-selected') !== 'true') b.querySelector('i').classList.add('on'); }
+$('#mtabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-pane]'); if (b) showPane(b.dataset.pane); });
+
+/* ---------- 價目表 ---------- */
+function renderPrice() {
+  const pr = W.data.price;
+  $('#ptSvc').innerHTML = `<thead><tr><th scope="col">服務</th><th scope="col">計價</th><th scope="col">${esc(Wd().deliver)}天數</th></tr></thead><tbody>${pr.services.map((s) => `<tr data-sid="${s.id}"><td><input type="text" data-f="name" value="${esc(s.name)}" aria-label="服務名稱"></td><td>${!s.unit ? `<input type="number" data-f="base" min="0" step="100" value="${s.base}" aria-label="價格">` : s.per ? `<span class="how">每${esc(s.unit)}</span> <input type="number" data-f="per" min="0" step="10" value="${s.per}" aria-label="單價">` : `<span class="how">起價</span> <input type="number" data-f="base" min="0" step="100" value="${s.base}" aria-label="起價"> <span class="how">每多 ${s.step || 1} ${esc(s.unit)} +</span><input type="number" data-f="extra" min="0" step="100" value="${s.extra}" aria-label="每多一單位加價">`}</td><td><input type="number" data-f="days" min="0" max="90" value="${s.days}" aria-label="天數" style="max-width:70px"></td></tr>`).join('')}</tbody>`;
+  $('#ptAdd').innerHTML = `<thead><tr><th scope="col">加購</th><th scope="col">金額</th></tr></thead><tbody>${pr.addons.map((a) => `<tr data-aid="${a.id}"><td>${esc(a.label)}</td><td>${a.manual ? '<span class="how">另外報價（會先問你）</span>' : a.pct ? `<input type="number" data-f="pct" min="0" max="200" value="${a.pct}" aria-label="加價百分比" style="max-width:70px"> <span class="how">%</span>` : `<span class="how">${a.per ? '每' + esc(st.svc((a.for || [])[0]).unit || '件') : '固定'}</span> <input type="number" data-f="${a.per ? 'per' : 'price'}" min="0" step="10" value="${a.per || a.price}" aria-label="金額">`}</td></tr>`).join('')}</tbody>`;
+  $('#rules').innerHTML = `<label>訂金<input type="number" data-r="depositPct" min="0" max="100" value="${pr.depositPct}">%</label><label>檔期保留<input type="number" data-r="holdHours" min="12" max="168" value="${S().holdHours}">小時</label><label>尾款期限：${esc(Wd().deliver)}後<input type="number" data-r="payDays" min="0" max="30" value="${S().payDays}">天</label>`;
+}
+$('#data').addEventListener('change', (e) => {
+  const el = e.target, pr = W.data.price, v = Math.round(+el.value);
+  const row = el.closest('tr');
+  if (row?.dataset.sid) { const s = pr.services.find((x) => x.id === row.dataset.sid); if (el.dataset.f === 'name') { if (el.value.trim()) s.name = el.value.trim(); } else if (v >= 0) s[el.dataset.f] = v; }
+  else if (row?.dataset.aid) { const a = pr.addons.find((x) => x.id === row.dataset.aid); if (v >= 0) a[el.dataset.f] = v; }
+  else if (el.dataset.r === 'depositPct') { if (v >= 0 && v <= 100) pr.depositPct = v; }
+  else if (el.dataset.r) { if (v >= 0) S()[el.dataset.r] = v; }
+  save(); renderPrice(); renderQuote(); renderBoard(); toast('已更新：新的詢價會照新的價目表報價');
+});
+
+/* ---------- 換工作室、重來 ---------- */
+$('#kinds').innerHTML = Object.entries(PRESETS).map(([k, p]) => `<label><input type="radio" name="kind" value="${k}"> ${p.tab}</label>`).join('');
+function syncKind() { $$('input[name=kind]').forEach((i) => { i.checked = i.value === W.key; }); }
+$('#kinds').addEventListener('change', (e) => { if (playing) { syncKind(); return toast('先停止示範'); } db.reset(e.target.value); rebind(); renderAll(); toast(`換成${PRESETS[W.key].tab.slice(2)}，資料已重來`); });
+$('#reset').addEventListener('click', () => { if (playing) { stopped = true; return toast('先停止示範，再按一次重來'); } db.reset(W.key); rebind(); renderAll(); toast('已重來'); });
+
+/* ---------- 45 秒自動示範 ---------- */
+let playing = false, stopped = false, ownerAuto = false;
+const STOP = {};
+const chk = () => { if (stopped) throw STOP; };
+const bar = (t) => { $('#barTxt').textContent = t; };
+async function tap(el) { if (!el) return; el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); el.classList.add('tap'); await sleep(520); el.classList.remove('tap'); }
+async function typeInto(id, text) { const el = $('#' + id); if (!el) return; el.scrollIntoView({ block: 'nearest' }); el.value = ''; for (const ch of text) { el.value += ch; await sleep(45); } el.dispatchEvent(new Event('input', { bubbles: true })); }
+async function ownerTap(caseId, act) {
+  chk(); showPane('owner'); await sleep(500);
+  const k = [...W.cards].reverse().find((x) => x.caseId === caseId && x.state === 'open' && x.btns?.some((b) => b.act === act));
+  if (!k) return;
+  $('#oMsgs').scrollTop = $('#oMsgs').scrollHeight; await sleep(300);
+  await tap($(`#k-${k.id} button[data-act="${act}"]`));
+  ownerAuto = true; ownerAct(k.id, act); ownerAuto = false; chk();
+}
+async function showMine(kind, caseId) {
+  chk(); showPane('cust'); setView('mail');
+  const m = [...W.mails].reverse().find((x) => x.mine && x.caseId === caseId && x.kind === kind);
+  if (m) { await sleep(250); openMail(m.id); }
+  chk(); return m;
+}
+async function payFrom(m, last5) {
+  chk(); const form = $(`#vMail form.pay[data-mid="${m.id}"]`); if (!form) return;
+  const inp = form.querySelector('input'); inp.scrollIntoView({ block: 'nearest' }); inp.value = '';
+  for (const ch of last5) { inp.value += ch; await sleep(70); }
+  await sleep(200); await tap(form.querySelector('button'));
+  ownerAuto = true; clientPay(m, last5); ownerAuto = false; chk();
+}
+async function play() {
+  if (playing) return;
+  db.reset(W.key); rebind(); renderAll();
+  playing = true; stopped = false; pace.fast = false;
+  document.body.classList.add('is-playing'); $('#bar').hidden = false; $('#play').disabled = true;
+  scrollToStage();
+  const sc = P().script, w = Wd();
+  try {
+    bar('① 客人打開你的報價頁：選服務、數量、加購，金額當場算好'); showPane('cust'); setView('quote'); await sleep(900);
+    const f = F();
+    await tap($(`#fSvc input[value="${sc.service}"]`)?.closest('label')); f.service = sc.service; f.qty = st.svc(sc.service).def || 1; renderQuote(); chk(); await sleep(300);
+    const sv = st.svc(sc.service);
+    if (sv.unit) { while (f.qty < sc.qty) { chk(); await tap($('#vQuote button[data-q="1"]')); f.qty = Math.min(sv.max, f.qty + (sv.step || 1)); renderQuote(); await sleep(120); } }
+    for (const a of sc.addons) { chk(); await tap($(`#fAdd input[value="${a}"]`)?.closest('label')); f.addons.push(a); renderQuote(); await sleep(250); }
+    const od = st.openDates(8), pick = od.find((o) => !sc.slot || o.slots.includes(sc.slot)) || od[0];
+    await tap($(`#fDate button[data-date="${pick.date}"]`)); f.date = pick.date; f.slot = sc.slot && pick.slots.includes(sc.slot) ? sc.slot : pick.slots[0]; renderQuote(); chk(); await sleep(300);
+    if (f.slot) { await tap($(`#fSlot button[data-slot="${f.slot}"]`)); chk(); }
+    bar('① 只列出還有空的日期，不會撞期；填好聯絡方式就能送出');
+    await typeInto('fName', sc.name); f.name = sc.name; chk();
+    await typeInto('fMail', sc.email); f.email = sc.email; chk();
+    await typeInto('fNote', sc.note); f.note = sc.note; chk(); await sleep(400);
+    await tap($('#fSend')); const c = submit(true); chk();
+    if (!c) throw STOP;
+    bar('② 送出的瞬間：客人收到確認信＋估價，你的 LINE 收到「新詢價」'); await sleep(900);
+    await showMine('received', c.id); await sleep(2000);
+    bar(`③ 你只要按「✅ 接案」→ 報價單和訂金資訊自動寄出，檔期保留 ${S().holdHours} 小時`);
+    await ownerTap(c.id, 'accept'); await sleep(900);
+    await showMine('quote', c.id); await sleep(2200);
+    bar('④ ⏩ 快轉 1 天：客人還沒匯訂金 → 系統自動寄提醒，你不用開口'); await sleep(700);
+    goTo(c.acceptedAt + 24 * H + 60e3, true); chk();
+    const rem = await showMine('depRem', c.id); await sleep(1800);
+    bar('⑤ 客人回報匯款末五碼 → 你看一眼網銀，按「確認收到」→ 自動排進日曆、寄準備清單');
+    if (rem) await payFrom(rem, sc.last5); await sleep(700);
+    await ownerTap(c.id, 'depOk'); await sleep(800);
+    await showMine('confirmed', c.id); await sleep(2000);
+    bar(`⑥ ⏩ 快轉到${w.event}前一天：自動寄行前提醒（時間、地點、準備事項）`); await sleep(600);
+    goTo(msAt(addDays(c.date, -1), '10:00') + 60e3, true); chk();
+    await showMine('eve', c.id); await sleep(2000);
+    bar(`⑦ ⏩ 快轉到預計${w.deliver}日：LINE 問你${w.deliver}了沒 → 按「已${w.deliver}」→ 自動寄${w.deliver}信＋尾款通知`); await sleep(600);
+    goTo(msAt(addDays(c.date, c.q.days), '18:00') + 60e3, true); chk();
+    await ownerTap(c.id, 'deliver'); await sleep(800);
+    await showMine('delivered', c.id); await sleep(2000);
+    bar('⑧ ⏩ 尾款過期 1 天：自動客氣提醒 → 客人回報 → 你確認 → 結案，自動邀請留評論'); await sleep(600);
+    goTo(msAt(addDays(st.find(c.id).due, 1), '10:00') + 60e3, true); chk();
+    const fr = await showMine('finRem', c.id); await sleep(1600);
+    if (fr) await payFrom(fr, '31415'); await sleep(600);
+    await ownerTap(c.id, 'finOk'); await sleep(800);
+    await showMine('thanks', c.id); await sleep(1200);
+    showPane('board'); await sleep(300);
+    const mine = W.mails.filter((m) => m.caseId === c.id).length;
+    bar(`完成！${sc.name}這一案：系統自動寄了 ${mine} 封信，你只按了 4 下（接案、確認訂金、已${w.deliver}、確認尾款）。換你：到報價頁填一份自己的，或按「⏩ 快轉」看系統還會自動做什麼。`);
+  } catch (err) { ownerAuto = false; if (err !== STOP) throw err; bar('已停止。可以直接在報價頁填一份試試。'); }
+  playing = false; pace.fast = false; $('#play').disabled = false; $('#play').textContent = '▶ 再看一次示範';
+  setTimeout(() => { if (!playing) { $('#bar').hidden = true; document.body.classList.remove('is-playing'); } }, 16000);
+}
+$('#play').addEventListener('click', play);
+$('#fast').addEventListener('click', () => { pace.fast = true; });
+$('#stop').addEventListener('click', () => { stopped = true; pace.fast = true; });
+function scrollToStage() {
+  const el = mobile() ? $('#mtabs') : $('#stage'), navH = $('.topnav')?.offsetHeight || 60;
+  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - navH - (mobile() ? 8 : 70), behavior: 'smooth' });
+}
+$('#tryIt').addEventListener('click', () => { showPane('cust'); setView('quote'); scrollToStage(); });
+
+/* ---------- 上線怎麼串＋聯絡 ---------- */
+connectSection($('#after'), {
+  title: '上線後：報價頁放在你的 IG、LINE 選單或網站，後面全部在 Google 跑',
+  sub: '不用租主機、不用買系統：報價頁是一個網頁，程式跑在 Google Apps Script，案件存在 Google 試算表，信從你的 Gmail 寄，提醒傳到你的 LINE。',
+  flow: [
+    { ic: '🧾', t: '客人打開報價頁', d: '價格、可約日期都從你的價目表和日曆讀，當場算好' },
+    { ic: '📗', t: '送出就寫進案件表', d: '同時用你的 Gmail 寄確認信＋估價給客人' },
+    { ic: '📲', t: '你的 LINE 收到通知', d: '按「接案」「改報價」「婉拒」，一下就好', you: true },
+    { ic: '📧', t: '自動寄報價單、收訂金', d: '客人回報末五碼，你確認後自動排進 Google 日曆' },
+    { ic: '🔔', t: '每 15 分鐘自動檢查', d: '訂金提醒、行前提醒、交件請款、逾期催款，到點就寄' },
+    { ic: '⭐', t: '結案邀評論', d: '尾款確認後寄感謝信，附上你的 Google 評論連結' }
+  ],
+  prepare: ['價目表：服務、計價方式、加購、訂金比例（約 1 小時整理）', '一個 Google 帳號（Gmail、試算表、日曆）', '一個 LINE 官方帳號（免費，用來通知你）', '各階段的信想怎麼寫（我先給範本，你改成自己的口氣）'],
+  time: { big: '約 3–5 天', steps: ['整理價目表、確認你的接案流程（半天）', '做報價頁、接上試算表和日曆（1–2 天）', '信件範本、LINE 通知、定時檢查（1 天）', '用你的手機當客人走一輪真實流程（半天）'] },
+  cost: [['Google 試算表＋Apps Script＋日曆', '0 元'], ['Gmail 寄信（每天 100 封內）', '0 元'], ['LINE 官方帳號（通知你，每月 200 則內）', '0 元'], ['報價頁放 GitHub Pages 或 Google 協作平台', '0 元']],
+  costNote: '一個案子大約寄 6–8 封信、通知你 3–4 則 LINE，每月 40 案以內都在免費額度內。想讓客人刷卡或用 ATM 虛擬帳號自動對帳，可以加串綠界、藍新這類金流（手續費約 2–3%）。不含建置費。',
+  more: [
+    { q: '每個案子都不一樣，報價真的能自動嗎？', a: '<p>能自動的是「有規則的部分」：基本價、時數或件數、加購、急件加價、訂金比例。規則以外的（外縣市、印刷代辦、特殊材質）設成「另外報價」，系統會先在 LINE 問你，不會自己亂報。你也可以每一案都按「改報價」改金額再寄。</p>' },
+    { q: '客人習慣直接 LINE 問，不想填表怎麼辦？', a: '<p>把報價頁連結設成 LINE 官方帳號的自動回覆，或放進圖文選單：客人在 LINE 裡點開就能填，30 秒看到價格，通常比等你回覆更願意填。之後的通知也可以改成用 LINE 傳給客人（每則算推播則數）。</p>' },
+    { q: '收款能全自動對帳嗎？', a: '<p>基本版：客人回報末五碼，你打開網銀看一眼按「確認收到」（1 下）。要全自動：串金流（信用卡、ATM 虛擬帳號），付款成功自動進下一步，不用你確認，手續費約 2–3%。</p>' },
+    { q: '我已經用 Google 表單收需求了，可以接嗎？', a: '<p>可以。Google 表單送出也能觸發同一套流程（寄確認信、通知你、寫進案件表、後面的提醒）。差別是 Google 表單沒辦法在送出前顯示報價，報價會改成寄到客人信箱。</p>' },
+    { q: '會用到 AI 嗎？', a: '<p>基本版不用：報價和提醒都是規則，金額不會算錯、不會亂承諾。選用 AI：把客人寫的長篇需求整理成重點、幫你擬報價說明或回覆草稿，一樣要你按確認才寄出。</p>' }
+  ],
+  honest: '<b>示範版說明：</b>這頁不會真的寄信或傳 LINE，案件只存在你的瀏覽器；但「怎麼算報價、哪些日期可以約、什麼時候該自動提醒、誰該收到什麼」這些規則，就是正式版會照著跑的規則。'
+});
+ctaBand($('#after'), { title: '想讓你的工作室，接案也自動跑？', text: '先拿你的價目表做一版報價頁：你用自己的手機當客人走一輪，覺得順再上線。' });
+
+function renderAll() { syncKind(); renderQuote(); setView(W.view || 'quote'); renderOwner(); renderBoard(); renderPrice(); kpis(); tickClock(); }
+renderAll(); db.save();
+if (location.hash === '#form' || location.hash === '#quote') { showPane('cust'); setView('quote'); setTimeout(scrollToStage, 300); }
+window.__studio = { play, goTo, get W() { return W; }, st: () => st };
 </script>
 </body>
 </html>

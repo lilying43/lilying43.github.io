@@ -1,680 +1,542 @@
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
 <head>
-<script src="../shop-backend.js?v=3"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='10' height='10' rx='3' fill='%236f88a8'/%3E%3C/svg%3E">
 <title>LINE 自動回覆＋預約 demo｜小店 AI 自動化（範例）</title>
+<meta name="description" content="客人在 LINE 問問題系統秒回；一句話就能訂位，自動記進試算表、前一天自動提醒；答不出來的問題才轉給老闆。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='10' height='10' rx='3' fill='%2306c755'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../kit.css?v=1">
 <style>
- 
-:root{
-  --bg:#f6f2ea; --card:#fffdf9; --line:#e4ddd0; --ink:#3d4757; --muted:#7d8796;
-  --blue:#6f86a3; --blue-d:#566c88; --blue-soft:#e6ecf3; --mint:#9fcfbd; --mint-d:#5f9e86; --mint-soft:#e5f3ed;
-  --warn:#c48a6a; --warn-soft:#f7ebe3; --red:#c0504d; --red-soft:#fbe7e6; --amber:#b8860b; --amber-soft:#fbf1d6;
-  --radius:12px;
+.setup{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 14px;margin:4px 0 12px}
+.stage{display:grid;gap:16px;grid-template-columns:360px 330px minmax(0,1fr);align-items:start;margin-top:14px}
+.pane{display:grid;gap:6px;align-content:start;min-width:0}
+.pane>.label{min-height:20px}
+.stage .phone .scr{height:640px}
+.sbar{display:flex;justify-content:space-between;padding:6px 18px 0;font-size:11.5px;color:#fff;background:#243447;font-variant-numeric:tabular-nums}
+.phone.owner .sbar{background:#3b4a5e}
+.bar .oa{display:inline-block;background:var(--line-green);color:#fff;font-size:10.5px;font-weight:800;border-radius:4px;padding:0 5px;margin-left:5px;vertical-align:1px}
+.under{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.tap{animation:tap .7s ease}
+@keyframes tap{0%{box-shadow:0 0 0 0 rgba(6,199,85,.75);transform:scale(.96)}60%{transform:scale(1)}100%{box-shadow:0 0 0 14px rgba(6,199,85,0)}}
+.lcard .lh .ot{float:right;font-weight:600;opacity:.8;font-size:11.5px;margin-left:8px}
+.lcard .learn{display:flex;gap:6px;align-items:flex-start;line-height:1.45}
+.lcard .learned{color:var(--mint-d);font-weight:700}
+.lcard .lb .small{font-size:12.5px}
+.composer input:disabled{background:#f3f4f6}
+
+/* Google 試算表（訂位表） */
+.gsheet{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.gs-bar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #e6e9ee;background:#f8faf9;flex-wrap:wrap}
+.gs-ic{width:18px;height:22px;border-radius:3px;background:#1e8e3e;flex:none;background-image:linear-gradient(#fff,#fff),linear-gradient(#fff,#fff),linear-gradient(#fff,#fff);background-size:10px 1.5px,10px 1.5px,1.5px 9px;background-position:4px 9px,4px 13px,8.5px 8px;background-repeat:no-repeat}
+.gs-bar b{font-size:14.5px}
+.gs-days{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 4px;scrollbar-width:thin}
+.gs-days button{flex:none;border:1px solid var(--line);background:#fff;border-radius:10px;padding:4px 11px;font-size:13px;cursor:pointer;display:grid;line-height:1.3;text-align:center}
+.gs-days button small{color:var(--muted);font-size:11.5px}
+.gs-days button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.gs-days button.on small{color:#d5dbe4}
+.gs-occ{display:grid;gap:3px;padding:8px 12px 10px;font-size:12.5px}
+.gs-occ div{display:grid;grid-template-columns:3.1em 1fr 4.4em;gap:8px;align-items:center}
+.gs-occ .tr{height:8px;background:#eef1f4;border-radius:4px;overflow:hidden}
+.gs-occ .tr i{display:block;height:100%;background:var(--mint-d);border-radius:4px;transition:width .5s}
+.gs-occ .hi .tr i{background:#d9a23a}.gs-occ .full .tr i{background:var(--red)}
+.gs-occ span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.gs-tbl{padding:0 12px 10px;overflow-x:auto}
+table.sheet{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.sheet th{background:#f1f3f4;color:#5f6368;font-weight:600;text-align:left;padding:5px 7px;border:1px solid #e2e5e8;font-size:12px;white-space:nowrap}
+.sheet td{padding:5px 7px;border:1px solid #e9ecef;white-space:nowrap}
+.sheet tr.new td{animation:rowflash 2.6s ease}
+@keyframes rowflash{0%,45%{background:#fff1b8}100%{background:#fff}}
+.sheet tr.off td{color:#a3aab4}
+.sheet tr.off td:nth-child(-n+3){text-decoration:line-through}
+.sheet .empty td{text-align:center;color:var(--muted);padding:14px}
+.gs-quota{padding:10px 12px;border-top:1px solid #e6e9ee;display:grid;gap:5px;font-size:13px}
+.gs-quota .row{justify-content:space-between}
+.gs-quota .tr{height:8px;background:#eef1f4;border-radius:4px;overflow:hidden}
+.gs-quota .tr i{display:block;height:100%;background:var(--line-green);transition:width .5s}
+.gs-log{border-top:1px solid #e6e9ee;padding:0 12px}
+.gs-log summary{cursor:pointer;font-weight:700;font-size:13px;padding:9px 0}
+.gs-log ol{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px;font-size:12.5px;max-height:190px;overflow:auto;line-height:1.5}
+.gs-log time{color:var(--muted);font-variant-numeric:tabular-nums;margin-right:4px}
+
+/* 手機版：三個畫面用分頁切換 */
+.mtabs{display:none}
+@media(max-width:1099px){.stage{grid-template-columns:repeat(2,minmax(0,1fr))}.pane.sheetp{grid-column:1/-1}}
+@media(max-width:900px){
+  .mtabs{display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;margin-top:12px}
+  .mtabs button{flex:1;border:0;background:none;border-radius:9px;padding:8px 2px;font-size:13.5px;font-weight:700;color:var(--muted);cursor:pointer;position:relative;white-space:nowrap}
+  .mtabs button[aria-selected=true]{background:var(--ink);color:#fff}
+  .mtabs i{position:absolute;top:4px;right:6px;width:8px;height:8px;border-radius:50%;background:#e5484d;display:none}
+  .mtabs i.on{display:block}
+  .stage{grid-template-columns:1fr;margin-top:8px}
+  .pane{display:none}.pane.on{display:grid}
+  .pane.sheetp{grid-column:auto}
+  .stage .phone .scr{height:min(620px,calc(100svh - 160px));min-height:460px}
+  /* 播放時底部有控制列：藏掉說明文字、手機矮一點，整支手機都在畫面內 */
+  .is-playing .pane>.label{display:none}
+  .is-playing .stage .phone .scr{height:min(620px,calc(100svh - 285px));min-height:340px}
 }
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei","WenQuanYi Zen Hei",sans-serif}
-a{color:var(--blue-d)}
-.wrap{max-width:1100px;margin:0 auto;padding:16px 14px 48px}
-.wrap.narrow{max-width:780px}
-h1{font-size:22px;margin:6px 0 4px;font-weight:700;letter-spacing:.02em}
-h2{font-size:17px;margin:0 0 10px;font-weight:650;display:flex;align-items:center;gap:8px}
-h2 .no{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;flex:none}
-h3{font-size:15.5px;margin:0 0 6px;font-weight:650}
-.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
 
- 
-.topnav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-.topnav .in{max-width:1100px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.topnav .brand{font-weight:700;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:8px}
-.topnav .brand i{display:inline-block;width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,var(--blue),var(--mint))}
-.topnav nav{display:flex;gap:4px;flex-wrap:wrap}
-.topnav nav a{text-decoration:none;color:var(--muted);padding:4px 10px;border-radius:999px;font-size:13.5px}
-.topnav nav a.on{background:var(--blue-soft);color:var(--blue-d);font-weight:600}
-.demo-flag{margin-left:auto;font-size:12px;background:var(--amber-soft);color:#7a5a07;border-radius:999px;padding:3px 10px}
-
-section.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:14px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
-.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.grid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.grid .full{grid-column:1/-1}
-label.f{min-width:0;display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
-label.f span.l{color:var(--ink)}
-input[type=number],input[type=text],input[type=email],input[type=tel],input[type=date],input[type=time],input[type=search],select,textarea{
-  width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:38px}
-textarea{min-height:120px;resize:vertical;line-height:1.6}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--blue-soft);border-color:var(--blue)}
-.hint{font-size:12.5px;color:var(--muted);margin:4px 0 0}
-.note{background:var(--blue-soft);border-radius:8px;padding:8px 10px;font-size:13px;color:#4d5d73;margin-top:10px}
-.note.warn{background:var(--warn-soft);color:#7d5236}
-
-.btn{font:inherit;font-size:14px;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:8px;padding:7px 14px;cursor:pointer;min-height:36px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
-.btn:hover{background:var(--blue-d)}
-.btn.ghost{background:#fff;color:var(--blue-d)}
-.btn.ghost:hover{background:var(--blue-soft)}
-.btn.mint{background:var(--mint-d);border-color:var(--mint-d)}
-.btn.danger{background:#fff;color:var(--red);border-color:#e3b3b1}
-.btn.small{font-size:12.5px;padding:3px 9px;min-height:28px}
-.btn[disabled]{opacity:.45;cursor:not-allowed}
-.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-
-table.t{width:100%;border-collapse:collapse;font-size:13.5px}
-table.t th{text-align:left;color:var(--muted);font-weight:600;font-size:12.5px;border-bottom:1px solid var(--line);padding:6px 6px}
-table.t td{border-bottom:1px dashed var(--line);padding:6px 6px;vertical-align:top}
-table.t td.num,table.t th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.scroll-x{overflow-x:auto}
-
-.badge{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;background:var(--blue-soft);color:var(--blue-d);white-space:nowrap}
-.badge.good{background:var(--mint-soft);color:#3c7a63}
-.badge.bad{background:var(--red-soft);color:var(--red)}
-.badge.mid{background:var(--amber-soft);color:#7a5a07}
-.badge.gray{background:#eee;color:#666}
-
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.kpi .k{font-size:12px;color:var(--muted)}
-.kpi .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
-.kpi .v.pos{color:var(--mint-d)} .kpi .v.neg{color:var(--red)}
-
- 
-mark.risk{border-radius:3px;padding:0 2px}
-mark.risk.red{background:var(--red-soft);color:var(--red);text-decoration:underline wavy var(--red);text-underline-offset:3px}
-mark.risk.amber{background:var(--amber-soft);color:#7a5a07}
-.checked-text{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px;line-height:1.75}
-.check-sum{font-size:13px;margin-top:6px}
-.check-sum.ok{color:var(--mint-d)} .check-sum.bad{color:var(--red)} .check-sum.mid{color:#7a5a07}
-.src{font-size:12px;color:var(--muted)}
-
- 
-.hero{background:linear-gradient(135deg,#fff 0%,var(--blue-soft) 100%);border:1px solid var(--line);border-radius:16px;padding:22px 20px;margin-bottom:14px}
-.hero h1{font-size:26px}
-.hero .lead{font-size:16px;color:#4d5d73;margin:6px 0 14px}
-.pains{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-.pain{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
-.pain b{display:block;margin-bottom:4px}
-ul.tight{margin:6px 0;padding-left:20px} ul.tight li{margin:3px 0}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-
- 
-.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
-.flow .step{flex:1 1 140px;background:#fff;border:1.5px solid var(--blue);border-radius:10px;padding:8px 10px;position:relative;min-width:130px}
-.flow .step.human{border-color:var(--mint-d);background:var(--mint-soft)}
-.flow .step.auto{border-style:solid}
-.flow .step .n{font-size:11px;color:var(--muted)}
-.flow .step b{display:block;font-size:14px}
-.flow .step small{display:block;color:var(--muted);font-size:12px;line-height:1.45;margin-top:2px}
-.flow .arrow{align-self:center;color:var(--blue);font-weight:700}
-.legend{display:flex;gap:12px;font-size:12px;color:var(--muted);margin-top:8px}
-.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px;border:1.5px solid var(--blue);background:#fff}
-.legend span.h::before{border-color:var(--mint-d);background:var(--mint-soft)}
-
-.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}
-.shots figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.shots img{width:100%;display:block;border-bottom:1px solid var(--line)}
-.shots figcaption{font-size:13px;padding:8px 10px;color:var(--muted)}
-
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#333c;color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;z-index:99;pointer-events:none;opacity:0;transition:opacity .2s}
-.toast.on{opacity:1}
-footer.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:20px}
-.empty{color:var(--muted);text-align:center;padding:18px;font-size:14px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.spacer{flex:1}
-
-@media (max-width:720px){
-  .grid,.grid.g3,.grid.g4,.cols{grid-template-columns:1fr}
-  .flow .arrow{display:none}
-  .hero h1{font-size:22px}
-}
-@media print{
-  .topnav,.no-print{display:none!important}
-  body{background:#fff}
-  section.panel{break-inside:avoid;border-color:#ccc}
-}
+/* 老闆要填的表 */
+.ed-tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.ed-tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer;font-size:14px}
+.ed-tabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.faq-head,.faq-row{display:grid;grid-template-columns:140px minmax(0,1fr) minmax(0,1.5fr) 34px;gap:8px;align-items:start}
+.faq-head{font-size:12.5px;font-weight:700;color:var(--muted);padding:0 0 6px;border-bottom:1px solid var(--line)}
+.faq-row{padding:8px 0;border-bottom:1px dashed var(--line);position:relative}
+.faq-row input,.faq-row textarea,.set-grid input[type=text],.set-grid input[type=number],.set-grid input[type=time]{width:100%;font:inherit;font-size:14px;border:1px solid #d8dee7;border-radius:9px;padding:6px 9px;background:#fff}
+.faq-row textarea{min-height:58px;resize:vertical;line-height:1.5}
+.faq-row .x{border:0;background:#f1f3f5;border-radius:8px;height:34px;cursor:pointer;color:var(--muted)}
+.faq-row .x:hover{background:var(--red-soft);color:var(--red)}
+.faq-row.learned{background:linear-gradient(90deg,var(--mint-soft),transparent 70%);border-radius:10px;padding-left:6px}
+.faq-row .tag{position:absolute;right:42px;top:-9px;font-size:11.5px;background:var(--mint-d);color:#fff;border-radius:999px;padding:0 8px}
+@media(max-width:760px){.faq-head{display:none}.faq-row{grid-template-columns:minmax(0,1fr) 34px}.faq-row .kw,.faq-row textarea{grid-column:1/-1}}
+.set-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.set-grid label{display:grid;gap:4px;font-size:13.5px;font-weight:700;color:#4a5363}
+.set-grid .wide{grid-column:1/-1}
+.set-grid .chk{display:flex;gap:8px;align-items:flex-start;font-weight:600}
+.days7{display:flex;gap:4px;flex-wrap:wrap}
+.days7 label{display:flex;align-items:center;gap:3px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-weight:600;background:#fff;cursor:pointer}
+.days7 label:has(input:checked){background:var(--mint-soft);border-color:var(--mint-d)}
 </style>
-<style>
-.layout{display:grid;grid-template-columns:380px minmax(0,1fr);gap:14px;align-items:start}
-.phone{background:#1f2a37;border-radius:30px;padding:12px;position:sticky;top:60px}
-.phone .scr{background:#8fa8c4;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;height:680px}
-.phone .bar{background:#24344a;color:#fff;padding:10px 14px;font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
-.phone .bar small{font-weight:400;opacity:.7;margin-left:auto}
-.msgs{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:8px}
-.msg{max-width:80%;padding:8px 11px;border-radius:16px;font-size:14px;white-space:pre-wrap;line-height:1.5;word-break:break-word}
-.msg.bot{background:#fff;align-self:flex-start;border-top-left-radius:4px}
-.msg.user{background:#8de08a;align-self:flex-end;border-top-right-radius:4px}
-.quick{display:flex;gap:6px;overflow-x:auto;padding:6px 8px;background:#ffffffcc;min-height:44px}
-.quick button{flex:none;border:1px solid #06c755;color:#06a347;background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
-.composer{display:flex;gap:6px;background:#fff;padding:8px}
-.composer input{flex:1;min-height:36px;border-radius:999px}
-.composer button{border:0;background:#06c755;color:#fff;border-radius:999px;padding:0 14px;font:inherit;cursor:pointer}
-.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
-.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)}
-.tabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.tabs .cnt{background:var(--red);color:#fff;border-radius:999px;font-size:11px;padding:0 6px;margin-left:4px}
-.occ{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px}
-.occ > div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12.5px}
-.occ .bar2{height:6px;background:var(--blue-soft);border-radius:3px;margin-top:4px;overflow:hidden}
-.occ .bar2 i{display:block;height:100%;background:var(--blue)}
-.draft{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;margin-bottom:10px}
-.draft textarea{min-height:110px;margin:6px 0}
-.kwrow{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;margin-bottom:8px}
-.kwrow textarea{min-height:80px}
-@media (max-width:900px){.layout{grid-template-columns:1fr}.phone{position:static}}
-</style>
-<style>.layout>*{min-width:0}</style>
 </head>
 <body>
-<div class="wrap">
-  <h1>LINE 自動回覆＋預約 demo</h1>
-  <p class="sub">左邊模擬客人在 LINE 上的畫面，右邊是老闆的後台。沒有連真的 LINE 帳號，所有提醒都只是草稿。</p>
-  <div class="layout">
-    <div>
-      <div class="phone">
-        <div class="scr">
-          <div class="bar"><span id="storeName">範例店家</span><small>LINE 官方帳號（模擬）</small></div>
-          <div class="msgs" id="msgs"></div>
-          <div class="quick" id="quick"></div>
-          <form class="composer" id="composer"><input id="inp" type="text" placeholder="輸入訊息，例如：可以停車嗎？" autocomplete="off"><button>送出</button></form>
-        </div>
-      </div>
-      <div class="actions" style="margin-top:8px">
-        <label class="f" style="flex:1"><span class="l">模擬的客人</span><select id="who">
-          <option value="guest-a">客人 A</option><option value="guest-b">客人 B</option><option value="guest-c">客人 C</option></select></label>
-        <button class="btn small ghost" id="clearChat" type="button" style="align-self:end">換一位新客人</button>
-      </div>
-    </div>
+<div class="wrap" id="root">
+  <section class="hero">
+    <span class="eyebrow">小店 AI 自動化 demo・LINE 官方帳號</span>
+    <h1>LINE 自動回覆＋預約</h1>
+    <p class="lead">客人在 LINE 問價格、營業時間、停車，系統秒回；想訂位打一句「明天晚上 7 點 2 位」就訂好，自動記進訂位表、前一天自動提醒。<b>答不出來的問題才轉給你，你回答過一次，下次就自動回。</b></p>
+    <ul class="wins"><li>常見問題 <b>24 小時秒回</b></li><li>訂位<b>不重複、不超賣</b></li><li>前一天<b>自動提醒</b>，少放鳥</li><li>LINE <b>免費方案</b>就能用</li></ul>
+    <div class="row"><button class="btn" id="play" type="button">▶ 看 40 秒自動示範</button><button class="btn ghost" id="tryIt" type="button">💬 自己當客人試試</button><a class="btn ghost" href="#connect">真的上線怎麼串？</a></div>
+  </section>
 
-    <div>
-      <section class="panel">
-        <div class="row">
-          <label class="f" style="flex:0 0 240px"><span class="l">範例店家類型</span><select id="preset"></select></label>
-          <button class="btn small danger" id="resetBtn" type="button" style="align-self:end">套用並重置範例資料</button>
-          <span class="spacer"></span>
-          <span class="hint" id="today"></span>
-        </div>
-      </section>
-      <div class="tabs" id="tabs">
-        <button data-t="today" class="on">今日總覽</button>
-        <button data-t="bookings">預約清單</button>
-        <button data-t="outbox">提醒草稿<span class="cnt" id="cntOut" hidden></span></button>
-        <button data-t="unanswered">待人工回覆<span class="cnt" id="cntUn" hidden></span></button>
-        <button data-t="keywords">關鍵字回覆</button>
-        <button data-t="settings">店家與時段</button>
-        <button data-t="quota">推播額度</button>
-      </div>
-      <div id="view"></div>
-    </div>
+  <div class="play-bar" id="bar" hidden aria-live="polite"><span class="step-txt" id="barTxt"></span><button class="btn ghost" id="fast" type="button">跳過動畫</button><button class="btn" id="stop" type="button">停止</button></div>
+
+  <section class="panel setup" aria-labelledby="shopLbl">
+    <span class="label" id="shopLbl">換一種店看看</span>
+    <div class="seg" role="radiogroup" aria-labelledby="shopLbl" id="shops"></div>
+    <span class="spacer"></span><button class="btn ghost sm" id="reset" type="button">重來</button>
+  </section>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="mtabs" role="tablist" aria-label="切換畫面" id="mtabs">
+    <button type="button" role="tab" data-pane="cust" aria-selected="true">💬 客人的 LINE<i></i></button>
+    <button type="button" role="tab" data-pane="owner" aria-selected="false">🧑‍🍳 老闆的 LINE<i></i></button>
+    <button type="button" role="tab" data-pane="sheet" aria-selected="false">📋 訂位表<i></i></button>
   </div>
-  <footer class="foot">店家、客人與預約皆為「範例」虛構資料；資料只存在你的瀏覽器，不會傳任何訊息出去。</footer>
+
+  <div class="stage" id="stage">
+    <section class="pane on" data-pane="cust" aria-label="客人的 LINE">
+      <span class="label">客人的手機：可以直接打字、點選單</span>
+      <div class="phone" id="custPhone">
+        <div class="scr">
+          <div class="sbar"><span id="cClock">14:00</span><span>LINE</span></div>
+          <div class="bar"><span class="av" id="cAv" aria-hidden="true">🍷</span><div><b><span id="cName">小森餐酒館</span><span class="oa">官方</span></b><small>LINE 官方帳號（模擬）</small></div></div>
+          <div class="msgs" id="cMsgs" aria-live="polite"></div>
+          <div class="quick" id="cQuick" hidden></div>
+          <form class="composer" id="cForm" autocomplete="off"><input id="cIn" maxlength="200" placeholder="輸入訊息…" aria-label="輸入訊息"><button type="submit">送出</button></form>
+          <button class="rich-toggle" id="richT" type="button" aria-expanded="true">選單 ▾</button>
+          <div class="rich" id="rich"></div>
+        </div>
+      </div>
+      <div class="under"><button class="btn ghost sm" id="ff" type="button">⏩ 快轉到提醒時間</button></div>
+    </section>
+
+    <section class="pane" data-pane="owner" aria-label="老闆的 LINE">
+      <span class="label">老闆的手機：只在需要你的時候通知</span>
+      <div class="phone owner" id="ownerPhone">
+        <div class="scr">
+          <div class="sbar"><span id="oClock">14:00</span><span>LINE</span></div>
+          <div class="bar"><span class="av" aria-hidden="true">🧑‍🍳</span><div><b>訂位小幫手</b><small>只有老闆看得到（模擬）</small></div></div>
+          <div class="msgs" id="oMsgs" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane sheetp" data-pane="sheet" aria-label="訂位表">
+      <span class="label">訂位表：Google 試算表，自動更新</span>
+      <div class="gsheet">
+        <div class="gs-bar"><span class="gs-ic" aria-hidden="true"></span><b id="sheetName">訂位表</b><span class="small muted">電話訂位也記在同一張，座位一起算</span></div>
+        <div class="gs-days" id="days" role="group" aria-label="選日期"></div>
+        <div class="gs-occ" id="occ"></div>
+        <div class="gs-tbl"><table class="sheet"><thead><tr><th>時間</th><th>稱呼</th><th>人數</th><th>來源</th><th>狀態</th></tr></thead><tbody id="rows"></tbody></table></div>
+        <div class="gs-quota"><div class="row"><span>本月主動推播（提醒、通知）</span><b id="quotaTxt"></b></div><span class="tr"><i id="quotaBar"></i></span><span class="small muted">免費方案每月 200 則；回覆客人的訊息不算</span></div>
+        <details class="gs-log" open><summary>自動化紀錄</summary><ol id="log"></ol></details>
+      </div>
+    </section>
+  </div>
+
+  <section class="sec" id="data">
+    <div class="sec-h"><span class="label">老闆要準備的</span><h2>一張 Google 試算表，就是機器人的大腦</h2><p>正式版就是這張表：改這裡，LINE 立刻照新的內容回答。可以直接改改看，再到上面客人的 LINE 問問看。</p></div>
+    <div class="ed-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-ed="faq">常見問題（<span id="faqCount">0</span>）</button><button type="button" role="tab" aria-selected="false" data-ed="set">時段和座位</button></div>
+    <div class="panel" id="edFaq"><div class="faq-head"><span>問題</span><span>客人可能這樣問（關鍵字）</span><span>自動回答</span><span></span></div><div id="faqRows"></div><div class="row" style="margin-top:10px"><button type="button" class="btn ghost sm" id="faqAdd">＋ 新增一題</button><span class="small muted">關鍵字用「、」隔開；客人的訊息裡出現任何一個，就回這題的答案。</span></div></div>
+    <div class="panel" id="edSet" hidden></div>
+  </section>
+
+  <div id="after"></div>
+  <p class="foot">店名、地址、電話、人名全部是範例。這頁沒有連到 LINE，資料只存在你的瀏覽器。</p>
 </div>
+
 <script type="module">
-// shared/compliance.js
-var RULES = [
-  // 醫療效能：食品、一般商品、餐飲都不能宣稱
-  {
-    level: "red",
-    group: "醫療效能",
-    reason: "一般商品／食品不得宣稱醫療效能",
-    words: [
-      "治療",
-      "治癒",
-      "根治",
-      "療效",
-      "消炎",
-      "殺菌",
-      "抗癌",
-      "防癌",
-      "降血壓",
-      "降血糖",
-      "降血脂",
-      "降膽固醇",
-      "預防疾病",
-      "改善失眠",
-      "治失眠",
-      "增強免疫力",
-      "提升免疫力",
-      "排毒",
-      "解毒",
-      "活血",
-      "補腎",
-      "壯陽",
-      "護肝",
-      "顧肝",
-      "減肥",
-      "瘦身",
-      "變瘦",
-      "會瘦",
-      "吃不胖",
-      "不發胖",
-      "不復胖",
-      "燃脂",
-      "消脂",
-      "溶脂",
-      "抑制食慾",
-      "幫助消化",
-      "改善便秘",
-      "降火",
-      "消腫",
-      "止痛",
-      "藥效"
-    ]
-  },
-  // 美容功效：沒有許可證明不要寫
-  {
-    level: "red",
-    group: "美容功效",
-    reason: "未經核可的美容功效宣稱",
-    words: [
-      "美白",
-      "淡斑",
-      "去斑",
-      "除皺",
-      "抗皺",
-      "抗老",
-      "逆齡",
-      "凍齡",
-      "回春",
-      "緊緻拉提",
-      "生髮",
-      "防掉髮",
-      "豐胸",
-      "瘦臉",
-      "小臉",
-      "去痘",
-      "消痘",
-      "毛孔消失",
-      "膠原蛋白增生",
-      "換膚"
-    ]
-  },
-  // 投資與金錢承諾
-  {
-    level: "red",
-    group: "投資承諾",
-    reason: "不提供投資建議或獲利保證",
-    words: [
-      "保證獲利",
-      "穩賺",
-      "穩賺不賠",
-      "保本",
-      "必漲",
-      "飆股",
-      "報酬率",
-      "年化報酬",
-      "投資建議",
-      "被動收入保證",
-      "躺著賺",
-      "財富自由",
-      "翻倍"
-    ]
-  },
-  // 超出服務範圍的話題（以 Unicode 跳脫寫，頁面與原始碼都不會出現這些字）
-  {
-    level: "red",
-    group: "超出服務範圍",
-    reason: "本服務不涉及此類商品或話題",
-    words: ["\u4fdd\u96aa", "\u4fdd\u55ae", "\u7406\u8ce0", "\u6295\u4fdd"]
-  },
-  // 絕對與誇大用語
-  {
-    level: "red",
-    group: "絕對用語",
-    reason: "絕對化或保證式用語容易被認定為誇大不實",
-    words: [
-      "最好",
-      "最強",
-      "最佳",
-      "最便宜",
-      "最低價",
-      "全台最低",
-      "最有效",
-      "最頂級",
-      "第一名",
-      "第一品牌",
-      "NO.1",
-      "No.1",
-      "唯一",
-      "百分之百",
-      "100%",
-      "保證",
-      "絕對",
-      "零風險",
-      "無副作用",
-      "永久有效",
-      "立即見效",
-      "一次見效"
-    ]
-  },
-  // 需要證據的說法：不能捏造
-  {
-    level: "amber",
-    group: "需有根據",
-    reason: "數字、排名、見證都要有真實來源，沒有就刪掉",
-    words: [
-      "好評如潮",
-      "萬人推薦",
-      "網友激推",
-      "銷售第一",
-      "銷量冠軍",
-      "回購率",
-      "滿意度",
-      "見證",
-      "親身實證",
-      "醫師推薦",
-      "專家推薦",
-      "營養師推薦",
-      "熱銷",
-      "秒殺",
-      "限量",
-      "原價"
-    ]
-  }
-];
-var CACHE = RULES.flatMap((r) => r.words.map((w) => ({ word: w, rule: r }))).sort((a, b) => b.word.length - a.word.length);
+import { $, $$, esc, sleep, pace, toast, store, topnav, ctaBand, chat, connectSection } from '../kit.js?v=1';
+import { createBot, isoOf, hmOf, msAt, addDays, wday, dl, WD } from './bot.js?v=1';
+import { PRESETS, seedData } from './presets.js?v=1';
 
-// shared/ui.js
-var $ = (sel, root = document) => root.querySelector(sel);
-var $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-function esc(s) {
-  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+topnav('line');
+const ME = 'me', QUOTA = 200;
+const dShort = (d) => `${+d.slice(5, 7)}/${+d.slice(8)}`;
+const short = (t, n = 18) => (t.length > n ? t.slice(0, n) + '…' : t);
+const mobile = () => window.matchMedia('(max-width:900px)').matches;
+
+/* ---------- 示範資料（存在瀏覽器；隔天打開會重來） ---------- */
+function fresh(key = 'bistro') {
+  const today = isoOf(Date.now()), v = msAt(today, '14:00');
+  return { key, day: today, data: seedData(key, v), chat: [], owner: [], log: [], stats: { auto: 0, booked: 0, forwarded: 0, owner: 0, reminders: 0, pushes: Math.min(150, 10 + +today.slice(8) * 4) }, clockV: v, sel: null, flash: null };
 }
-async function api(path, opts = {}) {
-  const init = { method: opts.method || (opts.body ? "POST" : "GET"), headers: {} };
-  if (opts.body !== void 0) {
-    init.headers["Content-Type"] = "application/json";
-    init.body = JSON.stringify(opts.body);
-  }
-  const r = await fetch(path, init);
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data.error || "發生錯誤（" + r.status + "）");
-  return data;
-}
-var toastEl;
-function toast(msg) {
-  if (!toastEl) {
-    toastEl = document.createElement("div");
-    toastEl.className = "toast";
-    document.body.appendChild(toastEl);
-  }
-  toastEl.textContent = msg;
-  toastEl.classList.add("on");
-  clearTimeout(toastEl._t);
-  toastEl._t = setTimeout(() => toastEl.classList.remove("on"), 2200);
-}
-async function copy(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand("copy");
-    ta.remove();
-  }
-  toast("已複製");
-}
-function fmtDate(iso, withTime = false) {
-  if (!iso) return "—";
-  const d = new Date(iso);
-  const p = (n) => String(n).padStart(2, "0");
-  const s = `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())}`;
-  return withTime ? `${s} ${p(d.getHours())}:${p(d.getMinutes())}` : s;
-}
-function topnav(active) {
-  const items = [
-    ["../../#w-shop", "← 作品集", "home"],
-    ["../margin/", "毛利計算器", "margin"],
-    ["../line/", "LINE 預約", "line"],
-    ["../reviews/", "評論小幫手", "reviews"],
-    ["../studio/", "經營系統", "studio"]
-  ];
-  const el = document.createElement("header");
-  el.className = "topnav no-print";
-  el.innerHTML = `<div class="in"><a class="brand" href="../../#w-shop"><i></i>小店 AI 自動化</a><nav>${items.map(([h, t, k]) => `<a href="${h}" class="${k === active ? "on" : ""}">${t}</a>`).join("")}</nav><span class="demo-flag">示範版・範例資料</span></div>`;
-  document.body.prepend(el);
+const db = store('line', 1, fresh);
+let W = db.get();
+if (W.day !== isoOf(Date.now()) || !PRESETS[W.key]) W = db.reset(PRESETS[W.key] ? W.key : 'bistro');
+let clockR = Date.now();
+const now = () => W.clockV + (Date.now() - clockR);
+let bot = createBot(W.data, { now });
+function rebind() { W = db.get(); clockR = Date.now(); bot = createBot(W.data, { now }); }
+function save() { W.clockV = now(); clockR = Date.now(); db.save(); }
+const P = () => PRESETS[W.key];
+const NOUN = () => W.data.settings.booking.noun;
+const UNIT = () => W.data.settings.booking.unit;
+const profile = () => ({ displayName: P().script.name });
+
+function initWorld() {
+  if (!W.chat.length) W.chat.push({ from: 'sys', text: `你剛加入「${W.data.settings.store.short}」的 LINE 好友` }, { from: 'bot', m: { type: 'text', text: W.data.settings.welcome, quick: W.data.settings.quick } });
+  if (!W.owner.length) W.owner.push({ id: 'o1', kind: 'sys', text: '這是老闆的 LINE。訂位小幫手只在需要你的時候傳訊息。' }, { id: 'o2', kind: 'card', t: '09:00', m: bot.summary(bot.today()) });
 }
 
-// apps/line/public/app.js
-topnav("line");
-var WD = ["日", "一", "二", "三", "四", "五", "六"];
-var STATUS = { confirmed: ["已確認", "good"], cancelled: ["已取消", "gray"], done: ["已到店", "mid"], noshow: ["未到", "bad"] };
-var S = null;
-var tab = "today";
-var who = () => $("#who").value;
-var dLabel = (d) => {
-  const [y, m, dd] = d.split("-");
-  return `${+m}/${+dd}（${WD[new Date(+y, +m - 1, +dd).getDay()]}）`;
-};
-function bubble(from, text) {
-  const el = document.createElement("div");
-  el.className = "msg " + from;
-  el.textContent = text;
-  $("#msgs").appendChild(el);
-  $("#msgs").scrollTop = 1e9;
+/* ---------- 卡片（LINE 的 Flex 訊息） ---------- */
+const TONE = { green: 'good', blue: '', warn: 'warn', bad: 'bad', dark: 'dark' };
+function cardHTML(m, t) {
+  return `<div class="lcard ${TONE[m.tone] ?? ''}"><div class="lh">${t ? `<span class="ot">${esc(t)}</span>` : ''}${esc(m.title)}</div><div class="lb">${m.lines.map((l) => `<div>${esc(l)}</div>`).join('')}${m.note ? `<div class="small muted">${esc(m.note)}</div>` : ''}</div>${m.buttons ? `<div class="lf">${m.buttons.map((b) => `<button type="button" data-say="${esc(b.text)}">${esc(b.label)}</button>`).join('')}</div>` : ''}</div>`;
 }
-function setQuick(items) {
-  $("#quick").innerHTML = (items || []).map((q) => `<button type="button">${esc(q)}</button>`).join("");
+
+/* ---------- 客人的 LINE ---------- */
+const cchat = chat($('#cMsgs'));
+function addChatEl(c) {
+  if (c.from === 'sys') return cchat.sys(c.text);
+  if (c.from === 'user') return cchat.say('user', c.text);
+  return c.m.type === 'text' ? cchat.say('bot', c.m.text) : cchat.html(cardHTML(c.m));
 }
-async function send(text) {
-  if (!text.trim()) return;
-  bubble("user", text);
-  setQuick([]);
+function pushChat(c) { W.chat.push(c); if (W.chat.length > 140) W.chat.splice(0, W.chat.length - 140); addChatEl(c); badge('cust'); }
+function lastQuick() { const c = [...W.chat].reverse().find((x) => x.from !== 'sys'); return c && c.from === 'bot' && c.m.quick ? c.m.quick : []; }
+function setQuick(list) { const q = $('#cQuick'); q.innerHTML = list.map((x) => `<button type="button" data-say="${esc(x)}">${esc(x)}</button>`).join(''); q.hidden = !list.length; q.scrollLeft = 0; }
+function renderChat() { cchat.clear(); W.chat.forEach(addChatEl); setQuick(lastQuick()); }
+function renderRich() {
+  $('#rich').innerHTML = P().rich.map(([ic, label, say]) => `<button type="button" data-say="${esc(say)}"><span aria-hidden="true">${ic}</span>${esc(label)}</button>`).join('');
+  $('#cName').textContent = W.data.settings.store.short; $('#cAv').textContent = P().icon;
+}
+
+let busy = false, playing = false, stopped = false;
+async function send(text, auto = false) {
+  text = String(text || '').trim();
+  if (!text || busy || (playing && !auto)) return;
+  busy = true; setQuick([]);
+  pushChat({ from: 'user', text });
+  const out = bot.handle(ME, text, profile());
+  await cchat.typing(Math.min(900, 420 + out.replies.length * 150));
+  for (const [i, m] of out.replies.entries()) { if (i) await sleep(280); pushChat({ from: 'bot', m }); }
+  setQuick(lastQuick());
+  if (out.replies.length && !out.events.some((e) => e.type === 'question')) { W.stats.auto++; if (out.faq) addLog('🤖', `自動回答「${out.faq.q}」`); }
+  handleEvents(out.events);
+  save(); kpis();
+  busy = false;
+}
+$('#cForm').addEventListener('submit', (e) => { e.preventDefault(); const v = $('#cIn').value; if (busy || playing) return; $('#cIn').value = ''; send(v); });
+$('#custPhone').addEventListener('click', (e) => { const b = e.target.closest('button[data-say]'); if (b && !playing) send(b.dataset.say); });
+$('#richT').addEventListener('click', () => { const r = $('#rich'), open = r.hidden; r.hidden = !open; $('#richT').textContent = open ? '選單 ▾' : '選單 ▴'; $('#richT').setAttribute('aria-expanded', String(open)); });
+
+/* ---------- 系統處理完之後：訂位表、老闆通知、紀錄 ---------- */
+function handleEvents(evs) {
+  const S = W.data.settings;
+  for (const e of evs) {
+    const b = e.booking;
+    if (b) { W.sel = b.date; W.flash = b.id; }
+    if (e.type === 'booking') {
+      W.stats.booked++;
+      addLog('📅', `新${NOUN()} #${b.code}：${b.name}・${dShort(b.date)} ${b.time}・${b.people} ${UNIT()}`);
+      if (S.notifyNew) ownerPush({ kind: 'card', m: { tone: 'green', title: `🆕 新${NOUN()}`, lines: [`${b.name}・${bot.dLong(b.date)} ${b.time}`, `${b.people} ${UNIT()}・#${b.code}`] } });
+    } else if (e.type === 'question') {
+      W.stats.forwarded++;
+      addLog('❓', `答不出來，轉給老闆：「${short(e.q.text)}」`);
+      ownerPush({ kind: 'q', qid: e.q.id, state: 'open' });
+    } else if (e.type === 'cancel') {
+      addLog('↩️', `取消 #${b.code}，${b.people} ${UNIT()}座位自動釋出`);
+      ownerPush({ kind: 'card', m: { tone: 'bad', title: `取消${NOUN()}`, lines: [`${b.name}・${bot.dLong(b.date)} ${b.time}`, `${b.people} ${UNIT()}・#${b.code}`], note: '座位已自動釋出，不用處理' } });
+    } else if (e.type === 'reschedule') {
+      addLog('🔁', `改時間 #${e.from.code} → #${b.code}（${dShort(b.date)} ${b.time}）`);
+      ownerPush({ kind: 'card', m: { tone: 'blue', title: '🔁 客人改時間', lines: [`${b.name}・${b.people} ${UNIT()}`, `${dShort(e.from.date)} ${e.from.time} → ${dShort(b.date)} ${b.time}`], note: '訂位表已自動更新' } });
+    } else if (e.type === 'attend') {
+      addLog('✅', `${b.name} 回覆會準時到（#${b.code}）`);
+    }
+    if (b) badge('sheet');
+  }
+  renderSheet();
+}
+function addLog(ic, text) { W.log.unshift({ t: hmOf(now()), ic, text }); if (W.log.length > 40) W.log.pop(); renderLog(); }
+function renderLog() { $('#log').innerHTML = W.log.length ? W.log.map((l) => `<li><time>${esc(l.t)}</time>${l.ic} ${esc(l.text)}</li>`).join('') : '<li class="muted">還沒有動作。按上面的「▶ 看 40 秒自動示範」，或在客人的 LINE 打字。</li>'; }
+
+/* ---------- 老闆的 LINE ---------- */
+const ochat = chat($('#oMsgs'));
+function ownerHTML(o) {
+  if (o.kind === 'sys') return `<div class="msg sys">${esc(o.text)}</div>`;
+  if (o.kind === 'card') return cardHTML(o.m, o.t);
+  const q = W.data.questions.find((x) => x.id === o.qid);
+  if (!q) return '';
+  let body = `<div class="q">${esc(q.name)}：${esc(q.text)}</div>`, foot;
+  if (o.state === 'editing') {
+    body += `<label class="small muted" for="ta-${o.id}">回覆客人</label><textarea id="ta-${o.id}" data-oid="${o.id}" placeholder="輸入回覆…">${esc(o.draft || '')}</textarea><label class="small learn"><input type="checkbox" data-learn="${o.id}"${o.learn === false ? '' : ' checked'}> 加進常見問題，下次有人問就自動回答</label>`;
+    foot = `<button class="primary" type="button" data-oact="send" data-oid="${o.id}">✅ 送出</button><button type="button" data-oact="cancel" data-oid="${o.id}">取消</button>`;
+  } else if (o.state === 'sent') {
+    body += `<div class="small muted">你的回覆：</div><div class="d">${esc(q.answer || '')}</div>${o.learned ? `<div class="small learned">📚 已加進常見問題（關鍵字：${esc(o.learned.join('、'))}）</div>` : ''}`;
+    foot = '<span class="done">✅ 已傳給客人</span>';
+  } else if (o.state === 'manual') {
+    foot = '<span class="done">👌 你自己私訊處理（1 對 1 聊天不算則數）</span>';
+  } else foot = `<button class="primary" type="button" data-oact="edit" data-oid="${o.id}">💬 回覆</button><button type="button" data-oact="manual" data-oid="${o.id}">我自己私訊</button>`;
+  return `<div class="lcard warn"><div class="lh"><span class="ot">${esc(o.t || '')}</span>❓ 客人問題，等你回覆</div><div class="lb">${body}</div><div class="lf">${foot}</div></div>`;
+}
+function addOwnerEl(o) { const w = document.createElement('div'); w.id = 'om-' + o.id; w.style.display = 'contents'; w.innerHTML = ownerHTML(o); $('#oMsgs').appendChild(w); ochat.scroll(); }
+function updOwner(o) { const el = document.getElementById('om-' + o.id); if (el) el.innerHTML = ownerHTML(o); }
+function renderOwner() { ochat.clear(); W.owner.forEach(addOwnerEl); }
+function ownerPush(o) { o.id = 'o' + (++W.data.seq); o.t = o.t || hmOf(now()); W.owner.push(o); W.stats.pushes++; addOwnerEl(o); badge('owner'); }
+const suggestFor = (q) => (q && q.text === P().script.ask ? P().script.answer : '');
+
+let ownerAuto = false;
+$('#oMsgs').addEventListener('click', (e) => { const b = e.target.closest('button[data-oact]'); if (b && (!playing || ownerAuto)) ownerAct(b.dataset.oid, b.dataset.oact); });
+$('#oMsgs').addEventListener('input', (e) => { const ta = e.target.closest('textarea[data-oid]'); if (ta) { const o = W.owner.find((x) => x.id === ta.dataset.oid); if (o) o.draft = ta.value; } });
+$('#oMsgs').addEventListener('change', (e) => { const c = e.target.closest('input[data-learn]'); if (c) { const o = W.owner.find((x) => x.id === c.dataset.learn); if (o) o.learn = c.checked; } });
+function ownerAct(oid, act) {
+  const o = W.owner.find((x) => x.id === oid); if (!o) return;
+  const q = W.data.questions.find((x) => x.id === o.qid); if (!q) return;
+  if (act === 'edit') { o.state = 'editing'; if (o.draft == null) o.draft = suggestFor(q); updOwner(o); if (!ownerAuto) $(`#ta-${o.id}`)?.focus(); return; }
+  if (act === 'cancel') { o.state = 'open'; updOwner(o); return; }
+  if (act === 'manual') { o.state = 'manual'; q.status = 'answered'; W.stats.owner++; addLog('👤', '老闆自己私訊處理'); save(); updOwner(o); kpis(); return; }
+  if (act === 'send') {
+    const ta = $(`#ta-${o.id}`); if (ta) o.draft = ta.value.trim();
+    if (!o.draft) { toast('回覆是空的'); return; }
+    const push = bot.answer(q.id, o.draft); if (!push) return;
+    W.stats.owner++; W.stats.pushes++; o.state = 'sent';
+    addLog('💬', `老闆回覆了「${short(q.text)}」`);
+    if (o.learn !== false) { const f = bot.learn(q.id); if (f) { o.learned = f.keys; addLog('📚', `學會新問題，關鍵字：${f.keys.slice(0, 3).join('、')}`); renderFaqEd(); } }
+    updOwner(o);
+    for (const m of push.messages) pushChat({ from: 'bot', m });
+    setQuick(lastQuick()); save(); kpis();
+    toast(o.learned ? '已回覆客人，也加進常見問題了' : '已回覆客人');
+  }
+}
+
+/* ---------- 訂位表 ---------- */
+function renderSheet() {
+  const B = W.data.settings.booking, t0 = bot.today();
+  $('#sheetName').textContent = `${NOUN()}表`;
+  const days = [];
+  for (let i = 0; days.length < 5 && i < 28; i++) { const d = addDays(t0, i); if (bot.isOpen(d)) days.push(d); }
+  if (!days.includes(W.sel)) W.sel = days[0];
+  $('#days').innerHTML = days.map((d) => { const n = W.data.bookings.filter((b) => b.date === d && b.status === 'booked').length; return `<button type="button" data-day="${d}" class="${d === W.sel ? 'on' : ''}" aria-pressed="${d === W.sel}">${esc(bot.dayWord(d) || dShort(d))}（${WD[wday(d)]}）<small>${n} 組</small></button>`; }).join('');
+  const d = W.sel;
+  $('#occ').innerHTML = d ? B.slots.map((t) => { const used = B.capacity - bot.leftAt(d, t), r = used / B.capacity; return `<div class="${r >= 1 ? 'full' : r >= 0.8 ? 'hi' : ''}"><span>${t}</span><span class="tr"><i style="width:${Math.min(100, r * 100)}%"></i></span><span>${used}/${B.capacity} ${UNIT()}</span></div>`; }).join('') : '';
+  const rows = W.data.bookings.filter((b) => b.date === d).sort((a, b) => a.time.localeCompare(b.time) || a.createdAt - b.createdAt);
+  const st = (b) => (b.status === 'cancelled' ? '已取消' : b.status === 'moved' ? '已改期' : b.attend ? '✅ 會到' : b.reminded ? '🔔 已提醒' : '已預約');
+  $('#rows').innerHTML = rows.length ? rows.map((b) => `<tr class="${b.status !== 'booked' ? 'off' : ''}${b.id === W.flash ? ' new' : ''}"><td>${b.time}</td><td>${esc(b.name)}</td><td>${b.people}</td><td>${b.source === 'line' ? 'LINE' : '☎️ 電話'}</td><td>${st(b)}</td></tr>`).join('') : `<tr class="empty"><td colspan="5">這天還沒有${NOUN()}</td></tr>`;
+  W.flash = null;
+  const p = W.stats.pushes;
+  $('#quotaTxt').textContent = `${p} / ${QUOTA} 則・${p <= QUOTA ? '0 元' : '超過免費額度'}`;
+  $('#quotaBar').style.width = Math.min(100, (p / QUOTA) * 100) + '%';
+}
+$('#days').addEventListener('click', (e) => { const b = e.target.closest('button[data-day]'); if (b) { W.sel = b.dataset.day; renderSheet(); } });
+
+/* ---------- 數字 ---------- */
+function kpis() {
+  const s = W.stats, saved = s.auto + s.booked * 3 + s.reminders;
+  $('#kpis').innerHTML = [
+    ['🤖 自動回覆', `${s.auto} <small>則</small>`],
+    [`📅 LINE ${NOUN()}`, `${s.booked} <small>組</small>`],
+    ['❓ 轉給你', `${s.forwarded} <small>題</small>`],
+    ['👆 你只動手', `${s.owner} <small>次</small>`],
+    ['📨 本月推播', `${s.pushes}<small>/${QUOTA}・0 元</small>`],
+    ['⏱ 幫你省下', `約 ${saved} <small>分鐘</small>`, 'good']
+  ].map(([k, v, c]) => `<div class="kpi ${c || ''}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('') + '<p class="small muted" style="grid-column:1/-1;margin:0">「省下時間」以手動回一則訊息 1 分鐘、登記一筆訂位 3 分鐘、提醒一組客人 1 分鐘估算。</p>';
+}
+
+/* ---------- 時鐘：示範從今天下午 2 點開始，可以快轉 ---------- */
+function tickClock() { const t = hmOf(now()); $('#cClock').textContent = t; $('#oClock').textContent = t; }
+setInterval(tickClock, 15000);
+async function fastForward(target) {
+  const from = now();
+  target = target || bot.nextReminderAt();
+  if (!target || target <= from) { toast(`目前沒有要提醒的${NOUN()}：先用 LINE 訂一個明天以後的，再按快轉`); return false; }
+  W.clockV = target; clockR = Date.now(); tickClock();
+  pushChat({ from: 'sys', text: `⏩ 快轉到 ${dl(isoOf(target))} ${hmOf(target)}` });
+  for (let d = addDays(isoOf(from), 1); d <= isoOf(target); d = addDays(d, 1)) if (msAt(d, '09:00') <= target && msAt(d, '09:00') > from) ownerPush({ kind: 'card', t: '09:00', m: bot.summary(d) });
+  const list = bot.due();
+  if (list.length) {
+    W.stats.reminders += list.length; W.stats.pushes += list.length;
+    addLog('🔔', `${hmOf(target)} 自動提醒 ${list.length} 組明天的客人（推播 ${list.length} 則）`);
+    for (const r of list) if (r.to === ME) for (const m of r.messages) { await sleep(450); pushChat({ from: 'bot', m }); }
+  }
+  setQuick(lastQuick()); renderSheet(); save(); kpis();
+  return true;
+}
+$('#ff').addEventListener('click', () => { if (!playing && !busy) fastForward(); });
+
+/* ---------- 手機版分頁 ---------- */
+function showPane(name) {
+  $$('#mtabs button').forEach((b) => { const on = b.dataset.pane === name; b.setAttribute('aria-selected', String(on)); if (on) b.querySelector('i').classList.remove('on'); });
+  $$('#stage .pane').forEach((p) => p.classList.toggle('on', p.dataset.pane === name));
+  if (name === 'cust') cchat.scroll(); if (name === 'owner') ochat.scroll();
+}
+function badge(name) { if (!mobile()) return; const b = $(`#mtabs button[data-pane="${name}"]`); if (b && b.getAttribute('aria-selected') !== 'true') b.querySelector('i').classList.add('on'); }
+$('#mtabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-pane]'); if (b) showPane(b.dataset.pane); });
+
+/* ---------- 老闆要填的表 ---------- */
+function renderFaqEd() {
+  const fs = W.data.faqs;
+  $('#faqCount').textContent = fs.length;
+  $('#faqRows').innerHTML = fs.map((f) => `<div class="faq-row${f.learned ? ' learned' : ''}" data-fid="${f.id}">${f.learned ? '<span class="tag">🆕 老闆剛教的</span>' : ''}<input aria-label="問題" data-k="q" value="${esc(f.q)}"><input class="kw" aria-label="關鍵字" data-k="keys" value="${esc(f.keys.join('、'))}"><textarea aria-label="自動回答" data-k="a" rows="${Math.min(7, f.a.split('\n').length + 1)}">${esc(f.a)}</textarea><button type="button" class="x" data-del="${f.id}" aria-label="刪除這題" title="刪除這題">✕</button></div>`).join('');
+}
+let edT;
+$('#faqRows').addEventListener('input', (e) => {
+  const el = e.target.closest('[data-k]'); if (!el) return;
+  const f = W.data.faqs.find((x) => x.id === el.closest('.faq-row').dataset.fid); if (!f) return;
+  if (el.dataset.k === 'keys') f.keys = el.value.split(/[、,，\s]+/).map((x) => x.trim()).filter(Boolean); else f[el.dataset.k] = el.value;
+  clearTimeout(edT); edT = setTimeout(save, 400);
+});
+$('#faqRows').addEventListener('click', (e) => { const b = e.target.closest('button[data-del]'); if (!b) return; W.data.faqs = W.data.faqs.filter((f) => f.id !== b.dataset.del); save(); renderFaqEd(); toast('刪掉了，客人再問這題就會轉給你'); });
+$('#faqAdd').addEventListener('click', () => { W.data.faqs.push({ id: 'F' + (++W.data.seq), q: '新問題', keys: [], a: '' }); save(); renderFaqEd(); $('#faqRows .faq-row:last-child input')?.focus(); });
+$$('.ed-tabs button').forEach((b) => b.addEventListener('click', () => { $$('.ed-tabs button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); $('#edFaq').hidden = b.dataset.ed !== 'faq'; $('#edSet').hidden = b.dataset.ed !== 'set'; }));
+function renderSetEd() {
+  const S = W.data.settings, B = S.booking;
+  $('#edSet').innerHTML = `<div class="set-grid">
+    <label class="wide">營業日<span class="days7">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<label><input type="checkbox" data-day="${d}"${B.openDays.includes(d) ? ' checked' : ''}>週${WD[d]}</label>`).join('')}</span></label>
+    <label class="wide">開放${B.noun}的時段（用、隔開）<input type="text" data-s="slots" value="${esc(B.slots.join('、'))}"></label>
+    <label>每個時段最多接（${esc(B.unit)}）<input type="number" data-s="capacity" min="1" max="300" value="${B.capacity}"></label>
+    <label>每組最多（${esc(B.unit)}）<input type="number" data-s="maxParty" min="1" max="50" value="${B.maxParty}"></label>
+    <label>一組佔用多久（分鐘）<input type="number" data-s="durationMin" min="15" max="480" step="15" value="${B.durationMin}"></label>
+    <label>前一天幾點自動提醒<input type="time" data-s="remindAt" value="${B.remindAt}"></label>
+    <label class="wide">訂好和提醒時附上的話<input type="text" data-s="note" maxlength="80" value="${esc(B.note)}"></label>
+    <label class="wide chk"><input type="checkbox" data-s="notifyNew"${S.notifyNew ? ' checked' : ''}> 每筆新${B.noun}都即時傳 LINE 通知我（每則算 1 則推播；不勾的話，看訂位表和每天早上 9 點的總覽就好）</label>
+  </div>`;
+}
+$('#edSet').addEventListener('change', (e) => {
+  const S = W.data.settings, B = S.booking, el = e.target;
+  if (el.dataset.day != null) B.openDays = $$('#edSet input[data-day]').filter((x) => x.checked).map((x) => +x.dataset.day);
+  else if (el.dataset.s === 'slots') { const l = [...new Set(el.value.split(/[、,，\s]+/).map((x) => x.trim()).filter((x) => /^([01]?\d|2[0-3]):[0-5]\d$/.test(x)).map((x) => x.padStart(5, '0')))].sort(); if (l.length) B.slots = l; else toast('時段格式像 18:00、19:30'); }
+  else if (el.dataset.s === 'notifyNew') S.notifyNew = el.checked;
+  else if (['capacity', 'maxParty', 'durationMin'].includes(el.dataset.s)) { const n = Math.round(+el.value); if (n > 0) B[el.dataset.s] = n; }
+  else if (el.dataset.s === 'remindAt') { if (/^\d{2}:\d{2}$/.test(el.value)) B.remindAt = el.value; }
+  else if (el.dataset.s === 'note') B.note = el.value.trim();
+  save(); renderSetEd(); renderSheet(); toast('已更新，LINE 會照新的設定回覆');
+});
+
+/* ---------- 換店型、重來 ---------- */
+$('#shops').innerHTML = Object.entries(PRESETS).map(([k, p]) => `<label><input type="radio" name="shop" value="${k}"> ${p.tab}</label>`).join('');
+function syncShop() { $$('input[name=shop]').forEach((i) => { i.checked = i.value === W.key; }); }
+$('#shops').addEventListener('change', (e) => { if (playing) { syncShop(); return toast('先停止示範'); } db.reset(e.target.value); rebind(); initWorld(); renderAll(); toast(`換成${PRESETS[W.key].tab.slice(2)}，資料已重來`); });
+$('#reset').addEventListener('click', () => { if (playing) { stopped = true; return toast('先停止示範，再按一次重來'); } db.reset(W.key); rebind(); initWorld(); renderAll(); toast('已重來'); });
+
+/* ---------- 40 秒自動示範 ---------- */
+const STOP = {};
+const chk = () => { if (stopped) throw STOP; };
+const bar = (t) => { $('#barTxt').textContent = t; };
+async function tap(el) { if (!el) return; el.classList.add('tap'); if (el.closest('.quick')) el.scrollIntoView({ block: 'nearest', inline: 'center' }); await sleep(520); el.classList.remove('tap'); }
+async function typeSend(text) {
+  chk(); const inp = $('#cIn'); inp.value = '';
+  for (const c of text) { inp.value += c; await sleep(55); }
+  await sleep(250); inp.value = ''; await send(text, true); chk();
+}
+async function tapSay(sel) { chk(); const el = $(sel); await tap(el); if (el) await send(el.dataset.say, true); chk(); }
+const lastCardBtn = (prefix) => [...$$('#cMsgs button[data-say]')].reverse().find((b) => b.dataset.say.startsWith(prefix));
+function demoDay(sc) { for (let i = 1; i <= 21; i++) { const d = addDays(bot.today(), i); if (bot.openSlots(d, 2).some((s) => s.time === sc.time)) return d; } return addDays(bot.today(), 1); }
+async function play() {
+  if (playing) return;
+  db.reset(W.key); rebind(); initWorld(); renderAll();
+  playing = true; stopped = false; pace.fast = false;
+  document.body.classList.add('is-playing'); $('#bar').hidden = false; $('#play').disabled = true;
+  $('#cIn').disabled = true; $('#cIn').placeholder = '示範播放中…';
+  scrollToStage();
+  const sc = P().script, rich = P().rich[1];
   try {
-    const d = await api("/api/line/message", { body: { userId: who(), text } });
-    for (const r of d.replies) bubble("bot", r.text);
-    setQuick(d.replies.at(-1)?.quick);
-    await refresh();
-  } catch (e) {
-    toast(e.message);
-  }
+    bar(`① 客人點下面的選單「${rich[1]}」→ 系統馬上回`); showPane('cust'); await sleep(1100);
+    await tapSay(`#rich button[data-say="${rich[2]}"]`); await sleep(1400);
+    bar('② 客人直接打字問問題 → 從你填的「常見問題」找答案'); await sleep(500);
+    await typeSend(sc.faq); await sleep(1600);
+    const day = demoDay(sc);
+    bar('③ 一句話訂位：系統看懂日期、時間、人數，先查還有沒有位子'); await sleep(500);
+    await typeSend(sc.book(bot.dayWord(day) || dShort(day) + ' ')); await sleep(1300);
+    bar('③ 稱呼直接點 LINE 名稱、留電話，確認送出'); await sleep(300);
+    await tapSay(`#cQuick button[data-say="${sc.name}"]`); await sleep(900);
+    await typeSend(sc.phone); await sleep(1400);
+    chk(); { const b = lastCardBtn('確認送出'); await tap(b); await send('確認送出', true); } await sleep(700);
+    chk(); bar(`④ ${NOUN()}自動寫進試算表，座位跟著扣掉，不會超賣`); showPane('sheet'); await sleep(2800);
+    chk(); bar('⑤ 答不出來的問題，才轉給老闆'); showPane('cust'); await sleep(500);
+    await typeSend(sc.ask); await sleep(1300);
+    chk(); bar('⑥ 老闆在 LINE 按「回覆」打一句話；勾著「加進常見問題」，下次就自動回'); showPane('owner'); await sleep(1100);
+    {
+      const o = [...W.owner].reverse().find((x) => x.kind === 'q'); ownerAuto = true;
+      await tap($(`#om-${o.id} button[data-oact="edit"]`)); o.draft = ''; ownerAct(o.id, 'edit'); ochat.scroll();
+      const ta = $(`#ta-${o.id}`); for (const c of sc.answer) { ta.value += c; await sleep(28); } o.draft = ta.value; await sleep(400);
+      ochat.scroll(); await sleep(250); await tap($(`#om-${o.id} button[data-oact="send"]`)); ownerAct(o.id, 'send'); ownerAuto = false;
+    }
+    await sleep(1600); chk(); showPane('cust'); await sleep(1300);
+    chk(); bar('⑦ 快轉到訂位前一天晚上：系統自動提醒客人'); await sleep(700);
+    await fastForward(msAt(addDays(day, -1), W.data.settings.booking.remindAt)); await sleep(1600);
+    chk(); bar('⑧ 客人按「會準時到」，訂位表自動標記'); await sleep(500);
+    { const b = lastCardBtn('會準時到'); await tap(b); if (b) await send(b.dataset.say, true); } await sleep(900);
+    chk(); showPane('sheet'); await sleep(1500);
+    const s = W.stats;
+    bar(`完成！系統自動回了 ${s.auto} 則訊息、記了 ${s.booked} 筆${NOUN()}、提醒了 ${s.reminders} 組客人，老闆只動手 ${s.owner} 次。換你：在客人的 LINE 打「${sc.tryAgain}」，看它學會了沒。`);
+  } catch (err) { ownerAuto = false; if (err !== STOP) throw err; bar('已停止。可以直接在客人的 LINE 打字試試。'); }
+  playing = false; pace.fast = false; $('#play').disabled = false; $('#play').textContent = '▶ 再看一次示範';
+  $('#cIn').disabled = false; $('#cIn').placeholder = '輸入訊息…'; setQuick(lastQuick());
+  setTimeout(() => { if (!playing) { $('#bar').hidden = true; document.body.classList.remove('is-playing'); } }, 14000);
 }
-async function loadChat() {
-  $("#msgs").innerHTML = "";
-  const { log } = await api("/api/line/chat?userId=" + encodeURIComponent(who()));
-  if (!log.length) {
-    bubble("bot", `歡迎加入 ${S.settings.store.name} 🙂
-可以直接問價格、營業時間、地址、停車，或輸入「預約」。`);
-    setQuick(["價格", "營業時間", "地址", "停車", "我要預約"]);
-    return;
-  }
-  log.forEach((m) => bubble(m.from, m.text));
-  setQuick(log.at(-1).quick);
+$('#play').addEventListener('click', play);
+$('#fast').addEventListener('click', () => { pace.fast = true; });
+$('#stop').addEventListener('click', () => { stopped = true; pace.fast = true; });
+function scrollToStage() {
+  const el = mobile() ? $('#mtabs') : $('#stage'), navH = $('.topnav')?.offsetHeight || 60;
+  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - navH - (mobile() ? 8 : 70), behavior: 'smooth' });
 }
-$("#composer").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const v = $("#inp").value;
-  $("#inp").value = "";
-  send(v);
+$('#tryIt').addEventListener('click', () => { showPane('cust'); scrollToStage(); setTimeout(() => $('#cIn').focus({ preventScroll: true }), 600); });
+
+/* ---------- 上線怎麼串＋聯絡 ---------- */
+connectSection($('#after'), {
+  title: '上線後：客人傳到你的 LINE 官方帳號，程式在 Google 雲端回',
+  sub: '不用租主機、不用開電腦：程式放在 Google Apps Script（免費），資料就是一張 Google 試算表。',
+  flow: [
+    { ic: '💬', t: '客人傳訊息給你的官方帳號', d: '打字、點圖文選單、按卡片上的按鈕都算' },
+    { ic: '🔗', t: 'LINE 轉給你的小程式', d: '用 LINE 官方的 Messaging API（Webhook），1 秒內' },
+    { ic: '📗', t: '小程式查你的試算表', d: '常見問題、營業時段、每個時段剩幾位，都從這張表讀' },
+    { ic: '↩️', t: '當下回覆客人', d: '回覆訊息不算則數，免費' },
+    { ic: '🧑‍🍳', t: '需要你時才通知你', d: '答不出來的問題、取消訂位，傳到你的 LINE', you: true },
+    { ic: '🔔', t: '每天自動提醒', d: '前一天晚上提醒隔天的客人；早上 9 點傳今日總覽給你' }
+  ],
+  prepare: ['一個 LINE 官方帳號（免費，用你的 LINE 就能開）', '一個 Google 帳號（放試算表和程式）', '店家資料：常見問題 10 題左右、營業時段、每個時段可以接幾位（約 30 分鐘）'],
+  time: { big: '約 1–2 天', steps: ['開 LINE 官方帳號、啟用 Messaging API（15 分鐘）', '開一張 Google 試算表、貼上程式、部署（20 分鐘）', '把網址貼回 LINE 的 Webhook 設定（5 分鐘）', '填常見問題、時段、座位數（30 分鐘）', '設定圖文選單，用自己的手機測一輪'] },
+  cost: [['LINE 官方帳號（輕用量方案）', '0 元'], ['回覆客人的訊息', '不算則數'], ['提醒、通知（每月 200 則內）', '0 元'], ['Google 試算表＋Apps Script', '0 元']],
+  costNote: '提醒超過 200 則的話，中用量方案每月 NT$1,000（3,000 則）。方案價格以 LINE 台灣 2026 年 11 月起的公告為準；不含建置費。',
+  more: [
+    { q: 'LINE 後台內建的「自動回應」不就可以了嗎？', a: '<p>如果你只需要「打關鍵字 → 回一句固定的話」（營業時間、地址），用 LINE 官方帳號內建的自動回應就夠了：免費、10 分鐘設好，不用花錢找人做。</p><p>這套多做的是：<b>看懂日期、時間、人數，直接幫客人訂位</b>、檢查座位不超賣、記進試算表、前一天自動提醒、答不出來的問題轉給你，而且你回答過的問題會變成新的自動回覆。</p>' },
+    { q: '每月 200 則推播夠用嗎？怎麼算？', a: '<p>只有「主動傳出去」的訊息才算：前一天的提醒、通知你、你透過小幫手回覆客人。客人傳訊息來、系統當下回的訊息都不算。</p><p>以每月 100 組 LINE 訂位估算：提醒 100 則＋每日總覽 30 則＋問題通知約 20 則，大約 150 則，免費方案夠用。所以新訂位預設不即時通知你（看訂位表或每天的總覽就好），就是為了省則數；想要即時通知也可以打開。</p>' },
+    { q: '客人會不會覺得在跟機器人講話？可以轉真人嗎？', a: '<p>答不出來的問題會自動轉給你；你也可以照平常一樣，用 LINE 官方帳號 App 的聊天功能直接回客人，兩種可以同時用。</p>' },
+    { q: '已經在用 inline、EZTABLE 這類訂位平台怎麼辦？', a: '<p>那訂位就交給原本的平台，把訂位連結放在圖文選單上；LINE 這邊只做常見問題自動回覆和問題轉接。這套的訂位功能，最適合還在用電話、私訊人工登記的小店。</p>' },
+    { q: '會用到 AI 嗎？', a: '<p>基本版不用：常見問題用關鍵字比對、訂位用規則判斷，又快又不會亂講。想讓它看懂更多種問法，可以加 AI（選用，每則約 NT$0.3），一樣只根據你填的資料回答，找不到就轉給你。</p>' }
+  ],
+  honest: '<b>示範版說明：</b>這頁沒有連到 LINE，對話和訂位表只存在你的瀏覽器；但「看懂日期時間人數、查座位、提醒、轉問題、學新問題」這些邏輯，和正式版用的是同一份程式。<a href="../../kit/line-booking-bot/">看正式版的程式和設定教學 →</a>'
 });
-$("#quick").addEventListener("click", (e) => {
-  if (e.target.tagName === "BUTTON") send(e.target.textContent);
-});
-$("#who").addEventListener("change", loadChat);
-$("#clearChat").addEventListener("click", () => {
-  const id = "guest-" + Math.random().toString(36).slice(2, 6);
-  $("#who").insertAdjacentHTML("beforeend", `<option value="${id}">新客人 ${id.slice(6)}</option>`);
-  $("#who").value = id;
-  loadChat();
-});
-async function refresh() {
-  S = await api("/api/line/state");
-  $("#storeName").textContent = S.settings.store.name;
-  $("#today").textContent = "今天 " + dLabel(S.today);
-  const pend = S.outbox.filter((o) => o.status === "pending").length, un = S.unanswered.filter((u) => !u.resolved).length;
-  $("#cntOut").hidden = !pend;
-  $("#cntOut").textContent = pend;
-  $("#cntUn").hidden = !un;
-  $("#cntUn").textContent = un;
-  if (!$("#preset").options.length) $("#preset").innerHTML = Object.entries(S.presets).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
-  $("#preset").value = S.settings.preset;
-  render();
-}
-$("#tabs").addEventListener("click", (e) => {
-  const b = e.target.closest("button");
-  if (!b) return;
-  tab = b.dataset.t;
-  $$("#tabs button").forEach((x) => x.classList.toggle("on", x === b));
-  render();
-});
-$("#resetBtn").addEventListener("click", async () => {
-  await api("/api/line/reset", { body: { preset: $("#preset").value } });
-  toast("已套用範例店家");
-  await refresh();
-  loadChat();
-});
-var upcoming = () => S.bookings.filter((b) => b.status === "confirmed" && b.date >= S.today).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-function bookingRows(list) {
-  const B = S.settings.booking;
-  if (!list.length) return `<div class="empty">沒有資料</div>`;
-  return `<div class="scroll-x"><table class="t"><tr><th>編號</th><th>日期</th><th>時間</th><th class="num">${B.unit}數</th><th>稱呼</th><th>電話</th><th>來源</th><th>狀態</th><th></th></tr>
-    ${list.map((b) => `<tr><td>#${b.code}</td><td>${dLabel(b.date)}</td><td>${b.time}</td><td class="num">${b.people}</td><td>${esc(b.name)}</td><td>${esc(b.phone)}</td>
-      <td>${b.source === "line" ? "LINE" : "電話／現場"}</td><td><span class="badge ${STATUS[b.status][1]}">${STATUS[b.status][0]}</span></td>
-      <td class="actions">${b.status === "confirmed" ? `<button class="btn small ghost" data-st="done" data-id="${b.id}">到店</button><button class="btn small ghost" data-st="noshow" data-id="${b.id}">未到</button><button class="btn small danger" data-st="cancelled" data-id="${b.id}">取消</button>` : ""}</td></tr>`).join("")}</table></div>`;
-}
-function render() {
-  const v = $("#view"), B = S.settings.booking;
-  if (tab === "today") {
-    const todayList = S.bookings.filter((b) => b.date === S.today && b.status === "confirmed");
-    const ppl = todayList.reduce((s, b) => s + b.people, 0);
-    const up = upcoming();
-    v.innerHTML = `<section class="panel"><div class="kpis">
-      <div class="kpi"><div class="k">今天${B.noun}</div><div class="v">${todayList.length} 組／${ppl} ${B.unit}</div></div>
-      <div class="kpi"><div class="k">之後的${B.noun}</div><div class="v">${up.length} 組</div></div>
-      <div class="kpi"><div class="k">待送提醒</div><div class="v ${S.outbox.some((o) => o.status === "pending") ? "neg" : ""}">${S.outbox.filter((o) => o.status === "pending").length}</div></div>
-      <div class="kpi"><div class="k">待人工回覆</div><div class="v">${S.unanswered.filter((u) => !u.resolved).length}</div></div></div>
-      <h3 style="margin-top:14px">今天各時段佔用（容量 ${B.capacity} ${B.unit}，每組 ${B.durationMin} 分鐘）</h3>
-      ${B.openDays.includes((/* @__PURE__ */ new Date(S.today + "T12:00:00")).getDay()) ? `<div class="occ">${S.occupancy.map((o) => `<div><b>${o.time}</b> ${o.used}/${B.capacity}<div class="bar2"><i style="width:${Math.min(100, o.used / B.capacity * 100)}%"></i></div></div>`).join("")}</div>` : `<div class="empty">今天公休</div>`}
-      </section><section class="panel"><h2>接下來的${B.noun}</h2>${bookingRows(up.slice(0, 8))}</section>`;
-  } else if (tab === "bookings") {
-    v.innerHTML = `<section class="panel"><h2>新增電話／現場${B.noun}</h2><form id="addB" class="grid g4">
-      <label class="f"><span class="l">日期</span><input type="date" name="date" required value="${S.today}"></label>
-      <label class="f"><span class="l">時間</span><select name="time">${B.slots.map((t) => `<option>${t}</option>`).join("")}</select></label>
-      <label class="f"><span class="l">${B.unit}數</span><input type="number" name="people" min="1" max="${B.maxParty}" value="2"></label>
-      <label class="f"><span class="l">稱呼</span><input type="text" name="name" placeholder="例：王小姐"></label>
-      <div class="full actions"><button class="btn small">新增</button><span class="hint">電話來的預約也放這裡，名額才不會重複賣。</span></div></form></section>
-      <section class="panel"><h2>全部${B.noun}</h2>${bookingRows([...S.bookings].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)))}</section>`;
-    $("#addB").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        await api("/api/line/bookings", { body: Object.fromEntries(new FormData(e.target)) });
-        toast("已新增");
-        refresh();
-      } catch (err) {
-        toast(err.message);
-      }
-    });
-  } else if (tab === "outbox") {
-    const list = [...S.outbox].sort((a, b) => (a.status === "pending" ? -1 : 1) - (b.status === "pending" ? -1 : 1));
-    v.innerHTML = `<section class="panel"><h2>提醒草稿</h2><p class="hint">預約開始前 ${B.remindHoursBefore} 小時，系統自動產生提醒草稿。程式<b>不會</b>自己送出：確認內容後由你在 LINE 後台或手機送出，再按「已送出」記錄（LINE 推播會計入每月額度）。</p>
-      ${list.length ? list.map((o) => `<div class="draft"><div class="row"><span class="badge">${esc(o.channel)}</span>
-        <span class="badge ${o.status === "pending" ? "mid" : o.status === "sent" ? "good" : "gray"}">${o.status === "pending" ? "待確認" : o.status === "sent" ? "已送出 " + fmtDate(o.sentAt, true) : "已略過"}</span><span class="spacer"></span><span class="src">產生於 ${fmtDate(o.createdAt, true)}</span></div>
-        <textarea data-id="${o.id}" ${o.status !== "pending" ? "readonly" : ""}>${esc(o.text)}</textarea>
-        ${o.status === "pending" ? `<div class="actions"><button class="btn small ghost" data-copy="${o.id}">複製</button><button class="btn small" data-sent="${o.id}">我已送出</button><button class="btn small danger" data-skip="${o.id}">略過</button></div>` : ""}</div>`).join("") : '<div class="empty">目前沒有提醒草稿</div>'}</section>`;
-  } else if (tab === "unanswered") {
-    const list = S.unanswered.filter((u) => !u.resolved);
-    v.innerHTML = `<section class="panel"><h2>小幫手答不出來的問題</h2><p class="hint">這些訊息已經回覆「會由真人處理」，請到 LINE 後台親自回覆；常出現的問題可以加進關鍵字回覆。</p>
-      ${list.length ? `<table class="t"><tr><th>時間</th><th>客人</th><th>訊息</th><th></th></tr>${list.map((u) => `<tr><td>${fmtDate(u.at, true)}</td><td>${esc(u.userId)}</td><td>${esc(u.text)}</td><td><button class="btn small ghost" data-resolve="${u.id}">已處理</button></td></tr>`).join("")}</table>` : '<div class="empty">都處理完了 👍</div>'}</section>`;
-  } else if (tab === "keywords") {
-    v.innerHTML = `<section class="panel"><h2>關鍵字自動回覆</h2><p class="hint">訊息裡出現任一關鍵字就回覆。回覆內容可用 {store.name}、{store.address}、{store.hoursText}、{store.parking}、{store.menu}、{store.phone} 帶入店家資料。「預約」相關字固定進入預約流程。</p>
-      <div id="kwList">${S.keywords.map(kwRow).join("")}</div>
-      <div class="actions"><button class="btn small ghost" id="kwAdd" type="button">＋ 新增規則</button><button class="btn small" id="kwSave" type="button">儲存</button></div></section>`;
-    $("#kwAdd").addEventListener("click", () => $("#kwList").insertAdjacentHTML("beforeend", kwRow({ id: "", label: "新規則", keywords: [], reply: "", enabled: true })));
-    $("#kwSave").addEventListener("click", async () => {
-      const keywords = $$("#kwList .kwrow").map((el) => ({
-        id: el.dataset.id,
-        label: $("[name=label]", el).value,
-        keywords: $("[name=kw]", el).value,
-        reply: $("[name=reply]", el).value,
-        enabled: $("[name=en]", el).checked
-      })).filter((k) => !k.del);
-      await api("/api/line/keywords", { method: "PUT", body: { keywords } });
-      toast("已儲存");
-      refresh();
-    });
-  } else if (tab === "settings") {
-    const st = S.settings.store;
-    v.innerHTML = `<section class="panel"><h2>店家資料</h2><form id="stF" class="grid">
-      <label class="f"><span class="l">店名</span><input type="text" name="name" value="${esc(st.name)}"></label>
-      <label class="f"><span class="l">電話</span><input type="text" name="phone" value="${esc(st.phone)}"></label>
-      <label class="f full"><span class="l">地址</span><input type="text" name="address" value="${esc(st.address)}"></label>
-      <label class="f full"><span class="l">營業時間</span><input type="text" name="hoursText" value="${esc(st.hoursText)}"></label>
-      <label class="f full"><span class="l">停車資訊</span><textarea name="parking" style="min-height:60px">${esc(st.parking)}</textarea></label>
-      <label class="f full"><span class="l">價格／菜單</span><textarea name="menu" style="min-height:100px">${esc(st.menu)}</textarea></label></form></section>
-      <section class="panel"><h2>${B.noun}規則</h2><form id="bkF" class="grid g3">
-      <label class="f full"><span class="l">開放星期</span><span class="row">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<label><input type="checkbox" name="od" value="${d}" ${B.openDays.includes(d) ? "checked" : ""}> 週${WD[d]}</label>`).join("")}</span></label>
-      <label class="f full"><span class="l">可預約時段（逗號分隔）</span><input type="text" name="slots" value="${B.slots.join(", ")}"></label>
-      <label class="f"><span class="l">同時容量（${B.unit}）</span><input type="number" name="capacity" value="${B.capacity}"></label>
-      <label class="f"><span class="l">每組時長（分鐘）</span><input type="number" name="durationMin" value="${B.durationMin}"></label>
-      <label class="f"><span class="l">每組上限（${B.unit}）</span><input type="number" name="maxParty" value="${B.maxParty}"></label>
-      <label class="f"><span class="l">開放幾天內</span><input type="number" name="daysAhead" value="${B.daysAhead}"></label>
-      <label class="f"><span class="l">提前幾小時提醒</span><input type="number" name="remindHoursBefore" value="${B.remindHoursBefore}"></label>
-      <label class="f full"><span class="l">注意事項（會出現在確認與提醒）</span><input type="text" name="note" value="${esc(B.note)}"></label></form>
-      <div class="actions" style="margin-top:10px"><button class="btn small" id="saveSet" type="button">儲存設定</button></div></section>`;
-    $("#saveSet").addEventListener("click", async () => {
-      const store = Object.fromEntries(new FormData($("#stF")));
-      const f = new FormData($("#bkF"));
-      const booking = Object.fromEntries([...f].filter(([k]) => k !== "od"));
-      booking.openDays = f.getAll("od");
-      await api("/api/line/settings", { method: "PUT", body: { store, booking } });
-      toast("已儲存");
-      refresh();
-    });
-  } else if (tab === "quota") {
-    const q = S.stats, p = q.plan;
-    v.innerHTML = `<section class="panel"><h2>推播額度估算（${q.month}）</h2>
-      <p class="hint">回覆客人訊息（Reply）不計費；<b>預約提醒屬於主動推播</b>，會用掉每月免費則數。方案以 LINE 官方帳號 2026 年 11 月起的台灣方案為準，簽約前請再到官方網站確認。</p>
-      <div class="kpis"><div class="kpi"><div class="k">目前方案</div><div class="v">${p.name}</div></div>
-      <div class="kpi"><div class="k">月費</div><div class="v">NT$${p.fee.toLocaleString()}</div></div>
-      <div class="kpi"><div class="k">每月免費推播</div><div class="v">${p.quota.toLocaleString()} 則</div></div>
-      <div class="kpi"><div class="k">本月已送（記錄）</div><div class="v ${q.pushSent > p.quota ? "neg" : ""}">${q.pushSent} 則</div></div>
-      <div class="kpi"><div class="k">本月預估提醒</div><div class="v">${q.estimate} 則</div></div></div>
-      <label class="f" style="max-width:240px;margin-top:12px"><span class="l">切換方案試算</span><select id="plan">${Object.entries(q.plans).map(([k, x]) => `<option value="${k}" ${k === q.planKey ? "selected" : ""}>${x.name}（NT$${x.fee}／${x.quota} 則）</option>`).join("")}</select></label>
-      <div class="note">粗估：每月 LINE 預約 N 組 × 1 則提醒。輕用量 200 則約可撐每月 200 組預約；再加上行銷推播（每則 × 好友數）就很容易超過，建議提醒和行銷分開估。</div></section>`;
-    $("#plan").addEventListener("change", async (e) => {
-      await api("/api/line/settings", { method: "PUT", body: { plan: e.target.value } });
-      refresh();
-    });
-  }
-}
-function kwRow(k) {
-  return `<div class="kwrow" data-id="${esc(k.id)}"><div class="grid">
-    <label class="f"><span class="l">名稱</span><input type="text" name="label" value="${esc(k.label)}"></label>
-    <label class="f"><span class="l">關鍵字（逗號分隔）</span><input type="text" name="kw" value="${esc(k.keywords.join(", "))}"></label>
-    <label class="f full"><span class="l">回覆內容</span><textarea name="reply">${esc(k.reply)}</textarea></label></div>
-    <div class="row" style="margin-top:6px"><label><input type="checkbox" name="en" ${k.enabled ? "checked" : ""}> 啟用</label><span class="spacer"></span><button class="btn small danger" type="button" data-kwdel>刪除</button></div></div>`;
-}
-$("#view").addEventListener("click", async (e) => {
-  const t = e.target, ds = t.dataset;
-  try {
-    if (ds.st) {
-      await api(`/api/line/bookings/${ds.id}/status`, { body: { status: ds.st } });
-      toast("已更新");
-      refresh();
-    } else if (ds.copy) copy($(`textarea[data-id="${ds.copy}"]`).value);
-    else if (ds.sent || ds.skip) {
-      const id = ds.sent || ds.skip;
-      await api(`/api/line/outbox/${id}`, { body: { action: ds.sent ? "sent" : "skip", text: $(`textarea[data-id="${id}"]`).value } });
-      toast(ds.sent ? "已記錄為送出" : "已略過");
-      refresh();
-    } else if (ds.resolve !== void 0 && ds.resolve) {
-      await api(`/api/line/unanswered/${ds.resolve}/resolve`, { body: {} });
-      refresh();
-    } else if ("kwdel" in ds) t.closest(".kwrow").remove();
-  } catch (err) {
-    toast(err.message);
-  }
-});
-await refresh();
-await loadChat();
-window.__line = { send, refresh };
+ctaBand($('#after'), { title: '想讓你的店，LINE 也自動回、自動訂？', text: '先從一週試用開始：我幫你開好 Messaging API、整理常見問題、接上試算表，你用自己的 LINE 測，覺得好用再決定。' });
+
+function renderAll() { syncShop(); renderRich(); renderChat(); renderOwner(); renderSheet(); renderLog(); renderFaqEd(); renderSetEd(); kpis(); tickClock(); }
+initWorld(); renderAll(); db.save();
+window.__line = { play, send, fastForward, get W() { return W; }, bot: () => bot };
 </script>
 </body>
 </html>

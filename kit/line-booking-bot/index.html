@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LINE 訂位小幫手・安裝教學（正式版）</title>
+<meta name="description" content="把 LINE 自動回覆＋訂位裝到你自己的店：LINE 官方帳號＋一張 Google 試算表，不用租主機、每月 0 元起。12 個步驟，約 40 分鐘。">
+<link rel="stylesheet" href="../../demo/kit.css?v=1">
+<style>
+  .guide-top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+  .guide-top .in{max-width:1120px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+  .guide-top nav{display:flex;gap:4px;flex-wrap:wrap}
+  .guide-top nav a{text-decoration:none;color:var(--muted);padding:6px 11px;border-radius:999px;font-size:14px;white-space:nowrap}
+  .guide-top nav a:hover{color:var(--ink);background:var(--blue-soft)}
+  .guide-top nav a.on{background:var(--blue-soft);color:var(--blue-d);font-weight:700}
+
+  .what{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .what .fact ul{gap:6px}
+  .need{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+  .need li{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:8px 12px;font-size:14px}
+
+  .progress{position:sticky;top:52px;z-index:10;display:flex;align-items:center;gap:10px;background:var(--bg);padding:8px 0 10px}
+  .progress .bar{flex:1;height:8px;background:#e7e1d6;border-radius:99px;overflow:hidden}
+  .progress .bar i{display:block;height:100%;width:0;background:var(--mint-d);transition:width .25s}
+  .progress span{font-size:13.5px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .phase{margin:22px 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .phase h3{font-size:18px;font-weight:900}
+  .phase span{color:var(--muted);font-size:13.5px}
+  .steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px 14px 62px;position:relative;scroll-margin-top:110px}
+  .step .n{position:absolute;left:16px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;font-weight:900;display:grid;place-items:center;font-size:15px}
+  .step.is-done{background:#f3f8f5;border-color:#cfe5da}
+  .step.is-done .n{background:var(--mint-d)}
+  .step-h{display:flex;align-items:flex-start;gap:10px;justify-content:space-between;flex-wrap:wrap}
+  .step-h h4{margin:4px 0 0;font-size:16.5px;line-height:1.4}
+  .step-h .t{font-size:12.5px;color:var(--muted);font-weight:600;margin-left:6px}
+  .done-box{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:#fff;white-space:nowrap}
+  .done-box input{accent-color:var(--mint-d);width:16px;height:16px;margin:0}
+  .step ol,.step ul{margin:8px 0 0;padding-left:20px;display:grid;gap:5px}
+  .step p{margin:8px 0 0}
+  .ok,.warn,.tip{border-radius:10px;padding:7px 11px;font-size:13.5px;margin-top:10px!important}
+  .ok{background:var(--mint-soft);color:#2f5f4d}
+  .warn{background:var(--red-soft);color:#8a3431}
+  .tip{background:var(--blue-soft);color:#3f5574}
+  kbd,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;background:#eef1f5;border-radius:6px;padding:1px 6px;color:#2c3442;word-break:break-all}
+  .ui{font-weight:700;color:#2c3442}
+  code.nw{white-space:nowrap;word-break:normal}
+
+  .files{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:12px}
+  .file{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px}
+  .file b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px}
+  .file .meta{font-size:12.5px;color:var(--muted)}
+  .file .row{gap:6px}
+
+  .tool{margin-top:12px;background:#fff;border:1.5px solid var(--blue);border-radius:12px;padding:12px;display:grid;gap:10px}
+  .tool label{display:grid;gap:4px;font-size:13.5px;font-weight:700}
+  .tool input{font:inherit;font-weight:400;font-size:14px;border:1px solid #d8dee7;border-radius:10px;padding:8px 10px;width:100%}
+  .tool .out{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .tool output{flex:1 1 260px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;background:#f4f6f9;border-radius:10px;padding:8px 10px;word-break:break-all;min-height:38px;color:var(--muted)}
+  .tool output.ready{color:#1f2a37;background:var(--mint-soft)}
+  .tool .msg-line{font-size:13px;margin:0}
+  .tool .msg-line.bad{color:var(--red)}
+
+  .cmds{width:100%;border-collapse:collapse;font-size:14.5px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .cmds th,.cmds td{text-align:left;padding:9px 12px;border-bottom:1px solid #eee7da;vertical-align:top}
+  .cmds th{background:#f3efe6;font-size:13px;color:var(--muted)}
+  .cmds tr:last-child td{border-bottom:0}
+  .cmds td:first-child{white-space:nowrap}
+  @media(max-width:600px){
+    .step{padding:12px 12px 12px 52px}
+    .step .n{left:12px;width:28px;height:28px;font-size:14px}
+    .cmds td:first-child{white-space:normal}
+    .progress{top:88px}
+  }
+</style>
+</head>
+<body>
+<header class="guide-top">
+  <div class="in">
+    <a class="brand" href="../../#w-shop" style="font-weight:700;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:8px"><i style="display:inline-block;width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,var(--blue),var(--mint))"></i>小店 AI 自動化</a>
+    <nav aria-label="頁面">
+      <a href="../../#w-shop">← 作品集</a>
+      <a href="../../demo/line/">LINE demo</a>
+      <a class="on" href="./" aria-current="page">安裝教學</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="eyebrow">正式版・安裝教學</span>
+    <h1>把 LINE 自動回覆＋訂位，裝到你自己的店</h1>
+    <p class="lead">和 <a href="../../demo/line/">demo</a> 同一套對話邏輯。用你的 LINE 官方帳號＋一張 Google 試算表，不用租主機、不用寫程式，照著 12 步複製貼上就能上線。</p>
+    <ul class="wins">
+      <li>💸 每月 <b>0 元</b>起</li>
+      <li>⏱ 約 <b>40 分鐘</b>裝好</li>
+      <li>📋 資料都在<b>你的</b>試算表</li>
+    </ul>
+    <div class="row">
+      <a class="btn green" href="#steps">開始安裝</a>
+      <a class="btn ghost" href="../../demo/line/">先看 demo 怎麼運作</a>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-what">
+    <div class="sec-h"><span class="label">裝好之後</span><h2 id="h-what">客人自己問、自己訂；你只處理需要你的事</h2></div>
+    <div class="what">
+      <div class="fact"><h3>💬 客人那邊</h3><ul>
+        <li>24 小時自動回答價格、營業時間、地址這類常見問題</li>
+        <li>一句話就能訂：「明天晚上 7 點 2 位」，自動查剩幾位</li>
+        <li>前一天晚上收到提醒，一鍵回「會到／改時間／取消」</li>
+      </ul></div>
+      <div class="fact"><h3>🧑‍🍳 你那邊</h3><ul>
+        <li>訂位自動寫進試算表；電話訂位也記在同一張，座位一起算</li>
+        <li>答不出來的問題才傳到你的 LINE，回一句就轉給客人，還能一鍵變成常見問題</li>
+        <li>有訂位的日子，早上 9 點收到當天總覽</li>
+      </ul></div>
+      <div class="fact"><h3>📗 改設定不用找人</h3><ul>
+        <li>營業日、時段、座位數、提醒時間：在試算表改</li>
+        <li>常見問題：一列一題，加關鍵字就會自動回</li>
+        <li>改完存檔，下一則訊息就生效</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="sec" id="steps" aria-labelledby="h-steps">
+    <div class="sec-h"><span class="label">安裝步驟</span><h2 id="h-steps">12 步，照順序做</h2>
+      <p>開始前準備好：</p>
+      <ul class="need">
+        <li>📱 LINE 官方帳號（還沒有的話第 1 步會開，免費）</li>
+        <li>📧 Google 帳號（個人 Gmail 最順）</li>
+        <li>💻 一台電腦（之後用手機就能管）</li>
+      </ul>
+    </div>
+    <div class="progress" aria-live="polite"><div class="bar"><i id="pBar"></i></div><span id="pTxt">已完成 0 / 12</span></div>
+
+    <div class="phase"><h3>A. LINE 那邊</h3><span>拿到一把「鑰匙」</span></div>
+    <ol class="steps">
+      <li class="step" id="s1"><span class="n">1</span>
+        <div class="step-h"><h4>開 LINE 官方帳號，打開 Messaging API<span class="t">5 分鐘</span></h4><label class="done-box"><input type="checkbox" data-s="1">完成</label></div>
+        <ol>
+          <li>到 <a href="https://manager.line.biz/" target="_blank" rel="noopener">LINE Official Account Manager</a> 登入；還沒有官方帳號就按「建立」（免費）。</li>
+          <li>進入帳號 → 右上 <span class="ui">設定</span> → 左邊 <span class="ui">Messaging API</span> → <span class="ui">啟用 Messaging API</span>。</li>
+          <li>它會要你選「服務提供者」：新建一個，名稱填店名就好。</li>
+        </ol>
+        <p class="ok">✅ 畫面出現 Channel ID、Channel secret，這步就完成了。</p>
+      </li>
+      <li class="step" id="s2"><span class="n">2</span>
+        <div class="step-h"><h4>拿到 Channel access token（小幫手的鑰匙）<span class="t">3 分鐘</span></h4><label class="done-box"><input type="checkbox" data-s="2">完成</label></div>
+        <ol>
+          <li>到 <a href="https://developers.line.biz/console/" target="_blank" rel="noopener">LINE Developers Console</a>（用同一個 LINE 帳號登入）→ 點剛剛的服務提供者 → 點你的官方帳號。</li>
+          <li>切到 <span class="ui">Messaging API</span> 分頁，拉到最下面 <span class="ui">Channel access token (long-lived)</span> → 按 <span class="ui">Issue</span>。</li>
+          <li>複製那一長串，先貼在記事本。</li>
+        </ol>
+        <p class="warn">⚠️ 這串等於店的鑰匙：不要傳給別人，也不要貼進試算表。</p>
+      </li>
+    </ol>
+
+    <div class="phase"><h3>B. Google 那邊</h3><span>放程式和資料</span></div>
+    <ol class="steps">
+      <li class="step" id="s3"><span class="n">3</span>
+        <div class="step-h"><h4>開一張 Google 試算表，打開 Apps Script<span class="t">2 分鐘</span></h4><label class="done-box"><input type="checkbox" data-s="3">完成</label></div>
+        <ol>
+          <li>到 <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> 開一張新試算表，取名「LINE 訂位小幫手」。</li>
+          <li>上方選單 <span class="ui">擴充功能</span> → <span class="ui">Apps Script</span>，會開一個程式編輯器分頁。</li>
+        </ol>
+      </li>
+      <li class="step" id="s4"><span class="n">4</span>
+        <div class="step-h"><h4>貼上兩個程式檔<span class="t">3 分鐘</span></h4><label class="done-box"><input type="checkbox" data-s="4">完成</label></div>
+        <ol>
+          <li>左邊已經有一個 <span class="ui">程式碼.gs</span>：點開，把裡面全部刪掉，貼上 <b>Code.gs</b>。</li>
+          <li>按「檔案」旁邊的 <span class="ui">＋</span> → <span class="ui">指令碼</span>，取名 <code>Bot</code>，一樣刪掉裡面的字，貼上 <b>Bot.gs</b>。</li>
+          <li>按 💾 儲存（Ctrl＋S／⌘＋S）。</li>
+        </ol>
+        <div class="files">
+          <div class="file"><b>Code.gs</b><span class="meta">接 LINE、讀寫試算表、定時提醒<span data-meta="Code.gs"></span></span>
+            <div class="row"><button class="btn sm" data-copy="Code.gs" type="button">📋 複製程式碼</button><a class="btn sm ghost" href="./Code.gs" download>下載</a></div></div>
+          <div class="file"><b>Bot.gs</b><span class="meta">對話邏輯（和 demo 同一份）<span data-meta="Bot.gs"></span></span>
+            <div class="row"><button class="btn sm" data-copy="Bot.gs" type="button">📋 複製程式碼</button><a class="btn sm ghost" href="./Bot.gs" download>下載</a></div></div>
+        </div>
+        <p class="ok">✅ 左邊看到「程式碼.gs」和「Bot.gs」，存檔後沒有紅字。</p>
+      </li>
+      <li class="step" id="s5"><span class="n">5</span>
+        <div class="step-h"><h4>放進 LINE 鑰匙<span class="t">1 分鐘</span></h4><label class="done-box"><input type="checkbox" data-s="5">完成</label></div>
+        <ol>
+          <li>左邊齒輪 <span class="ui">專案設定</span> → 拉到最下面 <span class="ui">指令碼屬性</span> → <span class="ui">新增指令碼屬性</span>。</li>
+          <li>屬性填 <code>LINE_TOKEN</code>，值貼上第 2 步的那串 → <span class="ui">儲存指令碼屬性</span>。</li>
+        </ol>
+        <p class="tip">💡 放在這裡只有你看得到，比寫在程式或試算表裡安全。</p>
+      </li>
+      <li class="step" id="s6"><span class="n">6</span>
+        <div class="step-h"><h4>執行「第一次設定」<span class="t">3 分鐘</span></h4><label class="done-box"><input type="checkbox" data-s="6">完成</label></div>
+        <ol>
+          <li>回到左邊 <span class="ui">‹› 編輯器</span>，打開「程式碼.gs」，上方函式選單選 <code>setup</code>，按 <span class="ui">▶ 執行</span>。</li>
+          <li>跳出「需要授權」：選你的 Google 帳號 → 看到「Google 尚未驗證這個應用程式」→ 點 <span class="ui">進階</span> → <span class="ui">前往 LINE 訂位小幫手（不安全）</span> → <span class="ui">允許</span>。</li>
+        </ol>
+        <p class="tip">💡 會說「未驗證」是因為程式是你自己的、沒有送 Google 審核。它要的權限只有：這一張試算表、連到 LINE、定時執行。</p>
+        <p class="ok">✅ 下方「執行紀錄」出現「✅ 設定完成」，裡面有 <b>key</b> 和<b>老闆登記密碼</b>；試算表多了 4 個分頁：設定、常見問題、訂位、客人問題。</p>
+      </li>
+      <li class="step" id="s7"><span class="n">7</span>
+        <div class="step-h"><h4>部署成網址<span class="t">2 分鐘</span></h4><label class="done-box"><input type="checkbox" data-s="7">完成</label></div>
+        <ol>
+          <li>右上 <span class="ui">部署</span> → <span class="ui">新增部署作業</span> → 左邊齒輪選 <span class="ui">網頁應用程式</span>。</li>
+          <li>執行身分：<span class="ui">我</span>；誰可以存取：<span class="ui">所有人</span> → <span class="ui">部署</span>。</li>
+          <li>複製「網頁應用程式」的網址（結尾是 <code>/exec</code>）。</li>
+        </ol>
+        <p class="tip">💡 選「所有人」是讓 LINE 的伺服器能把訊息送進來；沒有正確 key 的請求會直接被擋掉。</p>
+      </li>
+    </ol>
+
+    <div class="phase"><h3>C. 接起來、測一輪</h3><span>做完就上線了</span></div>
+    <ol class="steps">
+      <li class="step" id="s8"><span class="n">8</span>
+        <div class="step-h"><h4>把網址填回 LINE<span class="t">3 分鐘</span></h4><label class="done-box"><input type="checkbox" data-s="8">完成</label></div>
+        <ol>
+          <li>用下面的小工具組出完整網址（網址＋<code class="nw">?key=</code>…）。</li>
+          <li>LINE Developers → 你的官方帳號 → <span class="ui">Messaging API</span> 分頁 → <span class="ui">Webhook URL</span> → <span class="ui">Edit</span> → 貼上 → <span class="ui">Update</span>。</li>
+          <li>打開 <span class="ui">Use webhook</span>；<span class="ui">Webhook redelivery</span> 保持關閉。</li>
+        </ol>
+        <div class="tool" id="whTool">
+          <label for="whUrl">第 7 步複製的網址<input id="whUrl" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/……/exec"></label>
+          <label for="whKey">key（第 6 步執行紀錄裡的；或試算表選單「🤖 LINE 小幫手 → 顯示 Webhook 網址」）<input id="whKey" autocomplete="off" spellcheck="false" placeholder="一串英文數字，例如 3f9a…"></label>
+          <div class="out"><output id="whOut" for="whUrl whKey">填好上面兩格，這裡會出現完整網址</output><button class="btn sm" id="whCopy" type="button" disabled>複製</button></div>
+          <p class="msg-line" id="whMsg" role="status"></p>
+        </div>
+        <p class="tip">💡 按 <span class="ui">Verify</span> 可能顯示錯誤（302）：那是 Google 的網址會轉址，正常，不影響使用。直接用第 11 步實際傳訊息測。</p>
+      </li>
+      <li class="step" id="s9"><span class="n">9</span>
+        <div class="step-h"><h4>關掉官方帳號內建的自動回應<span class="t">1 分鐘</span></h4><label class="done-box"><input type="checkbox" data-s="9">完成</label></div>
+        <ol>
+          <li>LINE Official Account Manager → <span class="ui">設定</span> → <span class="ui">回應設定</span>。</li>
+          <li><span class="ui">Webhook</span>：開；<span class="ui">自動回應訊息</span>：關；<span class="ui">加入好友的歡迎訊息</span>：關（小幫手會自己打招呼，避免客人收到兩則）。</li>
+          <li><span class="ui">聊天</span> 可以保持開啟：小幫手先回，你一樣能在 LINE 官方帳號 App 裡直接跟客人聊。</li>
+        </ol>
+      </li>
+      <li class="step" id="s10"><span class="n">10</span>
+        <div class="step-h"><h4>老闆登記<span class="t">1 分鐘</span></h4><label class="done-box"><input type="checkbox" data-s="10">完成</label></div>
+        <ol>
+          <li>用你自己的 LINE 加官方帳號好友。</li>
+          <li>傳：<code>老闆登記 123456</code>（數字換成試算表「設定」分頁的「老闆登記密碼」）。</li>
+          <li>店長、合夥人也可以各自登記。</li>
+        </ol>
+        <p class="ok">✅ 收到「已登記為老闆」。之後答不出來的問題、取消訂位、早上的總覽都會傳到這個 LINE。</p>
+      </li>
+      <li class="step" id="s11"><span class="n">11</span>
+        <div class="step-h"><h4>測一輪<span class="t">5 分鐘</span></h4><label class="done-box"><input type="checkbox" data-s="11">完成</label></div>
+        <ol>
+          <li>傳 <code>營業時間</code> → 應該馬上收到回答。</li>
+          <li>傳 <code>明天晚上 7 點 2 位</code>（明天公休就換成「後天」）→ 照著回名字、電話 → 按 <span class="ui">確認送出</span>。打開試算表「訂位」分頁，多了一筆。</li>
+          <li>問一題常見問題裡沒有的（例如 <code>可以帶蛋糕嗎</code>）→ 老闆的 LINE 收到通知 → 回 <code>回覆 #Q編號 可以喔</code>（編號看通知），客人就會收到。</li>
+        </ol>
+        <p class="tip">💡 用自己的 LINE 測也可以：除了「今天、明天、待回覆、說明、回覆 #Q…」這些老闆指令，其他訊息都會當成客人處理。</p>
+      </li>
+      <li class="step" id="s12"><span class="n">12</span>
+        <div class="step-h"><h4>（建議）設定圖文選單<span class="t">10 分鐘</span></h4><label class="done-box"><input type="checkbox" data-s="12">完成</label></div>
+        <ol>
+          <li>LINE Official Account Manager → <span class="ui">圖文選單</span> → <span class="ui">建立</span> → 版型選 6 格。</li>
+          <li>每一格的「動作」選 <span class="ui">文字</span>，依序填：<code>菜單價格</code>、<code>營業時間</code>、<code>地址</code>、<code>我要訂位</code>、<code>我的訂位</code>、<code>我想問問題</code>。</li>
+          <li>「我要訂位」要和「設定」分頁的「預約按鈕文字」一樣；其他格的字要對得到「常見問題」的關鍵字。</li>
+        </ol>
+        <p class="ok">✅ 客人點一格＝幫他打好那句話，小幫手就會回。</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="sec" aria-labelledby="h-edit">
+    <div class="sec-h"><span class="label">上線之後</span><h2 id="h-edit">日常調整，都在試算表</h2><p>改完存檔，下一則訊息就照新的跑，不用重新部署。</p></div>
+    <div class="what">
+      <div class="fact"><h3>「設定」分頁</h3><ul><li>店名、營業日、可以訂的時段</li><li>每個時段最多幾位、每組最多幾位</li><li>前一天幾點提醒、歡迎詞、快速按鈕</li></ul></div>
+      <div class="fact"><h3>「常見問題」分頁</h3><ul><li>一列一題；關鍵字用「、」隔開</li><li>客人的訊息含其中一個詞，就自動回答</li><li>答案用你平常回客人的口氣寫</li></ul></div>
+      <div class="fact"><h3>「訂位」分頁</h3><ul><li>電話訂位直接加一列（日期 <code>12/20</code>、時間 <code>19:00</code>、人數、稱呼），座位一起算</li><li>要取消：狀態改成「已取消」</li><li>分頁名稱、第一列標題不要改</li></ul></div>
+    </div>
+    <h3 style="margin:22px 0 10px;font-size:18px">老闆指令（用你的 LINE 傳給官方帳號）</h3>
+    <table class="cmds">
+      <thead><tr><th scope="col">你傳</th><th scope="col">小幫手會</th></tr></thead>
+      <tbody>
+        <tr><td><code>回覆 #Q102 可以喔！</code></td><td>把你的回答傳給問問題的客人</td></tr>
+        <tr><td><code>加入常見問題 #Q102</code></td><td>這題加進常見問題，下次有人問就自動回答（回覆後也會出現按鈕）</td></tr>
+        <tr><td><code>今天</code>／<code>明天</code></td><td>回你當天的訂位清單和人數</td></tr>
+        <tr><td><code>待回覆</code></td><td>列出還沒回的客人問題</td></tr>
+        <tr><td><code>說明</code></td><td>列出所有指令</td></tr>
+      </tbody>
+    </table>
+    <p class="small muted" style="margin:8px 0 0">改的是程式（不是試算表）才要重新部署：部署 → 管理部署作業 → ✏️ 編輯 → 版本選「新版本」→ 部署，網址不會變。</p>
+  </section>
+
+  <section class="sec" aria-labelledby="h-cost">
+    <div class="sec-h"><span class="label">費用和限制</span><h2 id="h-cost">先講清楚，比較好安心用</h2></div>
+    <div class="what">
+      <div class="fact"><h3>每月費用</h3>
+        <table class="cost">
+          <tr><td>LINE 官方帳號（輕用量方案）</td><td>0 元</td></tr>
+          <tr><td>回覆客人的訊息</td><td>不算則數</td></tr>
+          <tr><td>提醒、通知（每月 200 則內）</td><td>0 元</td></tr>
+          <tr><td>Google 試算表＋Apps Script</td><td>0 元</td></tr>
+        </table>
+        <p class="small muted" style="margin:8px 0 0">算則數的只有「主動傳出去」的：每則提醒、每則老闆通知、你透過小幫手回客人。超過 200 則可升級中用量（每月 NT$1,000，3,000 則）；額度用完時，回覆客人照常，只有提醒和通知會暫停。價格以 LINE 台灣官方公告為準。</p>
+      </div>
+      <div class="fact"><h3>它做得到的範圍</h3><ul>
+        <li>適合每天幾十組訂位以內的小店；量很大建議用專門的訂位系統</li>
+        <li>回覆大約 1–3 秒（Google 的程式啟動要一點時間）</li>
+        <li>前一天的提醒，會在設定時間後 15 分鐘內送出</li>
+        <li>只回答試算表裡有的事；找不到答案就轉給你，不會自己編</li>
+      </ul></div>
+      <div class="fact"><h3>安全性</h3><ul>
+        <li>訂位和客人資料只存在你自己的 Google 試算表；除了 LINE 和 Google，不經過其他伺服器</li>
+        <li>Apps Script 讀不到 LINE 的簽章，所以用網址裡的 key 擋陌生請求：Webhook 網址不要公開</li>
+        <li>萬一外流：到「指令碼屬性」把 <code>WEBHOOK_KEY</code> 改成新的一串，再更新 LINE 的 Webhook URL</li>
+      </ul></div>
+    </div>
+
+    <h3 style="margin:22px 0 4px;font-size:18px">卡住了？</h3>
+    <details class="more"><summary>傳訊息完全沒反應</summary>
+      <p>依序檢查：① LINE Developers 的 <b>Use webhook</b> 有打開；② Webhook URL 結尾是 <code>/exec?key=…</code>（不是 <code>/dev</code>）；③ 部署時「誰可以存取」選的是「所有人」；④ Apps Script 左邊 <b>執行項目</b> 有沒有紅色錯誤。</p>
+      <p>用公司或學校的 Google 帳號，有時不能選「所有人」，請改用個人 Gmail。</p></details>
+    <details class="more"><summary>客人收到兩則回覆</summary>
+      <p>官方帳號的「自動回應訊息」或「加入好友的歡迎訊息」沒關（第 9 步），或 LINE Developers 的「Webhook redelivery」被打開了，關掉即可。</p></details>
+    <details class="more"><summary>前一天的提醒沒有送出</summary>
+      <p>Apps Script 左邊 <b>觸發條件</b> 要有 <code>everyQuarter</code>（每 15 分鐘）和 <code>morning</code>（每天早上）；沒有就再執行一次 <code>setup</code>。只有用 LINE 訂的客人會收到提醒（電話訂位沒有 LINE 可以傳）。也確認一下當月推播額度還有沒有。</p></details>
+    <details class="more"><summary>想換老闆、或重新登記</summary>
+      <p>到「指令碼屬性」刪掉 <code>OWNER_IDS</code>，再用新的 LINE 傳「老闆登記 密碼」。要換密碼，直接改「設定」分頁的「老闆登記密碼」。</p></details>
+    <details class="more"><summary>給工程師：程式怎麼分工？</summary>
+      <p><b>Bot.gs</b> 是對話邏輯（日期／時間／人數解析、座位計算含用餐時間重疊、提醒排程、問題轉接、從老闆回覆學新問題），不碰網路、不碰試算表，和網站 demo 跑的是同一份程式。<b>Code.gs</b> 負責接 LINE Webhook（LockService 避免兩人搶到同一個位子）、讀寫試算表、Flex 卡片、CacheService 存訂到一半的對話、定時觸發。</p>
+      <p><a href="https://github.com/lilying43/lilying43.github.io/tree/main/kit/line-booking-bot" target="_blank" rel="noopener">在 GitHub 看原始碼 →</a></p></details>
+  </section>
+
+  <div id="cta"></div>
+  <p class="foot">LINE 訂位小幫手・安裝教學｜步驟依 2026 年 12 月的 LINE 與 Google 後台畫面撰寫，按鈕名稱如有小改以實際畫面為準。</p>
+</main>
+
+<script type="module">
+import { $, $$, toast, ctaBand } from '../../demo/kit.js?v=1';
+
+/* ---------- 做完打勾（存在這台瀏覽器） ---------- */
+const KEY = 'demo-kit:line-guide';
+let done = {};
+try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { done = {}; }
+const boxes = $$('input[data-s]');
+function paint() {
+  let n = 0;
+  for (const b of boxes) { b.checked = !!done[b.dataset.s]; b.closest('.step').classList.toggle('is-done', b.checked); if (b.checked) n++; }
+  $('#pBar').style.width = (n / boxes.length * 100) + '%';
+  $('#pTxt').textContent = n === boxes.length ? '🎉 全部完成，已經上線了！' : `已完成 ${n} / ${boxes.length}`;
+}
+for (const b of boxes) b.addEventListener('change', () => {
+  done[b.dataset.s] = b.checked;
+  try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) { /* 不存也沒關係 */ }
+  paint();
+  if (b.checked) { const next = boxes.find((x) => !x.checked); if (next && +next.dataset.s === +b.dataset.s + 1) next.closest('.step').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+});
+paint();
+
+/* ---------- 複製程式碼 ---------- */
+const cache = {};
+async function getFile(name) {
+  if (!cache[name]) {
+    const r = await fetch('./' + name, { cache: 'no-cache' });
+    if (!r.ok) throw new Error(r.status);
+    cache[name] = await r.text();
+  }
+  return cache[name];
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    ta.remove(); return ok;
+  }
+}
+for (const name of ['Code.gs', 'Bot.gs']) getFile(name).then((t) => {
+  const el = $(`[data-meta="${name}"]`);
+  if (el) el.textContent = `・${t.split('\n').length} 行`;
+}).catch(() => {});
+for (const btn of $$('[data-copy]')) btn.addEventListener('click', async () => {
+  const name = btn.dataset.copy;
+  try {
+    const t = await getFile(name);
+    if (await copyText(t)) { toast(`已複製 ${name}（${t.split('\n').length} 行），貼到 Apps Script 編輯器`); btn.textContent = '✅ 已複製'; setTimeout(() => { btn.textContent = '📋 複製程式碼'; }, 2500); }
+    else toast('瀏覽器不讓複製，請改按「下載」');
+  } catch (e) { toast('讀取失敗，請改按「下載」'); }
+});
+
+/* ---------- 組 Webhook 網址 ---------- */
+const urlIn = $('#whUrl'), keyIn = $('#whKey'), out = $('#whOut'), msg = $('#whMsg'), copyBtn = $('#whCopy');
+const EXEC = /^https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/;
+function compose() {
+  let url = urlIn.value.trim(), key = keyIn.value.trim();
+  const inUrl = url.match(/[?&]key=([^&#\s]+)/);
+  if (inUrl && !key) key = inUrl[1];
+  url = url.replace(/[?#].*$/, '');
+  key = key.replace(/^\??key=/, '');
+  let warn = '';
+  if (url && /\/dev$/.test(url)) warn = '這是測試用網址（結尾 /dev），LINE 連不到。請到「部署 → 管理部署作業」複製結尾是 /exec 的網址。';
+  else if (url && !EXEC.test(url)) warn = '網址應該長得像 https://script.google.com/macros/s/……/exec（第 7 步「網頁應用程式」那一格）。';
+  else if (key && !/^[A-Za-z0-9_-]{8,64}$/.test(key)) warn = 'key 應該是一串英文數字（第 6 步執行紀錄裡「?key=」後面那串）。';
+  const ready = !!url && !!key && !warn;
+  out.textContent = ready ? `${url}?key=${key}` : '填好上面兩格，這裡會出現完整網址';
+  out.classList.toggle('ready', ready);
+  copyBtn.disabled = !ready;
+  msg.textContent = warn || (ready ? '✅ 格式正確，複製後貼到 LINE Developers 的 Webhook URL。' : '');
+  msg.classList.toggle('bad', !!warn);
+}
+urlIn.addEventListener('input', compose); keyIn.addEventListener('input', compose);
+copyBtn.addEventListener('click', async () => { if (await copyText(out.textContent)) toast('已複製 Webhook 網址'); });
+
+ctaBand($('#cta'), { title: '不想自己裝？我幫你裝好', text: '開好 Messaging API、把你的菜單和常見問題整理進試算表、設定圖文選單，陪你用自己的手機測一輪，約 1–2 天上線。' });
+</script>
+</body>
+</html>

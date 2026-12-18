@@ -1,634 +1,487 @@
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
 <head>
-<script src="../shop-backend.js?v=3"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<title>Google 評論自動回覆 demo｜小店 AI 自動化（範例）</title>
+<meta name="description" content="新評論進來，AI 依內容和店家資料寫好回覆：好評自動發布，負評和客訴先傳到老闆的 LINE，一鍵送出。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='10' height='10' rx='3' fill='%236f88a8'/%3E%3C/svg%3E">
-<title>Google 評論小幫手｜小店 AI 自動化（範例）</title>
+<link rel="stylesheet" href="../kit.css?v=1">
 <style>
- 
-:root{
-  --bg:#f6f2ea; --card:#fffdf9; --line:#e4ddd0; --ink:#3d4757; --muted:#7d8796;
-  --blue:#6f86a3; --blue-d:#566c88; --blue-soft:#e6ecf3; --mint:#9fcfbd; --mint-d:#5f9e86; --mint-soft:#e5f3ed;
-  --warn:#c48a6a; --warn-soft:#f7ebe3; --red:#c0504d; --red-soft:#fbe7e6; --amber:#b8860b; --amber-soft:#fbf1d6;
-  --radius:12px;
-}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei","WenQuanYi Zen Hei",sans-serif}
-a{color:var(--blue-d)}
-.wrap{max-width:1100px;margin:0 auto;padding:16px 14px 48px}
-.wrap.narrow{max-width:780px}
-h1{font-size:22px;margin:6px 0 4px;font-weight:700;letter-spacing:.02em}
-h2{font-size:17px;margin:0 0 10px;font-weight:650;display:flex;align-items:center;gap:8px}
-h2 .no{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;flex:none}
-h3{font-size:15.5px;margin:0 0 6px;font-weight:650}
-.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.setup{display:grid;gap:8px;margin:4px 0 12px;padding:12px 14px}
+.setup .row{gap:10px 14px}
+.mode-desc{margin:0;font-size:14px;color:#4a5363}
+.mode-desc b{color:var(--ink)}
+.kpis{margin-bottom:14px}
+.stage{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) 380px;align-items:start}
+.owner-col{position:sticky;top:64px;display:grid;gap:6px;justify-items:center}
+.is-playing .owner-col{top:118px}
+.owner-col .phone .scr{height:min(640px,calc(100vh - 190px));min-height:440px}
+.owner-col .label{justify-self:start}
+@media(max-width:900px){.stage{grid-template-columns:1fr}.owner-col{position:static}.owner-col .phone .scr{height:600px}}
 
- 
-.topnav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-.topnav .in{max-width:1100px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.topnav .brand{font-weight:700;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:8px}
-.topnav .brand i{display:inline-block;width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,var(--blue),var(--mint))}
-.topnav nav{display:flex;gap:4px;flex-wrap:wrap}
-.topnav nav a{text-decoration:none;color:var(--muted);padding:4px 10px;border-radius:999px;font-size:13.5px}
-.topnav nav a.on{background:var(--blue-soft);color:var(--blue-d);font-weight:600}
-.demo-flag{margin-left:auto;font-size:12px;background:var(--amber-soft);color:#7a5a07;border-radius:999px;padding:3px 10px}
+/* 模擬的 Google 地圖評論區 */
+.gfeed{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.g-head{padding:14px 18px 12px;border-bottom:1px solid #eceff2;display:grid;gap:4px}
+.g-head .sim{font-size:12px;color:var(--muted)}
+.g-head h2{font-size:20px}
+.g-score{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.g-score b{font-size:24px;color:var(--ink)}
+.stars{color:#e3a008;letter-spacing:1px;white-space:nowrap}
+.stars i{font-style:normal;color:#d6dadf}
+.write{padding:12px 18px 14px;border-bottom:1px solid #eceff2;background:#f8fafc;display:grid;gap:8px}
+.write h3{font-size:15px}
+.star-pick{display:flex;gap:2px;flex-direction:row-reverse;justify-content:flex-end}
+.star-pick input{position:absolute;opacity:0;pointer-events:none}
+.star-pick label{font-size:28px;line-height:1;color:#d6dadf;cursor:pointer;padding:0 2px}
+.star-pick input:checked ~ label,.star-pick label:hover,.star-pick label:hover ~ label{color:#e3a008}
+.star-pick input:focus-visible + label{outline:3px solid #9cc3ef;border-radius:4px}
+.write input[type=text],.write textarea{width:100%;font:inherit;font-size:15px;border:1px solid #d8dee7;border-radius:10px;padding:8px 10px;background:#fff}
+.write textarea{min-height:70px;resize:vertical}
+.ideas{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;align-items:center}
+.ideas button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;cursor:pointer;font-size:13px}
+.ideas button:hover{border-color:var(--ink)}
+.g-review{padding:14px 18px;border-bottom:1px solid #eceff2;display:grid;gap:7px;animation:pop .3s ease}
+.g-review.fresh{background:#fffdf2}
+.g-review .who{display:flex;align-items:center;gap:10px}
+.g-review .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.g-review .nm{font-weight:700;font-size:14.5px;line-height:1.3}
+.g-review .meta{font-size:13px;color:var(--muted)}
+.g-review p{margin:0}
+.g-reply{background:#f3f4f6;border-radius:10px;padding:9px 12px;font-size:14px;display:grid;gap:3px}
+.g-reply .rh{font-size:13px;font-weight:700}
+.g-reply .rh span{font-weight:400;color:var(--muted)}
+.ai-note{border:1.5px dashed #c9d3df;border-radius:10px;padding:6px 10px;font-size:13px;color:#4a5363;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.ai-note .lbl{font-weight:700;color:var(--blue-d)}
+.ai-note .route{margin-left:auto;font-weight:700}
+.reading{color:var(--muted)}
+.reading::after{content:"";display:inline-block;width:1em;text-align:left;animation:dots 1s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+.more-old{display:block;width:100%;border:0;border-top:1px solid #eceff2;background:#fafbfc;padding:12px;font:inherit;font-size:14px;color:var(--blue-d);font-weight:700;cursor:pointer}
+.more-old:hover{background:#f1f4f8}
 
-section.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:14px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
-.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.grid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.grid .full{grid-column:1/-1}
-label.f{min-width:0;display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
-label.f span.l{color:var(--ink)}
-input[type=number],input[type=text],input[type=email],input[type=tel],input[type=date],input[type=time],input[type=search],select,textarea{
-  width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:38px}
-textarea{min-height:120px;resize:vertical;line-height:1.6}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--blue-soft);border-color:var(--blue)}
-.hint{font-size:12.5px;color:var(--muted);margin:4px 0 0}
-.note{background:var(--blue-soft);border-radius:8px;padding:8px 10px;font-size:13px;color:#4d5d73;margin-top:10px}
-.note.warn{background:var(--warn-soft);color:#7d5236}
-
-.btn{font:inherit;font-size:14px;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:8px;padding:7px 14px;cursor:pointer;min-height:36px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
-.btn:hover{background:var(--blue-d)}
-.btn.ghost{background:#fff;color:var(--blue-d)}
-.btn.ghost:hover{background:var(--blue-soft)}
-.btn.mint{background:var(--mint-d);border-color:var(--mint-d)}
-.btn.danger{background:#fff;color:var(--red);border-color:#e3b3b1}
-.btn.small{font-size:12.5px;padding:3px 9px;min-height:28px}
-.btn[disabled]{opacity:.45;cursor:not-allowed}
-.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-
-table.t{width:100%;border-collapse:collapse;font-size:13.5px}
-table.t th{text-align:left;color:var(--muted);font-weight:600;font-size:12.5px;border-bottom:1px solid var(--line);padding:6px 6px}
-table.t td{border-bottom:1px dashed var(--line);padding:6px 6px;vertical-align:top}
-table.t td.num,table.t th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.scroll-x{overflow-x:auto}
-
-.badge{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;background:var(--blue-soft);color:var(--blue-d);white-space:nowrap}
-.badge.good{background:var(--mint-soft);color:#3c7a63}
-.badge.bad{background:var(--red-soft);color:var(--red)}
-.badge.mid{background:var(--amber-soft);color:#7a5a07}
-.badge.gray{background:#eee;color:#666}
-
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.kpi .k{font-size:12px;color:var(--muted)}
-.kpi .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
-.kpi .v.pos{color:var(--mint-d)} .kpi .v.neg{color:var(--red)}
-
- 
-mark.risk{border-radius:3px;padding:0 2px}
-mark.risk.red{background:var(--red-soft);color:var(--red);text-decoration:underline wavy var(--red);text-underline-offset:3px}
-mark.risk.amber{background:var(--amber-soft);color:#7a5a07}
-.checked-text{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px;line-height:1.75}
-.check-sum{font-size:13px;margin-top:6px}
-.check-sum.ok{color:var(--mint-d)} .check-sum.bad{color:var(--red)} .check-sum.mid{color:#7a5a07}
-.src{font-size:12px;color:var(--muted)}
-
- 
-.hero{background:linear-gradient(135deg,#fff 0%,var(--blue-soft) 100%);border:1px solid var(--line);border-radius:16px;padding:22px 20px;margin-bottom:14px}
-.hero h1{font-size:26px}
-.hero .lead{font-size:16px;color:#4d5d73;margin:6px 0 14px}
-.pains{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-.pain{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
-.pain b{display:block;margin-bottom:4px}
-ul.tight{margin:6px 0;padding-left:20px} ul.tight li{margin:3px 0}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-
- 
-.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
-.flow .step{flex:1 1 140px;background:#fff;border:1.5px solid var(--blue);border-radius:10px;padding:8px 10px;position:relative;min-width:130px}
-.flow .step.human{border-color:var(--mint-d);background:var(--mint-soft)}
-.flow .step.auto{border-style:solid}
-.flow .step .n{font-size:11px;color:var(--muted)}
-.flow .step b{display:block;font-size:14px}
-.flow .step small{display:block;color:var(--muted);font-size:12px;line-height:1.45;margin-top:2px}
-.flow .arrow{align-self:center;color:var(--blue);font-weight:700}
-.legend{display:flex;gap:12px;font-size:12px;color:var(--muted);margin-top:8px}
-.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px;border:1.5px solid var(--blue);background:#fff}
-.legend span.h::before{border-color:var(--mint-d);background:var(--mint-soft)}
-
-.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}
-.shots figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.shots img{width:100%;display:block;border-bottom:1px solid var(--line)}
-.shots figcaption{font-size:13px;padding:8px 10px;color:var(--muted)}
-
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#333c;color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;z-index:99;pointer-events:none;opacity:0;transition:opacity .2s}
-.toast.on{opacity:1}
-footer.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:20px}
-.empty{color:var(--muted);text-align:center;padding:18px;font-size:14px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.spacer{flex:1}
-
-@media (max-width:720px){
-  .grid,.grid.g3,.grid.g4,.cols{grid-template-columns:1fr}
-  .flow .arrow{display:none}
-  .hero h1{font-size:22px}
-}
-@media print{
-  .topnav,.no-print{display:none!important}
-  body{background:#fff}
-  section.panel{break-inside:avoid;border-color:#ccc}
-}
-</style>
-<style>
-.bell{position:relative;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-size:14px}
-.bell .dot{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;border-radius:999px;font-size:11px;padding:0 6px}
-.notes{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:8px}
-.notes div{font-size:13.5px;padding:4px 0;border-bottom:1px dashed var(--line)} .notes div:last-child{border:0}
-.notes .unread{font-weight:600}
-.filters{display:flex;gap:4px;flex-wrap:wrap}
-.filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
-.filters button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
-.rv{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
-.rv.urgent{border-color:var(--red);box-shadow:0 0 0 2px var(--red-soft)}
-.rv .head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.stars{color:#e0a100;letter-spacing:1px;font-size:15px}
-.stars .off{color:#ddd}
-.rv .body{margin:6px 0;font-size:14.5px}
-.rv textarea{min-height:90px}
-.rv .reply{background:var(--mint-soft);border-radius:8px;padding:8px 10px;font-size:14px;white-space:pre-wrap}
+/* 月報 */
+.report{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:800px){.report{grid-template-columns:1fr}}
+.dist{display:grid;gap:4px;font-size:13px}
+.dist div{display:grid;grid-template-columns:2.2em 1fr 2em;gap:8px;align-items:center}
+.dist i{display:block;height:8px;border-radius:4px;background:#e3a008}
+.dist .track{background:#eef0f3;border-radius:4px;overflow:hidden}
+.tops{display:grid;gap:6px;font-size:14px}
+.tops div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.sugg{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14.5px}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="row"><div><h1 id="title">Google 評論小幫手</h1><p class="sub" style="margin:0">匯入評論 → 自動分類 → AI 回覆草稿 → 老闆核准才使用。</p></div>
-    <span class="spacer"></span><button class="bell" id="bell" type="button">🔔 通知<span class="dot" id="dot" hidden></span></button></div>
-  <div class="notes" id="notes" hidden></div>
-
-  <section class="panel" style="margin-top:14px"><div class="kpis" id="kpis"></div></section>
-
-  <section class="panel">
-    <h2>匯入評論</h2>
-    <p class="hint">支援 CSV（第一列放欄名：評論者、星等、評論內容、日期）。可以從 Google 商家後台手動整理、或請工讀生每週貼一次。重複的評論會自動略過。<b>不爬取 Google 網頁。</b></p>
-    <div class="actions" style="margin-top:8px">
-      <label class="btn ghost small" style="cursor:pointer">選擇 CSV 檔<input type="file" id="file" accept=".csv,text/csv" hidden></label>
-      <button class="btn ghost small" type="button" id="pasteBtn">直接貼上</button>
-      <a class="btn ghost small" href="/api/reviews/sample.csv">下載範例 CSV（3 則新評論＋1 則重複）</a>
-      <span class="spacer"></span>
-      <a class="btn small" href="report.html">每月評論報告</a>
-      <a class="btn ghost small" href="/api/reviews/replies.csv">下載已核准回覆</a>
-      <button class="btn danger small" type="button" id="reset">重置範例資料</button>
-    </div>
-    <div id="pasteWrap" hidden style="margin-top:8px"><textarea id="paste" placeholder="評論者,星等,評論內容,日期"></textarea>
-      <div class="actions" style="margin-top:6px"><button class="btn small" type="button" id="pasteGo">匯入</button></div></div>
-    <div id="importMsg" class="note" hidden></div>
+<div class="wrap" id="root">
+  <section class="hero">
+    <span class="eyebrow">小店 AI 自動化 demo・Google 評論</span>
+    <h1>Google 評論自動回覆</h1>
+    <p class="lead">新評論一進來，AI 讀完內容、照你的店家資料寫好回覆。<b>好評直接發布；負評和客訴先傳到你的 LINE</b>，按一下才送出。</p>
+    <ul class="wins"><li>回覆率 <b>100%</b></li><li>每則依內容寫，<b>不套模板</b></li><li>老闆一週只要<b>按幾下</b></li></ul>
+    <div class="row"><button class="btn" id="play" type="button">▶ 模擬 6 則新評論進來</button><a class="btn ghost" href="#write">✍️ 自己寫一則評論試試</a><a class="btn ghost" href="#connect">真的上線怎麼串？</a></div>
   </section>
 
-  <div class="row" style="margin-bottom:10px">
-    <div class="filters" id="filters">
-      <button data-f="todo" class="on">待處理</button><button data-f="urgent">優先處理</button><button data-f="negative">負評</button>
-      <button data-f="neutral">普通</button><button data-f="positive">好評</button><button data-f="approved">已核准</button><button data-f="all">全部</button>
+  <div class="play-bar" id="bar" hidden aria-live="polite"><span class="step-txt" id="barTxt"></span><button class="btn ghost" id="fast" type="button">跳過動畫</button><button class="btn" id="stop" type="button">停止</button></div>
+
+  <section class="panel setup" aria-labelledby="modeLbl">
+    <div class="row"><span class="label" id="modeLbl">自動化程度（老闆自己選）</span>
+      <div class="seg" role="radiogroup" aria-labelledby="modeLbl">
+        <label><input type="radio" name="mode" value="manual"> 每則都先問我</label>
+        <label><input type="radio" name="mode" value="smart"> 好評自動回（建議）</label>
+        <label><input type="radio" name="mode" value="auto"> 全自動</label>
+      </div>
+      <span class="spacer"></span><button class="btn ghost sm" id="reset" type="button">重來</button>
     </div>
-    <span class="spacer"></span><input type="search" id="q" placeholder="搜尋評論內容" style="max-width:220px">
+    <p class="mode-desc" id="modeDesc"></p>
+  </section>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="stage">
+    <section class="gfeed" aria-labelledby="gTitle">
+      <div class="g-head">
+        <span class="sim">模擬畫面：客人在 Google 地圖看到的評論區</span>
+        <h2 id="gTitle">範例・巷口早午餐</h2>
+        <div class="g-score"><b id="avg">4.0</b><span class="stars" id="avgStars"></span><span id="cnt"></span></div>
+      </div>
+      <form class="write" id="write" autocomplete="off">
+        <h3>✍️ 你當客人：寫一則評論，看系統怎麼處理</h3>
+        <div class="star-pick" role="radiogroup" aria-label="星等">
+          <input type="radio" name="rating" id="s5" value="5"><label for="s5" title="5 星">★</label>
+          <input type="radio" name="rating" id="s4" value="4"><label for="s4" title="4 星">★</label>
+          <input type="radio" name="rating" id="s3" value="3"><label for="s3" title="3 星">★</label>
+          <input type="radio" name="rating" id="s2" value="2"><label for="s2" title="2 星">★</label>
+          <input type="radio" name="rating" id="s1" value="1"><label for="s1" title="1 星">★</label>
+        </div>
+        <input type="text" name="author" maxlength="20" placeholder="你的稱呼（選填），例如：吳小姐" aria-label="稱呼">
+        <textarea name="text" maxlength="400" placeholder="例如：鐵板麵很好吃，但是週末等了 40 分鐘…" aria-label="評論內容"></textarea>
+        <div class="ideas"><span class="muted">懶得打？點一個：</span>
+          <button type="button" data-r="1" data-t="外帶的薯餅冷掉了，等了一個小時才拿到，很失望。">★1 外帶冷掉</button>
+          <button type="button" data-r="5" data-t="鐵板麵超好吃，老闆娘很親切，下次想試試看鬆餅！">★5 稱讚＋想再來</button>
+          <button type="button" data-r="4" data-t="奶茶有點太甜，不過蛋餅很酥，整體不錯。">★4 有小建議</button>
+          <button type="button" data-r="5" data-t="Great breakfast spot! The egg crepe was amazing and staff were super friendly.">★5 英文評論</button>
+        </div>
+        <div class="row"><button class="btn sm" type="submit">發布評論（模擬）</button><span class="small muted" id="writeMsg"></span></div>
+      </form>
+      <div id="feed"></div>
+    </section>
+
+    <aside class="owner-col" aria-label="老闆的 LINE">
+      <span class="label">老闆的手機：只在需要你的時候通知</span>
+      <div class="phone owner" id="ownerPhone">
+        <div class="scr">
+          <div class="bar"><span class="av" aria-hidden="true">⭐</span><div><b>巷口早午餐・評論小幫手</b><small>LINE 通知（模擬）</small></div></div>
+          <div class="msgs" id="ownerMsgs" aria-live="polite"></div>
+        </div>
+      </div>
+    </aside>
   </div>
-  <div id="list"></div>
-  <footer class="foot">店家與評論皆為「範例」虛構資料。回覆核准後請自行貼到 Google 商家後台，本程式不會代為發布。</footer>
+
+  <section class="sec" id="report">
+    <div class="sec-h"><span class="label">每月 1 號早上自動傳到你的 LINE</span><h2>評論月報：大家在說什麼、先改哪裡</h2><p>不用自己看完每一則：系統統計星等、最常被稱讚和抱怨的地方，再給你這個月最值得先做的改善。</p></div>
+    <div class="report">
+      <div class="panel" style="display:grid;gap:12px">
+        <div class="kpis" id="rKpis"></div>
+        <div><span class="label">星等分布</span><div class="dist" id="dist"></div></div>
+        <div><span class="label">被點名最多的品項</span><div class="tops" id="items"></div></div>
+      </div>
+      <div class="panel" style="display:grid;gap:12px;align-content:start">
+        <div><span class="label">最常被稱讚</span><div class="tops" id="praise"></div></div>
+        <div><span class="label">這個月建議先做</span><ol class="sugg" id="sugg"></ol></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="after"></div>
+  <p class="foot">店家、評論、人名全部是範例。這頁沒有連到 Google 和 AI，資料只存在你的瀏覽器。</p>
 </div>
+<button class="mobile-ping" id="ping" type="button" hidden>老闆的 LINE 有新通知 ↓</button>
+
 <script type="module">
-// shared/compliance.js
-var RULES = [
-  // 醫療效能：食品、一般商品、餐飲都不能宣稱
-  {
-    level: "red",
-    group: "醫療效能",
-    reason: "一般商品／食品不得宣稱醫療效能",
-    words: [
-      "治療",
-      "治癒",
-      "根治",
-      "療效",
-      "消炎",
-      "殺菌",
-      "抗癌",
-      "防癌",
-      "降血壓",
-      "降血糖",
-      "降血脂",
-      "降膽固醇",
-      "預防疾病",
-      "改善失眠",
-      "治失眠",
-      "增強免疫力",
-      "提升免疫力",
-      "排毒",
-      "解毒",
-      "活血",
-      "補腎",
-      "壯陽",
-      "護肝",
-      "顧肝",
-      "減肥",
-      "瘦身",
-      "變瘦",
-      "會瘦",
-      "吃不胖",
-      "不發胖",
-      "不復胖",
-      "燃脂",
-      "消脂",
-      "溶脂",
-      "抑制食慾",
-      "幫助消化",
-      "改善便秘",
-      "降火",
-      "消腫",
-      "止痛",
-      "藥效"
-    ]
-  },
-  // 美容功效：沒有許可證明不要寫
-  {
-    level: "red",
-    group: "美容功效",
-    reason: "未經核可的美容功效宣稱",
-    words: [
-      "美白",
-      "淡斑",
-      "去斑",
-      "除皺",
-      "抗皺",
-      "抗老",
-      "逆齡",
-      "凍齡",
-      "回春",
-      "緊緻拉提",
-      "生髮",
-      "防掉髮",
-      "豐胸",
-      "瘦臉",
-      "小臉",
-      "去痘",
-      "消痘",
-      "毛孔消失",
-      "膠原蛋白增生",
-      "換膚"
-    ]
-  },
-  // 投資與金錢承諾
-  {
-    level: "red",
-    group: "投資承諾",
-    reason: "不提供投資建議或獲利保證",
-    words: [
-      "保證獲利",
-      "穩賺",
-      "穩賺不賠",
-      "保本",
-      "必漲",
-      "飆股",
-      "報酬率",
-      "年化報酬",
-      "投資建議",
-      "被動收入保證",
-      "躺著賺",
-      "財富自由",
-      "翻倍"
-    ]
-  },
-  // 超出服務範圍的話題（以 Unicode 跳脫寫，頁面與原始碼都不會出現這些字）
-  {
-    level: "red",
-    group: "超出服務範圍",
-    reason: "本服務不涉及此類商品或話題",
-    words: ["\u4fdd\u96aa", "\u4fdd\u55ae", "\u7406\u8ce0", "\u6295\u4fdd"]
-  },
-  // 絕對與誇大用語
-  {
-    level: "red",
-    group: "絕對用語",
-    reason: "絕對化或保證式用語容易被認定為誇大不實",
-    words: [
-      "最好",
-      "最強",
-      "最佳",
-      "最便宜",
-      "最低價",
-      "全台最低",
-      "最有效",
-      "最頂級",
-      "第一名",
-      "第一品牌",
-      "NO.1",
-      "No.1",
-      "唯一",
-      "百分之百",
-      "100%",
-      "保證",
-      "絕對",
-      "零風險",
-      "無副作用",
-      "永久有效",
-      "立即見效",
-      "一次見效"
-    ]
-  },
-  // 需要證據的說法：不能捏造
-  {
-    level: "amber",
-    group: "需有根據",
-    reason: "數字、排名、見證都要有真實來源，沒有就刪掉",
-    words: [
-      "好評如潮",
-      "萬人推薦",
-      "網友激推",
-      "銷售第一",
-      "銷量冠軍",
-      "回購率",
-      "滿意度",
-      "見證",
-      "親身實證",
-      "醫師推薦",
-      "專家推薦",
-      "營養師推薦",
-      "熱銷",
-      "秒殺",
-      "限量",
-      "原價"
-    ]
-  }
+import { $, $$, esc, sleep, pace, toast, store, topnav, ctaBand, chat, connectSection } from '../kit.js?v=1';
+import { PROFILE, analyse, compose, riskCheck, itemsIn } from './composer.js?v=1';
+
+topnav('reviews');
+
+/* ---------- 範例資料 ---------- */
+const HISTORY = [ // [稱呼, 星等, 幾天前, 評論, 誰回的]
+  ['陳小姐', 5, 3, '蛋餅皮很酥，醬料是自己調的很香，老闆娘超親切，每天上班前都來買。', 'auto'],
+  ['林先生', 4, 5, '鐵板麵好吃，份量也夠，不過假日出餐有點慢，等了快 20 分鐘。', 'auto'],
+  ['阿凱', 5, 7, '總匯三明治料很多，CP 值很高，推！', 'auto'],
+  ['黃先生', 2, 9, '點了大冰奶結果做成小杯，結帳時也沒發現，下次會注意。', 'owner'],
+  ['張小姐', 4, 12, '很好找，捷運站走過來 3 分鐘，奶茶不會太甜，下次想試試看鬆餅。', 'auto'],
+  ['李先生', 5, 14, '老闆會記得常客的口味，服務很貼心。', 'auto'],
+  ['林媽媽', 5, 17, '厚片很厚，花生醬給很多，小朋友很喜歡。', 'auto'],
+  ['Ken', 2, 20, '外帶的薯餅冷掉了，回到公司已經軟掉，有點可惜。', 'owner']
 ];
-var CACHE = RULES.flatMap((r) => r.words.map((w) => ({ word: w, rule: r }))).sort((a, b) => b.word.length - a.word.length);
-function checkText(text) {
-  const s = String(text || "");
-  const hits = [];
-  const taken = new Array(s.length).fill(false);
-  for (const { word, rule } of CACHE) {
-    let from = 0;
-    const hay = /[A-Za-z]/.test(word) ? s.toLowerCase() : s;
-    const needle = /[A-Za-z]/.test(word) ? word.toLowerCase() : word;
-    while (true) {
-      const i = hay.indexOf(needle, from);
-      if (i < 0) break;
-      const end = i + needle.length;
-      let free = true;
-      for (let k = i; k < end; k++) if (taken[k]) {
-        free = false;
-        break;
-      }
-      if (free) {
-        for (let k = i; k < end; k++) taken[k] = true;
-        hits.push({ start: i, end, word: s.slice(i, end), level: rule.level, group: rule.group, reason: rule.reason });
-      }
-      from = end;
-    }
-  }
-  const re = /【待補[^】]*】/g;
-  let m;
-  while (m = re.exec(s)) {
-    hits.push({ start: m.index, end: m.index + m[0].length, word: m[0], level: "amber", group: "待補資料", reason: "送出前要填入真實資料" });
-  }
-  return hits.sort((a, b) => a.start - b.start);
-}
-function summarize(hits) {
-  const red = hits.filter((h) => h.level === "red").length;
-  const amber = hits.length - red;
-  return {
-    red,
-    amber,
-    ok: red === 0 && amber === 0,
-    label: red ? `${red} 處建議改寫` + (amber ? `、${amber} 處請確認` : "") : amber ? `${amber} 處請確認` : "檢核通過"
-  };
-}
-function esc(t) {
-  return String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-}
-function highlightHTML(text) {
-  const s = String(text || "");
-  const hits = checkText(s);
-  let out = "", at = 0;
-  for (const h of hits) {
-    if (h.start < at) continue;
-    out += esc(s.slice(at, h.start));
-    out += `<mark class="risk ${h.level}" title="${esc(h.group + "：" + h.reason)}">${esc(s.slice(h.start, h.end))}</mark>`;
-    at = h.end;
-  }
-  return out + esc(s.slice(at));
-}
+const STREAM = [
+  ['王小姐', 5, '第一次來，被老闆娘的笑容圈粉，起司蛋餅超好吃！'],
+  ['周先生', 2, '週六早上等了 35 分鐘才出餐，問了店員也沒有說明，有點失望。'],
+  ['小芸', 4, '蘿蔔糕煎得很香，可惜醬油膏有點太鹹。'],
+  ['鄭小姐', 1, '餐點裡面有頭髮，跟店員說只換了一份，態度不太好。'],
+  ['Emily Chen', 5, 'Best breakfast near the station! The egg crepe was crispy and the milk tea was perfect.'],
+  ['吳小姐', 3, '附近不好停車，騎機車比較方便，餐點中規中矩。']
+];
+const COLORS = ['#5b8def', '#e06c75', '#56b6a0', '#c678dd', '#e5a144', '#4fa3c7', '#8f7ad8', '#d4736b'];
+const MIN = 6e4, DAY = 864e5;
 
-// shared/ui.js
-var $ = (sel, root = document) => root.querySelector(sel);
-var $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-function esc2(s) {
-  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const MODES = {
+  manual: '<b>每則都先問我：</b>每一則評論，AI 都會寫好回覆傳到你的 LINE，你按「送出」才會發布。',
+  smart: '<b>好評自動回（建議）：</b>4–5 星直接自動回覆；3 星以下先傳到你的 LINE。提到食安的評論，不管幾星都一定先通知你。',
+  auto: '<b>全自動：</b>除了食安客訴，全部自動回覆；你只會收到通知和每週摘要。'
+};
+
+let seq = 0;
+const uid = (p) => p + Date.now().toString(36) + (seq++).toString(36);
+function mkReview(author, rating, text, at, mine = false) {
+  const r = { id: uid('r'), author, rating, text, at, mine, color: COLORS[(author.codePointAt(0) || 0) % COLORS.length] };
+  r.a = analyse(rating, text); r.draft = compose(r, PROFILE);
+  return r;
 }
-async function api(path, opts = {}) {
-  const init = { method: opts.method || (opts.body ? "POST" : "GET"), headers: {} };
-  if (opts.body !== void 0) {
-    init.headers["Content-Type"] = "application/json";
-    init.body = JSON.stringify(opts.body);
-  }
-  const r = await fetch(path, init);
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data.error || "發生錯誤（" + r.status + "）");
-  return data;
-}
-var toastEl;
-function toast(msg) {
-  if (!toastEl) {
-    toastEl = document.createElement("div");
-    toastEl.className = "toast";
-    document.body.appendChild(toastEl);
-  }
-  toastEl.textContent = msg;
-  toastEl.classList.add("on");
-  clearTimeout(toastEl._t);
-  toastEl._t = setTimeout(() => toastEl.classList.remove("on"), 2200);
-}
-async function copy(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand("copy");
-    ta.remove();
-  }
-  toast("已複製");
-}
-function renderCheck(container, text) {
-  const hits = checkText(text);
-  const s = summarize(hits);
-  const cls = s.red ? "bad" : s.amber ? "mid" : "ok";
-  const reasons = [...new Map(hits.map((h) => [h.group, h])).values()].map((h) => `<li><b>${esc2(h.group)}</b>：${esc2(h.reason)}（${esc2(hits.filter((x) => x.group === h.group).map((x) => x.word).join("、"))}）</li>`).join("");
-  container.innerHTML = `<div class="checked-text">${highlightHTML(text)}</div>
-    <div class="check-sum ${cls}">${s.ok ? "✓ " : "⚠ "}自動檢核：${esc2(s.label)}</div>
-    ${reasons ? `<ul class="tight hint">${reasons}</ul>` : ""}`;
-  return s;
-}
-function fmtDate(iso, withTime = false) {
-  if (!iso) return "—";
-  const d = new Date(iso);
-  const p = (n) => String(n).padStart(2, "0");
-  const s = `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())}`;
-  return withTime ? `${s} ${p(d.getHours())}:${p(d.getMinutes())}` : s;
-}
-function topnav(active) {
-  const items = [
-    ["../../#w-shop", "← 作品集", "home"],
-    ["../margin/", "毛利計算器", "margin"],
-    ["../line/", "LINE 預約", "line"],
-    ["../reviews/", "評論小幫手", "reviews"],
-    ["../studio/", "經營系統", "studio"]
+const db = store('reviews', 5, () => {
+  const now = Date.now();
+  const reviews = HISTORY.map(([au, ra, d, tx, by]) => {
+    const r = mkReview(au, ra, tx, now - d * DAY - 3 * 36e5);
+    r.route = by === 'auto' ? 'auto' : 'approve';
+    r.old = true;
+    r.status = 'replied'; r.reply = { text: r.draft, by, at: r.at + (by === 'auto' ? MIN : 5 * 36e5) };
+    return r;
+  });
+  const owner = [
+    { id: uid('o'), kind: 'sys', text: '這是老闆的 LINE。評論小幫手只在需要你的時候傳訊息。' },
+    { id: uid('o'), kind: 'summary', title: '📋 上週評論摘要', lines: ['8 則新評論・平均 4.0 ★', '✅ 全部已回覆（6 則自動、2 則你按送出）', '💬 被稱讚最多：餐點、服務', '⏱ 等候時間被提到 1 次'] }
   ];
-  const el = document.createElement("header");
-  el.className = "topnav no-print";
-  el.innerHTML = `<div class="in"><a class="brand" href="../../#w-shop"><i></i>小店 AI 自動化</a><nav>${items.map(([h, t, k]) => `<a href="${h}" class="${k === active ? "on" : ""}">${t}</a>`).join("")}</nav><span class="demo-flag">示範版・範例資料</span></div>`;
-  document.body.prepend(el);
+  return { mode: 'smart', reviews, owner, taps: 2, played: false };
+});
+
+/* ---------- 共用 ---------- */
+const S = () => db.get();
+const stars = (n) => '★'.repeat(n) + `<i>${'★'.repeat(5 - n)}</i>`;
+function ago(t) {
+  const m = Math.max(0, Math.round((Date.now() - t) / MIN));
+  if (m < 1) return '剛剛'; if (m < 60) return `${m} 分鐘前`;
+  const h = Math.round(m / 60); if (h < 24) return `${h} 小時前`;
+  const d = Math.round(h / 24); return d < 7 ? `${d} 天前` : `${Math.round(d / 7)} 週前`;
+}
+function route(r) {
+  if (r.a.urgent) return 'urgent';
+  if (S().mode === 'manual') return 'approve';
+  if (S().mode === 'auto') return 'auto';
+  return r.rating >= 4 ? 'auto' : 'approve';
+}
+const ROUTE_TXT = { auto: '→ 🤖 自動回覆', approve: '→ 📱 傳到老闆 LINE', urgent: '→ 🔴 優先通知老闆' };
+const short = (t, n = 34) => (t.length > n ? t.slice(0, n) + '…' : t);
+
+/* ---------- Google 評論區 ---------- */
+function reviewHTML(r) {
+  const s = r.status;
+  const note = !r.a ? '' : s === 'reading' ? '<div class="ai-note"><span class="lbl">AI</span><span class="reading">讀取中</span></div>'
+    : `<div class="ai-note"><span class="lbl">AI 判斷（只有你看得到）</span><span class="badge ${r.a.urgent ? 'bad' : r.rating >= 4 ? 'good' : r.rating === 3 ? 'mid' : 'bad'}">${esc(r.a.label)}</span>${r.a.topics.slice(0, 3).map((t) => `<span class="badge gray">${esc(t)}</span>`).join('')}<span class="route">${ROUTE_TXT[r.route] || ''}</span></div>`;
+  const reply = r.reply ? `<div class="g-reply"><span class="rh">業主回覆 <span>· ${ago(r.reply.at)}</span></span><span>${esc(r.reply.text)}</span></div>
+      <span class="small muted">${r.reply.by === 'auto' ? '🤖 系統自動發布（1 分鐘內）' : '👆 老闆在 LINE 按「送出」後發布'}</span>`
+    : s === 'waiting' ? '<span class="small" style="color:#9a6f07">⏳ 回覆已寫好，等老闆在 LINE 按「送出」</span>'
+    : s === 'urgent' ? '<span class="small" style="color:var(--red)">🔴 已通知老闆優先處理（建議先聯絡客人再公開回覆）</span>'
+    : s === 'skipped' ? '<span class="small muted">老闆選擇不回覆</span>' : '';
+  return `<div class="who"><span class="av" style="background:${r.color}" aria-hidden="true">${esc([...r.author][0] || '客')}</span><div><div class="nm">${esc(r.author)}${r.mine ? ' <span class="badge">你寫的</span>' : ''}</div><div class="meta"><span class="stars" aria-label="${r.rating} 星">${stars(r.rating)}</span> · ${ago(r.at)}</div></div></div>
+    ${r.text ? `<p>${esc(r.text)}</p>` : ''}${note}${reply}`;
+}
+let showOld = false;
+function renderFeed() {
+  const list = [...S().reviews].sort((a, b) => b.at - a.at);
+  const olds = list.filter((r) => r.old), keep = showOld ? olds.length : 3;
+  const shown = list.filter((r) => !r.old || olds.indexOf(r) < keep), hidden = list.length - shown.length;
+  $('#feed').innerHTML = (shown.length ? shown.map((r) => `<article class="g-review" id="${r.id}">${reviewHTML(r)}</article>`).join('') : '<div class="empty">還沒有評論</div>')
+    + (hidden ? `<button class="more-old" type="button" id="moreOld">顯示更早的 ${hidden} 則評論（都已回覆）</button>` : '');
+  renderHead();
+}
+$('#feed').addEventListener('click', (e) => { if (e.target.closest('#moreOld')) { showOld = true; renderFeed(); } });
+function addReviewCard(r) {
+  const el = document.createElement('article'); el.className = 'g-review fresh'; el.id = r.id; el.innerHTML = reviewHTML(r);
+  $('#feed').prepend(el); setTimeout(() => el.classList.remove('fresh'), 4000);
+}
+function updateReview(r) { const el = document.getElementById(r.id); if (el) el.innerHTML = reviewHTML(r); }
+function renderHead() {
+  const l = S().reviews; const avg = l.reduce((a, r) => a + r.rating, 0) / (l.length || 1);
+  $('#avg').textContent = avg.toFixed(1); $('#avgStars').innerHTML = stars(Math.round(avg)); $('#cnt').textContent = `（${l.length} 則評論）`;
 }
 
-// apps/reviews/public/app.js
-topnav("reviews");
-var S = null;
-var filter = "todo";
-var LABEL_CLS = { 好評: "good", 好評但有建議: "mid", 普通: "mid", 負評: "bad" };
-var STATUS = { new: ["未處理", "gray"], drafted: ["草稿待核准", "mid"], approved: ["已核准", "good"], skipped: ["不回覆", "gray"] };
-var stars = (n) => `<span class="stars">${"★".repeat(n)}<span class="off">${"★".repeat(5 - n)}</span></span>`;
-async function load() {
-  S = await api("/api/reviews/state");
-  $("#title").textContent = "Google 評論小幫手・" + S.store.name;
-  const unread = S.notifications.filter((n) => !n.read).length;
-  $("#dot").hidden = !unread;
-  $("#dot").textContent = unread;
-  $("#notes").innerHTML = S.notifications.length ? S.notifications.map((n) => `<div class="${n.read ? "" : "unread"}">${fmtDate(n.at, true)}　${esc2(n.text)}</div>`).join("") : "<div>還沒有通知。匯入新評論時會出現在這裡。</div>";
-  const R = S.reviews;
-  const todo = R.filter((r) => r.status === "new" || r.status === "drafted");
-  const avg = R.length ? (R.reduce((s, r) => s + r.rating, 0) / R.length).toFixed(2) : "—";
-  $("#kpis").innerHTML = [
-    ["評論總數", R.length],
-    ["平均星等", avg],
-    ["待處理", todo.length, todo.length ? "neg" : ""],
-    ["優先處理", R.filter((r) => r.analysis.urgent && r.status !== "approved").length, "neg"],
-    ["已核准回覆", R.filter((r) => r.status === "approved").length, "pos"]
-  ].map(([k, v, c]) => `<div class="kpi"><div class="k">${k}</div><div class="v ${c || ""}">${v}</div></div>`).join("");
-  render();
+/* ---------- 老闆的 LINE ---------- */
+const owner = chat($('#ownerMsgs'));
+function cardHTML(o) {
+  if (o.kind === 'sys') return `<div class="msg sys">${esc(o.text)}</div>`;
+  if (o.kind === 'summary') return `<div class="lcard dark"><div class="lh">${esc(o.title)}</div><div class="lb">${o.lines.map((l) => `<div>${esc(l)}</div>`).join('')}</div></div>`;
+  const r = S().reviews.find((x) => x.id === o.reviewId); if (!r) return '<div class="msg sys">（這則評論已重置）</div>';
+  if (o.kind === 'auto') return `<div class="lcard good"><div class="lh">✅ 已自動回覆｜${'★'.repeat(r.rating)}</div><div class="lb"><div class="q">${esc(r.author)}：${esc(short(r.text || '（只有星等）'))}</div><div class="small muted">不用處理，回覆已發布到 Google。</div></div></div>`;
+  const urgent = o.kind === 'urgent';
+  const head = urgent ? '🔴 食安客訴｜請優先處理' : `🟠 ${'★'.repeat(r.rating)} 新評論，等你確認`;
+  const tips = urgent ? '<div><b>建議你先：</b><ul><li>私訊或打電話給客人，先道歉</li><li>檢查當天備餐（帽子、髮網、備料區）</li><li>聯絡過後，再發布公開回覆</li></ul></div>' : '';
+  let body = `<div class="q">${esc(r.author)}：${esc(r.text)}</div>${tips}`;
+  let foot = '';
+  if (o.state === 'editing') {
+    const warn = riskCheck(o.draft);
+    body += `<label class="small muted" for="ta-${o.id}">修改回覆</label><textarea id="ta-${o.id}" data-oid="${o.id}">${esc(o.draft)}</textarea><div class="small" data-warn="${o.id}" style="color:var(--red)">${warn.map((w) => '⚠️ ' + esc(w)).join('<br>')}</div>`;
+    foot = `<button class="primary" data-act="send" data-oid="${o.id}">✅ 送出這則回覆</button><button data-act="cancel" data-oid="${o.id}">取消</button>`;
+  } else {
+    body += `<div class="small muted">AI 寫好的回覆：</div><div class="d">${esc(o.draft)}</div>`;
+    if (o.state === 'sent') foot = '<span class="done">✅ 已發布到 Google</span>';
+    else if (o.state === 'skipped') foot = '<span class="done">已略過，不回覆</span>';
+    else if (o.state === 'later') foot = `<span class="done">📞 已記下：聯絡客人後再回</span><button class="primary" data-act="send" data-oid="${o.id}">現在送出</button>`;
+    else foot = `<button class="primary" data-act="send" data-oid="${o.id}">✅ 送出</button><button data-act="edit" data-oid="${o.id}">✏️ 修改</button>${urgent ? `<button data-act="later" data-oid="${o.id}">📞 我先聯絡</button>` : `<button data-act="skip" data-oid="${o.id}">不回</button>`}`;
+  }
+  return `<div class="lcard ${urgent ? 'bad' : 'warn'}"><div class="lh">${head}</div><div class="lb">${body}</div><div class="lf">${foot}</div></div>`;
 }
-function visible() {
-  const q = $("#q").value.trim();
-  return S.reviews.filter((r) => {
-    if (q && !r.text.includes(q) && !r.author.includes(q)) return false;
-    switch (filter) {
-      case "todo":
-        return r.status === "new" || r.status === "drafted";
-      case "urgent":
-        return r.analysis.urgent;
-      case "approved":
-        return r.status === "approved";
-      case "all":
-        return true;
-      default:
-        return r.analysis.sentiment === filter;
-    }
-  }).sort((a, b) => (filter === "todo" ? b.analysis.urgent - a.analysis.urgent || a.rating - b.rating : 0) || b.date.localeCompare(a.date));
+function renderOwner() { owner.clear(); for (const o of S().owner) addOwner(o, false); }
+function addOwner(o, ping = true) {
+  const wrap = document.createElement('div'); wrap.id = 'om-' + o.id; wrap.style.display = 'contents'; wrap.innerHTML = cardHTML(o);
+  $('#ownerMsgs').appendChild(wrap); owner.scroll();
+  if (ping) pingOwner();
 }
-function card(r) {
-  const editable = r.status === "new" || r.status === "drafted";
-  return `<div class="rv ${r.analysis.urgent && r.status !== "approved" ? "urgent" : ""}" data-id="${r.id}">
-    <div class="head">${stars(r.rating)}<b>${esc2(r.author)}</b><span class="src">${r.date}${r.source === "sample" ? "・範例" : "・匯入"}</span>
-      <span class="badge ${LABEL_CLS[r.analysis.label]}">${r.analysis.label}</span>${r.analysis.urgent ? '<span class="badge bad">⚠ 優先處理</span>' : ""}
-      ${r.analysis.topics.map((t) => `<span class="badge gray">${t}</span>`).join("")}<span class="spacer"></span><span class="badge ${STATUS[r.status][1]}">${STATUS[r.status][0]}</span></div>
-    <div class="body">${esc2(r.text)}</div>
-    ${r.status === "approved" ? `<div class="reply">${esc2(r.approved)}</div><div class="actions" style="margin-top:6px"><button class="btn small ghost" data-act="copy">複製回覆</button><button class="btn small ghost" data-act="reopen">重新編輯</button><span class="src">核准於 ${fmtDate(r.approvedAt, true)}</span></div>` : ""}
-    ${editable ? `${r.draft ? `<textarea data-k="draft">${esc2(r.draft)}</textarea><div class="chk"></div>` : ""}
-      <div class="actions" style="margin-top:6px"><button class="btn small ${r.draft ? "ghost" : ""}" data-act="draft">${r.draft ? "重新產生草稿" : "產生回覆草稿"}</button>
-      ${r.draft ? '<button class="btn small mint" data-act="approve">核准這則回覆</button><button class="btn small ghost" data-act="copy">複製</button>' : ""}
-      <button class="btn small ghost" data-act="skip">不回覆</button><span class="src">${r.draftSource ? r.draftSource === "claude" ? "草稿來源：Claude" : `草稿來源：內建範本・${r.draftLabel}` : ""}</span></div>` : ""}
-    ${r.status === "skipped" ? '<div class="actions"><button class="btn small ghost" data-act="reopen">改為要回覆</button></div>' : ""}
-  </div>`;
+function updateOwner(o) { const el = document.getElementById('om-' + o.id); if (el) el.innerHTML = cardHTML(o); }
+function pushOwner(o) { S().owner.push(o); db.save(); addOwner(o); }
+
+/* 手機版：老闆的 LINE 在下面，有新通知時提示 */
+let phoneVisible = true;
+new IntersectionObserver(([e]) => { phoneVisible = e.isIntersecting; if (phoneVisible) $('#ping').hidden = true; }, { threshold: 0.3 }).observe($('#ownerPhone'));
+function pingOwner() { if (!phoneVisible && window.innerWidth <= 900) $('#ping').hidden = false; }
+$('#ping').addEventListener('click', () => { $('#ownerPhone').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#ping').hidden = true; });
+
+/* ---------- 新評論進來：自動處理流程 ---------- */
+async function incoming(r) {
+  r.status = 'reading'; S().reviews.push(r); db.save();
+  addReviewCard(r); renderHead();
+  await sleep(1100);
+  r.route = route(r);
+  if (r.route === 'auto') {
+    r.status = 'replied'; r.reply = { text: r.draft, by: 'auto', at: Date.now() };
+    updateReview(r); await sleep(500);
+    pushOwner({ id: uid('o'), kind: 'auto', reviewId: r.id });
+  } else {
+    r.status = r.route === 'urgent' ? 'urgent' : 'waiting'; updateReview(r);
+    pushOwner({ id: uid('o'), kind: r.route, reviewId: r.id, draft: r.draft, state: 'open' });
+  }
+  db.save(); kpis(); report();
 }
-function render() {
-  const list = visible();
-  $("#list").innerHTML = list.length ? list.map(card).join("") : '<div class="empty">這個分類目前沒有評論 👍</div>';
-  $$(".rv textarea").forEach((ta) => renderCheck(ta.nextElementSibling, ta.value));
-}
-$("#list").addEventListener("input", (e) => {
-  if (e.target.dataset.k === "draft") renderCheck(e.target.nextElementSibling, e.target.value);
-});
-$("#list").addEventListener("click", async (e) => {
-  const act = e.target.dataset.act;
-  if (!act) return;
-  const el = e.target.closest(".rv"), id = el.dataset.id, r = S.reviews.find((x) => x.id === id);
-  try {
-    if (act === "draft") {
-      e.target.disabled = true;
-      e.target.textContent = "產生中…";
-      const d = await api(`/api/reviews/${id}/draft`, { body: {} });
-      if (d.note) toast(d.note);
-    } else if (act === "approve") {
-      await api(`/api/reviews/${id}/approve`, { body: { text: $("textarea", el).value } });
-      toast("已核准，記得貼到 Google 商家後台");
-    } else if (act === "copy") return copy(r.status === "approved" ? r.approved : $("textarea", el).value);
-    else if (act === "skip") await api(`/api/reviews/${id}/skip`, { body: {} });
-    else if (act === "reopen") await api(`/api/reviews/${id}/reopen`, { body: {} });
-    await load();
-  } catch (err) {
-    toast(err.message);
-    await load();
+
+/* 老闆在 LINE 上按的按鈕 */
+$('#ownerMsgs').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const o = S().owner.find((x) => x.id === b.dataset.oid); if (!o) return;
+  const r = S().reviews.find((x) => x.id === o.reviewId);
+  const act = b.dataset.act;
+  if (act === 'edit') { o.state = 'editing'; updateOwner(o); $(`#ta-${o.id}`)?.focus(); return; }
+  if (act === 'cancel') { o.state = 'open'; updateOwner(o); return; }
+  if (act === 'later') { o.state = 'later'; S().taps++; db.save(); updateOwner(o); kpis(); return; }
+  if (act === 'skip') { o.state = 'skipped'; r.status = 'skipped'; S().taps++; db.save(); updateOwner(o); updateReview(r); kpis(); report(); return; }
+  if (act === 'send') {
+    const ta = $(`#ta-${o.id}`); if (ta) o.draft = ta.value.trim();
+    if (!o.draft) { toast('回覆是空的'); return; }
+    const warn = riskCheck(o.draft);
+    if (warn.length && !o.forced) { o.forced = true; o.state = 'editing'; updateOwner(o); toast('有 ' + warn.length + ' 個地方建議改，再按一次「送出」就照原樣發布'); return; }
+    o.state = 'sent'; r.status = 'replied'; r.reply = { text: o.draft, by: 'owner', at: Date.now() }; S().taps++;
+    db.save(); updateOwner(o); updateReview(r); kpis(); report();
+    toast('已發布到 Google（模擬）');
   }
 });
-$("#filters").addEventListener("click", (e) => {
-  const b = e.target.closest("button");
-  if (!b) return;
-  filter = b.dataset.f;
-  $$("#filters button").forEach((x) => x.classList.toggle("on", x === b));
-  render();
+$('#ownerMsgs').addEventListener('input', (e) => {
+  const ta = e.target.closest('textarea[data-oid]'); if (!ta) return;
+  const o = S().owner.find((x) => x.id === ta.dataset.oid); o.draft = ta.value; o.forced = false;
+  const w = riskCheck(ta.value); const box = $(`[data-warn="${o.id}"]`); if (box) box.innerHTML = w.map((x) => '⚠️ ' + esc(x)).join('<br>');
 });
-$("#q").addEventListener("input", render);
-$("#bell").addEventListener("click", async () => {
-  $("#notes").hidden = !$("#notes").hidden;
-  if (!$("#notes").hidden && S.notifications.some((n) => !n.read)) {
-    await api("/api/reviews/notifications/read", { body: {} });
-    setTimeout(load, 1500);
-  }
-});
-async function doImport(csv) {
-  try {
-    const d = await api("/api/reviews/import", { body: { csv } });
-    const m = $("#importMsg");
-    m.hidden = false;
-    m.className = "note" + (d.errors.length ? " warn" : "");
-    m.innerHTML = `新增 ${d.added} 則、略過重複 ${d.dup} 則` + (d.errors.length ? `<br>${d.errors.map(esc2).join("<br>")}` : "");
-    filter = "todo";
-    $$("#filters button").forEach((x) => x.classList.toggle("on", x.dataset.f === "todo"));
-    await load();
-    if (d.added) {
-      $("#notes").hidden = false;
-    }
-  } catch (e) {
-    toast(e.message);
-  }
+
+/* ---------- 數字 ---------- */
+function kpis() {
+  const l = S().reviews.filter((r) => r.status !== 'reading');
+  const replied = l.filter((r) => r.reply).length, auto = l.filter((r) => r.reply?.by === 'auto').length, taps = S().taps;
+  const saved = Math.max(0, replied * 4 - taps * 0.5);
+  const pending = l.filter((r) => r.status === 'waiting' || r.status === 'urgent').length;
+  $('#kpis').innerHTML = [
+    ['本月評論', `${l.length} <small>則</small>`],
+    ['已回覆', `${replied}/${l.length} <small>${l.length ? Math.round(replied / l.length * 100) : 0}%</small>`, replied === l.length ? 'good' : ''],
+    ['🤖 自動回覆', `${auto} <small>則</small>`],
+    ['👆 你只按了', `${taps} <small>下</small>`],
+    ['⏳ 等你處理', `${pending} <small>則</small>`],
+    ['⏱ 幫你省下', `約 ${Math.round(saved)} <small>分鐘</small>`, 'good']
+  ].map(([k, v, c]) => `<div class="kpi ${c || ''}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('') + '<p class="small muted" style="grid-column:1/-1;margin:0">「省下時間」以手動讀評論＋想回覆＋打字約 4 分鐘一則估算，扣掉你按按鈕的時間。</p>';
 }
-$("#file").addEventListener("change", async (e) => {
-  const f = e.target.files[0];
-  if (f) doImport(await f.text());
-  e.target.value = "";
+
+/* ---------- 月報 ---------- */
+const SUGGEST = {
+  wait: (n) => `「等候時間」被提到 ${n} 次，多在週末早上：可以考慮週末尖峰加一位人手，或先備好最常點的品項。`,
+  taste: (n) => `口味偏鹹／偏甜被提到 ${n} 次：請廚房統一醬量，點餐時主動問一句「醬要少一點嗎？」`,
+  parking: (n) => `「停車」被提到 ${n} 次：把停車資訊加進 Google 商家檔案和 LINE 自動回覆，客人出門前就知道。`,
+  hair: (n) => `有 ${n} 則食安客訴：這週檢查備餐的帽子、髮網規定，並確認都已親自聯絡客人。`,
+  bug: (n) => `有 ${n} 則提到異物：這週安排一次備料區大清潔。`,
+  sick: (n) => `有 ${n} 則提到身體不適：檢查食材效期與冷藏溫度紀錄，並親自聯絡客人。`,
+  cold: (n) => `外帶冷掉被提到 ${n} 次：可以換保溫袋，或把外帶單排在最後出餐。`,
+  wrong: (n) => `出錯單 ${n} 次：出餐前加一次核對，念一次品項和杯型。`,
+  attitude: (n) => `服務態度被提到 ${n} 次：把評論拿給夥伴看，一起討論遇到客訴時怎麼應對。`,
+  dirty: (n) => `環境清潔被提到 ${n} 次：尖峰後加一次擦桌、掃地。`,
+  price: (n) => `價格被提到 ${n} 次：可以在菜單標出份量或推出小份量的選擇。`
+};
+function report() {
+  const l = S().reviews.filter((r) => r.status !== 'reading'); if (!l.length) return;
+  const avg = l.reduce((a, r) => a + r.rating, 0) / l.length;
+  const replied = l.filter((r) => r.reply).length;
+  $('#rKpis').innerHTML = [['評論', `${l.length} 則`], ['平均', `${avg.toFixed(1)} ★`], ['回覆率', `${Math.round(replied / l.length * 100)}%`]].map(([k, v]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  const max = Math.max(1, ...[5, 4, 3, 2, 1].map((s) => l.filter((r) => r.rating === s).length));
+  $('#dist').innerHTML = [5, 4, 3, 2, 1].map((s) => { const n = l.filter((r) => r.rating === s).length; return `<div><span>${s} ★</span><span class="track"><i style="width:${n / max * 100}%"></i></span><span>${n}</span></div>`; }).join('');
+  const count = (arr) => Object.entries(arr.reduce((m, k) => ((m[k] = (m[k] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1]);
+  const items = count(l.filter((r) => r.rating >= 4).flatMap((r) => [...new Set(itemsIn(r.text))].filter((x) => !/醬/.test(x))));
+  $('#items').innerHTML = items.length ? items.slice(0, 4).map(([k, n]) => `<div><span>${esc(k)}</span><b>${n} 次</b></div>`).join('') : '<span class="muted small">還沒有</span>';
+  const praise = count(l.filter((r) => r.rating >= 4).flatMap((r) => r.a.topics.filter((t) => !['等候時間', '付款', '停車'].includes(t))));
+  $('#praise').innerHTML = praise.slice(0, 4).map(([k, n]) => `<div><span>${esc(k)}</span><b>${n} 則</b></div>`).join('') || '<span class="muted small">還沒有</span>';
+  const g = count(l.flatMap((r) => r.a.gripes.map((x) => (['hair', 'bug', 'sick'].includes(x) ? x : x))));
+  const tips = g.filter(([k]) => SUGGEST[k]).slice(0, 3).map(([k, n]) => SUGGEST[k](n));
+  $('#sugg').innerHTML = (tips.length ? tips : ['這個月沒有明顯的抱怨，繼續保持！']).map((t) => `<li>${esc(t)}</li>`).join('');
+}
+
+/* ---------- 自動化程度 ---------- */
+function syncMode() { $$('input[name=mode]').forEach((i) => { i.checked = i.value === S().mode; }); $('#modeDesc').innerHTML = MODES[S().mode]; }
+$$('input[name=mode]').forEach((i) => i.addEventListener('change', () => { S().mode = i.value; db.save(); syncMode(); toast('之後進來的評論會照新設定處理'); }));
+
+/* ---------- 模擬 6 則新評論 ---------- */
+let playing = false, stopped = false;
+async function play() {
+  if (playing) return;
+  if (S().played) { db.reset(); S().mode = currentMode(); renderAll(); }
+  playing = true; stopped = false; pace.fast = false;
+  document.body.classList.add('is-playing');
+  $('#bar').hidden = false; $('#play').disabled = true;
+  $('#gTitle').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  await sleep(500);
+  const base = Date.now();
+  for (let i = 0; i < STREAM.length && !stopped; i++) {
+    const [au, ra, tx] = STREAM[i];
+    $('#barTxt').textContent = `第 ${i + 1}／${STREAM.length} 則新評論：${'★'.repeat(ra)} ${au}，AI 讀取中…`;
+    const r = mkReview(au, ra, tx, base + i * 1000);
+    await incoming(r);
+    $('#barTxt').textContent = `第 ${i + 1}／${STREAM.length} 則：${'★'.repeat(ra)} ${au} ${ROUTE_TXT[r.route]}`;
+    await sleep(1700);
+  }
+  const fresh = S().reviews.filter((r) => r.at >= base - 1000);
+  if (!stopped) {
+    const auto = fresh.filter((r) => r.route === 'auto').length, wait = fresh.filter((r) => r.route === 'approve').length, urg = fresh.filter((r) => r.route === 'urgent').length;
+    pushOwner({ id: uid('o'), kind: 'summary', title: '📋 今天的評論摘要', lines: [`${fresh.length} 則新評論・平均 ${(fresh.reduce((a, r) => a + r.rating, 0) / fresh.length).toFixed(1)} ★`, `✅ 自動回覆 ${auto} 則`, `⏳ 等你按送出 ${wait} 則${urg ? `、🔴 食安客訴 ${urg} 則` : ''}`] });
+    $('#barTxt').textContent = `完成！${auto} 則已自動回覆，${wait + urg} 則在老闆的 LINE 等你處理：去按「送出」或「修改」試試。`;
+  } else $('#barTxt').textContent = '已停止。';
+  S().played = true; db.save();
+  playing = false; $('#play').disabled = false; $('#play').textContent = '▶ 重新模擬一次';
+  setTimeout(() => { if (!playing) { $('#bar').hidden = true; document.body.classList.remove('is-playing'); } }, 9000);
+}
+const currentMode = () => ($$('input[name=mode]').find((i) => i.checked) || {}).value || 'smart';
+$('#play').addEventListener('click', play);
+$('#fast').addEventListener('click', () => { pace.fast = true; });
+$('#stop').addEventListener('click', () => { stopped = true; pace.fast = true; });
+$('#reset').addEventListener('click', () => { if (playing) { stopped = true; return toast('先停止模擬，再按一次重來'); } const m = currentMode(); db.reset(); S().mode = m; db.save(); renderAll(); $('#play').textContent = '▶ 模擬 6 則新評論進來'; toast('已重來'); });
+
+/* ---------- 自己寫一則評論 ---------- */
+$('#write').addEventListener('click', (e) => {
+  const b = e.target.closest('.ideas button'); if (!b) return;
+  const f = $('#write'); f.text.value = b.dataset.t; $(`#s${b.dataset.r}`).checked = true; if (!f.author.value) f.author.value = /[A-Za-z]/.test(b.dataset.t) ? 'Alex Wang' : '試用的客人';
 });
-$("#pasteBtn").addEventListener("click", () => {
-  $("#pasteWrap").hidden = !$("#pasteWrap").hidden;
+$('#write').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target; const rating = Number((f.querySelector('input[name=rating]:checked') || {}).value || 0);
+  const text = f.text.value.trim();
+  if (!rating) { $('#writeMsg').textContent = '先選星等（1–5 顆星）'; return; }
+  $('#writeMsg').textContent = '';
+  const r = mkReview(f.author.value.trim() || '試用的客人', rating, text, Date.now(), true);
+  f.reset();
+  await incoming(r);
+  $('#writeMsg').textContent = r.route === 'auto' ? '已自動回覆，看下面你的評論 👇' : '回覆已寫好，傳到老闆的 LINE 等確認 →';
 });
-$("#pasteGo").addEventListener("click", () => {
-  doImport($("#paste").value);
-  $("#paste").value = "";
-  $("#pasteWrap").hidden = true;
+
+/* ---------- 上線怎麼串＋聯絡 ---------- */
+connectSection($('#after'), {
+  title: '上線後，你平常只會在 LINE 收到通知',
+  sub: '程式放在 Google 的雲端（Apps Script），不用租主機、不用開電腦。',
+  flow: [
+    { ic: '⭐', t: '客人在 Google 地圖留評論', d: '跟平常一樣，你什麼都不用做' },
+    { ic: '🔄', t: '每 15 分鐘自動檢查', d: '用 Google 商家檔案的官方 API 讀新評論，不是爬網頁' },
+    { ic: '🤖', t: 'AI 讀評論、寫回覆', d: '只用你的店家資料：招牌、特色、可客製項目、處理原則' },
+    { ic: '✅', t: '好評直接發布', d: '4–5 星 1 分鐘內回到 Google' },
+    { ic: '📱', t: '其他傳到你的 LINE', d: '負評、食安客訴先問你：送出、修改、不回，按一下', you: true },
+    { ic: '📊', t: '每月 1 號傳月報', d: '大家稱讚什麼、抱怨什麼、建議先改哪裡' }
+  ],
+  prepare: ['Google 商家檔案的管理權限（把我加成管理員，或授權一次）', '一張店家資料表：招牌、特色、可客製的項目、聯絡方式、負評處理原則（約 20 分鐘）', '你的 LINE：加通知帳號好友，就能收通知、一鍵送出'],
+  time: { big: '約 1–2 週', steps: ['填店家資料、選自動化程度（1 天）', '向 Google 申請 API 權限，大部分時間在等審核', '審核期間先用「半自動」：AI 寫好傳到 LINE，你複製貼回 Google（一則約 10 秒）', '權限開通後切成自動'] },
+  cost: [['Google 商家 API', '0 元'], ['程式主機（Google Apps Script）', '0 元'], ['AI 寫回覆（約 NT$0.5／則）', '50 則約 NT$25'], ['LINE 通知（輕用量方案 200 則內）', '0 元']],
+  costNote: '不含建置費。AI 費用依評論長度與使用的模型浮動；LINE 方案以 2026 年 11 月起的台灣價格為準。',
+  more: [
+    { q: '全自動會不會回錯話？', a: '<p>預設只有 4–5 星會自動回，回覆只引用你在店家資料寫的事實（例如「蛋餅皮每天早上現桿」），不會自己編優惠、不會在公開回覆承諾補償。3 星以下、提到食安的評論一定先傳給你；你也可以改成「每則都先問我」。</p>' },
+    { q: 'Google 的 API 權限沒過怎麼辦？', a: '<p>一樣能用「半自動」：AI 照樣讀評論、寫好回覆傳到你的 LINE，你按「複製」貼到 Google 商家 App 回覆，一則大約 10 秒。</p>' },
+    { q: '可以用在其他平台的評價嗎？', a: '<p>流程一樣，換資料來源就好：有開放 API 的平台可以做到自動回覆，沒有的就用半自動（AI 寫好、你貼上）。</p>' }
+  ],
+  honest: '<b>示範版說明：</b>這頁沒有連到 Google，也沒有連 AI。回覆是網頁裡的規則程式依評論內容組出來的，用來模擬 AI 的效果；正式版每一則都由 AI 依你的店家資料即時撰寫。'
 });
-$("#reset").addEventListener("click", async () => {
-  await api("/api/reviews/reset", { body: {} });
-  $("#importMsg").hidden = true;
-  toast("已重置");
-  load();
-});
-await load();
-window.__reviews = { load, doImport };
+ctaBand($('#after'), { title: '想讓你的店，評論也自動回？', text: '先從一週試用開始：我幫你把店家資料整理好、接上你的 Google 商家，看到效果再決定要不要繼續。' });
+
+function renderAll() { syncMode(); renderFeed(); renderOwner(); kpis(); report(); }
+renderAll();
+window.__reviews = { play, incoming, mkReview, S };
 </script>
 </body>
 </html>
