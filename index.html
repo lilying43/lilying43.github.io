@@ -168,7 +168,7 @@ h3{margin:0;font:900 clamp(22px,2.4vw,28px)/1.2 var(--sans)}
 .works{display:grid;gap:28px}
 .work{display:grid;background:var(--tint);border:1px solid var(--line);border-radius:18px;overflow:hidden;scroll-margin-top:84px}
 @media(min-width:900px){.work{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}.work .shots{border-right:1px solid var(--line)}}
-.shots{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px;background:var(--art-bg);align-items:flex-start}
+.shots{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:14px;padding:14px;background:var(--art-bg);align-items:flex-start}
 .shots:focus-visible{outline:3px solid var(--brand);outline-offset:-3px}
 .shots figure{margin:0;flex:0 0 86%;scroll-snap-align:start;background:var(--bg);border-radius:12px;overflow:hidden;box-shadow:0 1px 0 rgba(16,35,28,.06),0 6px 16px rgba(16,35,28,.10)}
 .shots img{display:block;width:100%;height:240px;object-fit:cover;object-position:left top}
@@ -184,9 +184,15 @@ h3{margin:0;font:900 clamp(22px,2.4vw,28px)/1.2 var(--sans)}
 .cid{font-weight:500}.cid:not(:empty){margin-left:8px}
 .pf-gas{margin:0}.pf-gas .demo{margin:0}
 @media(max-width:600px){.p-dl div{grid-template-columns:3.4em minmax(0,1fr);gap:10px}}
-@media(max-width:899px){#w-shop .shots img{height:auto;aspect-ratio:2/3}}
-#w-shop .demos{gap:8px}#w-shop .demos .demo{padding:0 17px}
-.p-how{margin:-6px 0 0;font-size:15px;color:var(--muted)}.p-how a{color:var(--brand);font-weight:700}
+/* 小店 AI 自動化：4 個 demo 各自一張卡，截圖是直式手機畫面 */
+.shop-group{display:grid;gap:22px;padding:clamp(14px,2.6vw,26px);border:2px dashed var(--line);border-radius:22px;scroll-margin-top:84px}
+.g-head{display:grid;gap:6px}.g-head h3{margin:0}.g-head p{margin:0;color:var(--muted);max-width:46em}
+.shop-group .work{scroll-margin-top:84px}
+.shop-group .shots img{height:auto;aspect-ratio:2/3;min-height:0}
+@media(min-width:900px){.shop-group .shots{align-items:flex-start}.shop-group .shots figure{flex-basis:calc(50% - 5px)}.shop-group .shots img{flex:none}}
+.p-status{font-size:13px;font-weight:700;color:#7a4b00;background:#ffefc7;border:1px solid #f1d48a;border-radius:999px;padding:3px 12px;white-space:nowrap}
+.demos .btn.sub{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.demos .btn.sub:hover{border-color:var(--brand);color:var(--brand)}
 
 /* ===== 重點作品：某業務團隊內部知識庫 ===== */
 .kb{display:grid;gap:22px;margin-bottom:28px;padding:clamp(18px,3vw,32px);border-radius:22px;background:var(--bg);border:2px solid var(--brand);scroll-margin-top:84px}
@@ -320,7 +326,7 @@ var SITE_CONFIG = {
 <section class="sec" id="projects">
   <div class="wrap">
     <div class="sec-head"><h2>作品集</h2><p class="sub">每件都是我提出需求、和 AI 協作完成：先聽懂問題，再做成能用的工具。截圖可以左右滑，有線上 demo 的可以直接打開試用。</p><p class="pf-gas"><a class="btn demo" data-demo="portfolio" href="#" target="_blank" rel="noopener" hidden>小店老闆版作品集</a></p></div>
-    <nav class="w-index" aria-label="作品快速選單"><a href="#w-kb">團隊知識庫</a><a href="#w-shop">小店 AI 自動化</a><a href="#w-alert">小資紀律提醒</a><a href="#w-news">每週小報</a><a href="#w-lineoa">LINE 官方帳號</a><a href="#w-hq">AI 總部辦公室</a><a href="#w-more">開團試算・店家健檢</a></nav>
+    <nav class="w-index" aria-label="作品快速選單"><a href="#w-kb">團隊知識庫</a><a href="#w-line">LINE 自動回覆</a><a href="#w-reviews">Google 評論</a><a href="#w-studio">工作室接案</a><a href="#w-margin">毛利試算</a><a href="#w-alert">小資紀律提醒</a><a href="#w-news">每週小報</a><a href="#w-lineoa">LINE 官方帳號</a><a href="#w-hq">AI 總部辦公室</a><a href="#w-more">開團試算・店家健檢</a></nav>
     <article class="kb" id="w-kb" aria-labelledby="kb-title">
       <div class="kb-head">
         <span class="kb-badge">重點作品</span>
@@ -343,15 +349,45 @@ var SITE_CONFIG = {
       <div class="kb-gallery" aria-label="9 張範例截圖，點圖可放大"><figure><button type="button" class="kb-zoom" aria-label="放大第 1 張：登入畫面：第一次用一次性代碼註冊，之後用個人密碼登入"><img src="assets/works/knowledge-base/kb-01-login.jpg" alt="登入畫面：第一次用一次性代碼註冊，之後用個人密碼登入（範例資料）" loading="lazy" decoding="async"></button><figcaption><b>01</b> 登入畫面：第一次用一次性代碼註冊，之後用個人密碼登入</figcaption></figure><figure><button type="button" class="kb-zoom" aria-label="放大第 2 張：首頁：搜尋、常用關鍵字與分級公告"><img src="assets/works/knowledge-base/kb-02-home-announcements.jpg" alt="首頁：搜尋、常用關鍵字與分級公告（範例資料）" loading="lazy" decoding="async"></button><figcaption><b>02</b> 首頁：搜尋、常用關鍵字與分級公告</figcaption></figure><figure><button type="button" class="kb-zoom" aria-label="放大第 3 張：首頁：六大分類入口、新人從這裡開始、最近更新"><img src="assets/works/knowledge-base/kb-03-home-categories.jpg" alt="首頁：六大分類入口、新人從這裡開始、最近更新（範例資料）" loading="lazy" decoding="async"></button><figcaption><b>03</b> 首頁：六大分類入口、新人從這裡開始、最近更新</figcaption></figure><figure><button type="button" class="kb-zoom" aria-label="放大第 4 張：主管視角：每則公告的已讀／應讀與未讀名單"><img src="assets/works/knowledge-base/kb-04-read-stats.jpg" alt="主管視角：每則公告的已讀／應讀與未讀名單（範例資料）" loading="lazy" decoding="async"></button><figcaption><b>04</b> 主管視角：每則公告的已讀／應讀與未讀名單</figcaption></figure><figure><button type="button" class="kb-zoom" aria-label="放大第 5 張：新人進度：分階段清單與整體完成度"><img src="assets/works/knowledge-base/kb-05-onboarding.jpg" alt="新人進度：分階段清單與整體完成度（範例資料）" loading="lazy" decoding="async"></button><figcaption><b>05</b> 新人進度：分階段清單與整體完成度</figcaption></figure><figure><button type="button" class="kb-zoom" aria-label="放大第 6 張：提問箱：可匿名提問，送出前提醒不要寫個資"><img src="assets/works/knowledge-base/kb-06-anonymous-qa.jpg" alt="提問箱：可匿名提問，送出前提醒不要寫個資（範例資料）" loading="lazy" decoding="async"></button><figcaption><b>06</b> 提問箱：可匿名提問，送出前提醒不要寫個資</figcaption></figure><figure><button type="button" class="kb-zoom" aria-label="放大第 7 張：主管視角：投稿審核，可上架、退回（需寫原因）、下架"><img src="assets/works/knowledge-base/kb-07-case-review.jpg" alt="主管視角：投稿審核，可上架、退回（需寫原因）、下架（範例資料）" loading="lazy" decoding="async"></button><figcaption><b>07</b> 主管視角：投稿審核，可上架、退回（需寫原因）、下架</figcaption></figure><figure><button type="button" class="kb-zoom" aria-label="放大第 8 張：商品卡列表：全部為範例方案"><img src="assets/works/knowledge-base/kb-08-product-cards.jpg" alt="商品卡列表：全部為範例方案（範例資料）" loading="lazy" decoding="async"></button><figcaption><b>08</b> 商品卡列表：全部為範例方案</figcaption></figure><figure><button type="button" class="kb-zoom" aria-label="放大第 9 張：手機版首頁：底部導覽列"><img src="assets/works/knowledge-base/kb-09-mobile-home.jpg" alt="手機版首頁：底部導覽列（範例資料）" loading="lazy" decoding="async" class="kb-tall"></button><figcaption><b>09</b> 手機版首頁：底部導覽列</figcaption></figure></div>
     </article>
     <div class="works">
-      <article class="work" id="w-shop">
-        <div class="shots" tabindex="0" aria-label="作品截圖，可左右滑動"><figure><img src="assets/works/shop-line.jpg" alt="LINE：客人問什麼都秒回，直接在 LINE 預約" width="800" height="1200" loading="lazy" decoding="async"><figcaption>LINE：客人問什麼都秒回，直接在 LINE 預約</figcaption></figure><figure><img src="assets/works/shop-line-owner.jpg" alt="LINE：老闆只收要決定的事，回過一次就學會" width="800" height="1200" loading="lazy" decoding="async"><figcaption>LINE：老闆只收要決定的事，回過一次就學會</figcaption></figure><figure><img src="assets/works/shop-reviews.jpg" alt="Google 評論：AI 依內容寫回覆，好評自動發布" width="800" height="1200" loading="lazy" decoding="async"><figcaption>Google 評論：AI 依內容寫回覆，好評自動發布</figcaption></figure><figure><img src="assets/works/shop-reviews-owner.jpg" alt="Google 評論：負評先傳到老闆 LINE，按「送出」才發" width="800" height="1200" loading="lazy" decoding="async"><figcaption>Google 評論：負評先傳到老闆 LINE，按「送出」才發</figcaption></figure><figure><img src="assets/works/shop-form.jpg" alt="工作室接案：客人自己選項目，當場看到報價" width="800" height="1200" loading="lazy" decoding="async"><figcaption>工作室接案：客人自己選項目，當場看到報價</figcaption></figure><figure><img src="assets/works/shop-studio.jpg" alt="工作室接案：確認信、提醒、尾款通知全部自動寄" width="800" height="1200" loading="lazy" decoding="async"><figcaption>工作室接案：確認信、提醒、尾款通知全部自動寄</figcaption></figure><figure><img src="assets/works/shop-margin.jpg" alt="毛利試算：到岸成本、各平台毛利一次算好" width="800" height="1200" loading="lazy" decoding="async"><figcaption>毛利試算：到岸成本、各平台毛利一次算好</figcaption></figure></div>
+      <section class="shop-group" id="w-shop" aria-labelledby="shop-h">
+        <div class="g-head"><h3 id="shop-h">小店 AI 自動化</h3><p>重複的事交給系統自動做，需要判斷的才傳到老闆的 LINE，按一下就決定。每個 demo 都能直接打開玩；LINE、評論、接案也寫了真的上線怎麼串、要多久、花多少錢。</p></div>
+      <article class="work" id="w-line">
+        <div class="shots" tabindex="0" aria-label="LINE demo 截圖，可左右滑動"><figure><img src="assets/works/shop-line.jpg" alt="客人的 LINE：問題秒回，直接預約" width="800" height="1200" loading="lazy" decoding="async"><figcaption>客人的 LINE：問題秒回，直接預約</figcaption></figure><figure><img src="assets/works/shop-line-owner.jpg" alt="老闆的 LINE：只收要決定的事" width="800" height="1200" loading="lazy" decoding="async"><figcaption>老闆的 LINE：只收要決定的事</figcaption></figure><figure><img src="assets/works/shop-line-remind.jpg" alt="前一天自動提醒，客人按一下確認" width="800" height="1200" loading="lazy" decoding="async"><figcaption>前一天自動提醒，客人按一下確認</figcaption></figure></div>
         <div class="p-body">
-          <div class="p-head"><h3>小店 AI 自動化</h3><span class="p-kind">4 個 demo，點開就能玩</span></div>
-          <p class="sample">畫面中的店家、客人、評論、預約皆為範例資料。</p><p class="p-what">重複的事交給系統自動做，需要判斷的才傳到老闆的 LINE，按一下就決定。</p><p class="p-how">LINE、評論、接案都能一鍵看自動示範，也寫清楚上線怎麼串、多久、多少錢；LINE 版附可以直接裝的程式和<a href="kit/line-booking-bot/">安裝教學</a>。</p>
-          <dl class="p-dl"><div><dt>LINE</dt><dd><b>自動回覆＋預約</b>：營業時間、價錢、地址 24 小時秒回；客人直接在 LINE 預約，額滿自動擋、前一天自動提醒；答不了的才轉給你。</dd></div><div><dt>評論</dt><dd><b>Google 評論自動回覆</b>：AI 依每則評論內容寫回覆，好評自動發布；負評先傳到你的 LINE，按「送出」才發。</dd></div><div><dt>接案</dt><dd><b>工作室接案自動化</b>：客人自己選項目、當場看到報價；訂金、行前提醒、交件、尾款催收自動寄信，一個案子你只按 4 下。</dd></div><div><dt>毛利</dt><dd><b>毛利試算</b>：匯率自動帶入、各平台毛利並排、一鍵產生上架文案。</dd></div><div><dt>技術</dt><dd><span class="tags"><span class="tag">LINE Messaging API</span><span class="tag">Google Apps Script</span><span class="tag">Google 試算表後台</span><span class="tag">Claude API（選用）</span><span class="tag">免費方案就能跑</span></span></dd></div></dl>
-          <div class="demos"><a class="btn demo" data-demo="line" href="#" target="_blank" rel="noopener" hidden>LINE demo</a><a class="btn demo" data-demo="reviews" href="#" target="_blank" rel="noopener" hidden>評論 demo</a><a class="btn demo" data-demo="studio" href="#" target="_blank" rel="noopener" hidden>接案 demo</a><a class="btn demo" data-demo="margin" href="#" target="_blank" rel="noopener" hidden>毛利 demo</a><span class="demo-wait" hidden>線上 demo 準備中</span></div>
+          <div class="p-head"><h3>LINE 自動回覆＋預約</h3><span class="p-kind">附安裝程式</span></div>
+          <p class="sample">畫面中的店家、客人、預約皆為範例資料。</p><p class="p-what">常見問題 24 小時秒回，客人直接在 LINE 預約；額滿自動擋、前一天自動提醒，答不了的才轉給老闆。</p>
+          <dl class="p-dl"><div><dt>解決</dt><dd>一樣的問題一天被問好幾次；LINE、電話預約各記各的，容易超賣；客人忘了來。</dd></div><div><dt>怎麼做</dt><dd>LINE 官方帳號接一張 Google 試算表，不用租主機；老闆回過一次的問題，下次自動回。</dd></div><div><dt>費用</dt><dd>LINE 免費方案就能跑：回覆客人不算則數，提醒每月 200 則內 0 元。</dd></div><div><dt>技術</dt><dd><span class="tags"><span class="tag">LINE Messaging API</span><span class="tag">Google Apps Script</span><span class="tag">Google 試算表後台</span><span class="tag">40 項測試通過</span></span></dd></div></dl>
+          <div class="demos"><a class="btn demo" data-demo="line" href="#" target="_blank" rel="noopener" hidden>試玩 demo</a><a class="btn sub" href="kit/line-booking-bot/" target="_blank" rel="noopener">安裝教學</a><span class="demo-wait" hidden>線上 demo 準備中</span></div>
         </div>
       </article>
+      <article class="work" id="w-reviews">
+        <div class="shots" tabindex="0" aria-label="Google 評論 demo 截圖，可左右滑動"><figure><img src="assets/works/shop-reviews.jpg" alt="Google 評論區（模擬）：AI 依內容寫回覆，好評自動發布" width="800" height="1200" loading="lazy" decoding="async"><figcaption>Google 評論區：好評自動回</figcaption></figure><figure><img src="assets/works/shop-reviews-owner.jpg" alt="老闆的 LINE：負評附 AI 寫好的回覆，按「送出」才發布" width="800" height="1200" loading="lazy" decoding="async"><figcaption>老闆的 LINE：負評先問你</figcaption></figure></div>
+        <div class="p-body">
+          <div class="p-head"><h3>Google 評論自動回覆</h3><span class="p-status">尚未完工 取得授權中</span></div>
+          <p class="sample">demo 沒有連到 Google，畫面中的店家、評論皆為範例資料。</p><p class="p-what">AI 讀完每則評論、照店家資料寫回覆：好評自動發布，負評和食安客訴先傳到老闆的 LINE，按「送出」才發。</p>
+          <dl class="p-dl"><div><dt>解決</dt><dd>評論一多就回不完，負評放著最傷；套模板的回覆，客人一看就知道。</dd></div><div><dt>進度</dt><dd>正式版要用 Google 商家 API，需要 Google 審核授權，目前<b>取得授權中</b>。有興趣、需要的話，聯繫我就行。</dd></div><div><dt>技術</dt><dd><span class="tags"><span class="tag">Google 商家 API</span><span class="tag">Google Apps Script</span><span class="tag">Claude API</span><span class="tag">LINE 通知</span></span></dd></div></dl>
+          <div class="demos"><a class="btn demo" data-demo="reviews" href="#" target="_blank" rel="noopener" hidden>試玩 demo</a><a class="btn sub" href="#contact">聯繫我</a><span class="demo-wait" hidden>線上 demo 準備中</span></div>
+        </div>
+      </article>
+      <article class="work" id="w-studio">
+        <div class="shots" tabindex="0" aria-label="工作室接案 demo 截圖，可左右滑動"><figure><img src="assets/works/shop-form.jpg" alt="客人的報價頁：自己選，當場看到金額" width="800" height="1200" loading="lazy" decoding="async"><figcaption>客人的報價頁：自己選，當場看到金額</figcaption></figure><figure><img src="assets/works/shop-studio.jpg" alt="客人的信箱：每封都是自動寄的" width="800" height="1200" loading="lazy" decoding="async"><figcaption>客人的信箱：每封都是自動寄的</figcaption></figure><figure><img src="assets/works/shop-studio-owner.jpg" alt="老闆的 LINE：只在要按一下時通知" width="800" height="1200" loading="lazy" decoding="async"><figcaption>老闆的 LINE：只在要按一下時通知</figcaption></figure></div>
+        <div class="p-body">
+          <div class="p-head"><h3>工作室接案自動化</h3><span class="p-kind">攝影／設計／木作</span></div>
+          <p class="sample">畫面中的工作室、客人、金額皆為範例資料。</p><p class="p-what">客人自己選項目、當場看到報價；訂金、行前提醒、交件、尾款催收自動寄信，一個案子老闆只按 4 下。</p>
+          <dl class="p-dl"><div><dt>解決</dt><dd>詢價要一個一個回、報價手算；訂金匯了沒、尾款誰還沒付，全靠記憶。</dd></div><div><dt>怎麼做</dt><dd>只列出有空的檔期，不撞期；沒付訂金自動提醒、到期自動釋出；尾款逾期自動提醒 2 次，還沒付才通知老闆。</dd></div><div><dt>技術</dt><dd><span class="tags"><span class="tag">Google Apps Script</span><span class="tag">Gmail 自動寄信</span><span class="tag">Google 日曆</span><span class="tag">LINE 通知</span></span></dd></div></dl>
+          <div class="demos"><a class="btn demo" data-demo="studio" href="#" target="_blank" rel="noopener" hidden>試玩 demo</a><span class="demo-wait" hidden>線上 demo 準備中</span></div>
+        </div>
+      </article>
+      <article class="work" id="w-margin">
+        <div class="shots" tabindex="0" aria-label="毛利試算 demo 截圖，可左右滑動"><figure><img src="assets/works/shop-margin.jpg" alt="到岸成本：匯率、運費、稅一次算好" width="800" height="1200" loading="lazy" decoding="async"><figcaption>到岸成本：匯率、運費、稅一次算好</figcaption></figure><figure><img src="assets/works/shop-margin-copy.jpg" alt="上架文案：誇大用語自動標紅" width="800" height="1200" loading="lazy" decoding="async"><figcaption>上架文案：誇大用語自動標紅</figcaption></figure></div>
+        <div class="p-body">
+          <div class="p-head"><h3>代購／團購毛利試算</h3><span class="p-kind">附上架文案</span></div>
+          <p class="sample">畫面中的商品、數字皆為範例資料。</p><p class="p-what">匯率自動帶入、算出每件到岸成本；蝦皮、露天、Pinkoi 毛利並排；一鍵產生上架文案。</p>
+          <dl class="p-dl"><div><dt>解決</dt><dd>報價手算容易錯，平台手續費一多就算不清，文案還可能寫出誇大用語。</dd></div><div><dt>把關</dt><dd>誇大、療效用語自動標紅，缺的資料標【待補】，不自己編。</dd></div><div><dt>技術</dt><dd><span class="tags"><span class="tag">JavaScript</span><span class="tag">即時匯率</span><span class="tag">資料只存在瀏覽器</span></span></dd></div></dl>
+          <div class="demos"><a class="btn demo" data-demo="margin" href="#" target="_blank" rel="noopener" hidden>試玩 demo</a><span class="demo-wait" hidden>線上 demo 準備中</span></div>
+        </div>
+      </article>
+      </section>
       <article class="work" id="w-alert">
         <div class="shots" tabindex="0" aria-label="作品截圖，可左右滑動"><figure><img src="assets/works/alert-home.jpg" alt="首頁：條件全部自己設定" loading="lazy" decoding="async"><figcaption>首頁：條件全部自己設定</figcaption></figure><figure><img src="assets/works/alert-rules.jpg" alt="新增提醒：三種提醒方式" loading="lazy" decoding="async"><figcaption>新增提醒：三種提醒方式</figcaption></figure></div>
         <div class="p-body">

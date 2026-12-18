@@ -79,6 +79,7 @@
   <section class="hero">
     <span class="eyebrow">小店 AI 自動化 demo・Google 評論</span>
     <h1>Google 評論自動回覆</h1>
+    <p class="wip-note"><span class="wip">尚未完工 取得授權中</span>正式版要用 Google 商家 API，需要 Google 審核授權。有興趣、需要的話，<a href="#contact">聯繫我</a>就行。</p>
     <p class="lead">新評論一進來，AI 讀完內容、照你的店家資料寫好回覆。<b>好評直接發布；負評和客訴先傳到你的 LINE</b>，按一下才送出。</p>
     <ul class="wins"><li>回覆率 <b>100%</b></li><li>每則依內容寫，<b>不套模板</b></li><li>老闆一週只要<b>按幾下</b></li></ul>
     <div class="row"><button class="btn" id="play" type="button">▶ 模擬 6 則新評論進來</button><a class="btn ghost" href="#write">✍️ 自己寫一則評論試試</a><a class="btn ghost" href="#connect">真的上線怎麼串？</a></div>
@@ -478,7 +479,7 @@ connectSection($('#after'), {
   ],
   honest: '<b>示範版說明：</b>這頁沒有連到 Google，也沒有連 AI。回覆是網頁裡的規則程式依評論內容組出來的，用來模擬 AI 的效果；正式版每一則都由 AI 依你的店家資料即時撰寫。'
 });
-ctaBand($('#after'), { title: '想讓你的店，評論也自動回？', text: '先從一週試用開始：我幫你把店家資料整理好、接上你的 Google 商家，看到效果再決定要不要繼續。' });
+ctaBand($('#after'), { title: '想讓你的店，評論也自動回？', text: '正式版還在取得 Google 授權中。有興趣、需要的話，聯繫我就行，授權下來先幫你接上。' });
 
 function renderAll() { syncMode(); renderFeed(); renderOwner(); kpis(); report(); }
 renderAll();

@@ -65,6 +65,7 @@ export function topnav(active) {
 export function ctaBand(root, { title, text }) {
   const el = document.createElement('section');
   el.className = 'cta-band';
+  el.id = 'contact';
   el.innerHTML = `<h2>${esc(title)}</h2><p>${esc(text)}</p>
     <div class="row"><a class="btn green" href="${CONTACT.line}" target="_blank" rel="noopener">LINE 聊聊</a><a class="btn" href="${CONTACT.instagram}" target="_blank" rel="noopener">IG 私訊</a><a class="btn ghost" href="${CONTACT.home}">看其他作品</a></div>`;
   root.appendChild(el);
