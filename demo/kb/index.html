@@ -166,7 +166,7 @@ mark{background:#ffe9a8;padding:0 2px;border-radius:3px}
    示範版：全部在瀏覽器執行，資料是虛構的，只存在這個瀏覽器（localStorage），不連任何伺服器。 */
 (function () {
 'use strict';
-var VERSION = 3, KEY = 'kb-demo';
+var VERSION = 4, KEY = 'kb-demo';
 var $ = function (s, r) { return (r || document).querySelector(s); };
 var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 var today = function (off) { var d = new Date(Date.now() + (off || 0) * 864e5); return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(d); };
@@ -174,74 +174,74 @@ var now = function () { return today() + ' ' + new Intl.DateTimeFormat('zh-TW', 
 
 /* ---------- 固定內容（正式版在試算表裡由主管維護） ---------- */
 var CATS = [
-  { id: 'story', name: '客戶故事館', sub: '真實案例・客戶經驗', ic: '🛡️', bg: '#e6eefc', color: '#1d4ed8' },
-  { id: 'talent', name: '人才孵化所', sub: '增員技巧・組織發展', ic: '👥', bg: '#e3f4ea', color: '#15803d' },
-  { id: 'sales', name: '銷售武器庫', sub: '銷售工具・實戰話術', ic: '🎯', bg: '#fbe9e2', color: '#b4441c' },
-  { id: 'service', name: '服務百寶箱', sub: '服務流程・常用表單', ic: '🧰', bg: '#efe7fb', color: '#7c3aed' },
-  { id: 'product', name: '商品情報局', sub: '新品上市・商品重點', ic: '📡', bg: '#e1f1f8', color: '#0e7490' },
-  { id: 'newbie', name: '新手村', sub: '新人必知・職涯指南', ic: '🌱', bg: '#e6f6e3', color: '#3f8f2b' }
+  { id: 'story', name: '案例故事館', sub: '真實案例・經驗分享', ic: '📖', bg: '#e6eefc', color: '#1d4ed8' },
+  { id: 'talent', name: '人才培育所', sub: '招募面談・帶人技巧', ic: '👥', bg: '#e3f4ea', color: '#15803d' },
+  { id: 'sales', name: '實戰工具箱', sub: '溝通技巧・實戰話術', ic: '🎯', bg: '#fbe9e2', color: '#b4441c' },
+  { id: 'service', name: '流程百寶箱', sub: '作業流程・常用表單', ic: '🧰', bg: '#efe7fb', color: '#7c3aed' },
+  { id: 'product', name: '產品資料庫', sub: '產品重點・並排比較', ic: '📦', bg: '#e1f1f8', color: '#0e7490' },
+  { id: 'newbie', name: '新手村', sub: '新人必知・成長路線', ic: '🌱', bg: '#e6f6e3', color: '#3f8f2b' }
 ];
 var ARTICLES = [
-  { id: 'a1', cat: 'sales', title: '初次見面開場：前 3 分鐘說什麼', date: -12, kw: '開場 約訪 初次',
-    body: '<p>初次見面最常犯的錯，是一坐下就開始介紹自己有多專業。對方還沒放下戒心，你說什麼都像推銷。</p><h3>建議順序</h3><ol><li><b>感謝＋確認時間</b>：「謝謝你撥 30 分鐘給我，我們 3 點半前結束可以嗎？」</li><li><b>說明今天會做什麼</b>：「今天主要是聽你現在的狀況，不會要你做任何決定。」</li><li><b>從對方熟悉的話題開始</b>：工作、家人、最近在忙的事。</li></ol><h3>避免</h3><p>一開始就拿出資料、一直講數字、問很私人的問題。</p>' },
-  { id: 'a2', cat: 'sales', title: '需求探詢：讓對方自己說出在意的事', date: -9, kw: '需求 提問 探詢',
-    body: '<p>好的提問比好的介紹重要。目標是讓對方自己說出「我其實擔心的是⋯⋯」。</p><h3>三個好用的問題</h3><ul><li>「如果明天發生意外，你最放心不下的是誰？」</li><li>「你覺得現在的安排，哪裡讓你最不安心？」</li><li>「理想中五年後的生活，長什麼樣子？」</li></ul><p>問完就安靜，讓對方說完。筆記寫對方的原話，之後提案時用他的話講回去。</p>' },
-  { id: 'a3', cat: 'sales', title: '反對問題：「我再考慮看看」', date: -7, kw: '再考慮 反對問題 跟進',
-    body: '<p>「再考慮」通常不是拒絕，而是<b>還有一個沒說出口的顧慮</b>。</p><h3>三步回應</h3><ol><li><b>接住</b>：「當然，這是重要的決定，多想想是對的。」</li><li><b>探詢</b>：「方便說說主要是在考慮哪個部分嗎？是預算、內容，還是想跟家人討論？」</li><li><b>約下一步</b>：「那我們週四晚上或週六早上再聊 15 分鐘？」</li></ol><p>不要：一直重複商品優點、用「名額有限」施壓。</p>' },
-  { id: 'a4', cat: 'sales', title: '約訪電話：給兩個時段讓對方選', date: -6, kw: '約訪 電話 時段',
-    body: '<p>「你什麼時候有空？」最難回答。改成「週三下午 2 點或週四晚上 7 點，哪個比較方便？」對方只要選一個。</p><p>打電話前先寫好兩個時段和一句開場，不超過 2 分鐘。</p>' },
-  { id: 'a5', cat: 'sales', title: '跟進節奏：見面後 24 小時內做的三件事', date: -3, kw: '跟進 感謝 追蹤',
-    body: '<ol><li>傳一則感謝訊息，附上今天提到的一個重點。</li><li>把對方的需求寫進客戶紀錄。</li><li>約好下次見面的時間，寫進行事曆。</li></ol>' },
-  { id: 'a6', cat: 'story', title: '陪客戶跑完申請流程的一天', date: -6, kw: '申請文件 服務 案例',
-    body: '<p>40 多歲男性客戶，臨時需要補件。我先把需要的文件列成清單，一天內準備齊全。</p><p>學到的是：<b>把流程拆成清單，客戶會安心很多</b>。過程中我只負責提醒流程，結果以公司審核為準。</p><p class="meta">投稿：吳佩珊（二區・丙組）</p>' },
-  { id: 'a7', cat: 'story', title: '三年沒聯絡的客戶，因為一則生日訊息回來', date: -15, kw: '經營 生日 轉介紹',
-    body: '<p>30 多歲女性客戶，三年前成交後就很少聯絡。今年生日傳了一則手寫風格的祝福，她回訊息說剛好想找人聊家裡的規劃。</p><p>學到的是：<b>經營不是推銷，是讓對方需要時第一個想到你</b>。</p><p class="meta">投稿：陳怡君（一區・甲組）</p>' },
-  { id: 'a8', cat: 'talent', title: '增員第一次聊：先聊對方，不聊制度', date: -20, kw: '增員 面談',
-    body: '<p>第一次聊不要拿出制度表。先問：「你現在的工作，最喜歡和最想改變的是什麼？」</p><p>對方說出想改變的地方，才有接下來的話題。</p>' },
-  { id: 'a9', cat: 'talent', title: '帶新人的前 30 天：每週一次 1 對 1', date: -18, kw: '新人 帶人 輔導',
-    body: '<p>每週固定 30 分鐘：上週做了什麼、卡在哪、下週要練什麼。用新手村的清單當進度表，不用另外做表格。</p>' },
-  { id: 'a10', cat: 'service', title: '常用表單放在哪裡', date: -10, kw: '表單 申請文件 服務',
-    body: '<p>所有表單都在服務百寶箱。最常用的三份：<b>資料變更申請</b>、<b>理賠文件清單</b>、<b>契約內容變更</b>。</p><p>列印前先確認是最新版本（右上角有版本日期）。</p>' },
-  { id: 'a11', cat: 'service', title: '客戶要補件：三步驟不漏項', date: -5, kw: '補件 申請文件 理賠',
-    body: '<ol><li>對照文件清單逐項打勾。</li><li>拍照前確認四角完整、字清楚。</li><li>送出後把案件編號記在客戶紀錄，3 個工作天後主動追蹤。</li></ol>' },
-  { id: 'a12', cat: 'newbie', title: '新人第一週：先做這五件事', date: -2, kw: '新人 第一週 清單',
-    body: '<p>到「新人進度」照著勾就好。第一週只要做完五項：認識團隊、學會用這個網站、讀開場、找到表單、做一次反對問題練習。</p><p>有問題就到提問箱問，可以匿名。</p>' }
+  { id: 'a1', cat: 'sales', title: '【案例範本】第一次見面：前 3 分鐘說什麼', date: -12, kw: '開場 見面 初次 範本',
+    body: '<p class="tag amber" style="display:inline-block">範本</p><p>這是一篇示範文章。正式版裡，這裡放你們團隊自己整理好的做法。</p><h3>範例結構</h3><ol><li><b>感謝＋確認時間</b>：「謝謝你撥 30 分鐘給我，我們 3 點半前結束可以嗎？」</li><li><b>說明今天會做什麼</b>：「今天主要是聽你的狀況，不用做任何決定。」</li><li><b>從對方熟悉的話題開始</b>：工作、最近在忙的事。</li></ol><h3>避免</h3><p>一開始就拿出資料、一直講數字。</p>' },
+  { id: 'a2', cat: 'sales', title: '【案例範本】了解需求：三個好用的問題', date: -9, kw: '需求 提問 範本',
+    body: '<p class="tag amber" style="display:inline-block">範本</p><p>目標是讓對方自己說出「我其實在意的是⋯⋯」。</p><ul><li>「你現在最想解決的是什麼？」</li><li>「目前的做法，哪裡最花時間？」</li><li>「理想中三個月後，會是什麼樣子？」</li></ul><p>問完就安靜，讓對方說完。筆記寫對方的原話。</p>' },
+  { id: 'a3', cat: 'sales', title: '【案例範本】對方說「我再考慮看看」', date: -7, kw: '再考慮 反對 跟進 範本',
+    body: '<p class="tag amber" style="display:inline-block">範本</p><p>「再考慮」通常不是拒絕，而是<b>還有一個沒說出口的顧慮</b>。</p><ol><li><b>接住</b>：「當然，多想想是對的。」</li><li><b>問清楚</b>：「方便說說主要在考慮哪個部分嗎？」</li><li><b>約下一步</b>：「那我們週四晚上或週六早上再聊 15 分鐘？」</li></ol>' },
+  { id: 'a4', cat: 'sales', title: '【案例範本】約時間：給兩個時段讓對方選', date: -6, kw: '約時間 電話 範本',
+    body: '<p class="tag amber" style="display:inline-block">範本</p><p>「你什麼時候有空？」最難回答。改成「週三下午 2 點或週四晚上 7 點，哪個方便？」對方只要選一個。</p>' },
+  { id: 'a5', cat: 'sales', title: '【案例範本】見面後 24 小時內的跟進', date: -3, kw: '跟進 追蹤 範本',
+    body: '<p class="tag amber" style="display:inline-block">範本</p><ol><li>傳一則感謝訊息，附上今天提到的一個重點。</li><li>把對方的需求寫進紀錄。</li><li>約好下次的時間。</li></ol>' },
+  { id: 'a6', cat: 'story', title: '【案例範本】把流程拆成清單，客戶更安心', date: -6, kw: '清單 流程 案例 範本',
+    body: '<p class="tag amber" style="display:inline-block">案例範本</p><p><b>狀況：</b>客戶趕時間，要在一天內交齊一份資料。</p><p><b>做法：</b>先把要準備的東西列成清單，一項一項打勾。</p><p><b>學到：</b>把流程拆成清單，對方會安心很多。</p><p class="meta">投稿：吳佩珊（二區・丙組）</p>' },
+  { id: 'a7', cat: 'story', title: '【案例範本】一則生日訊息，讓老客戶回來', date: -15, kw: '經營 生日 回訪 範本',
+    body: '<p class="tag amber" style="display:inline-block">案例範本</p><p><b>狀況：</b>三年沒聯絡的老客戶。</p><p><b>做法：</b>生日那天傳一則簡短的祝福。</p><p><b>結果：</b>對方回訊息說，剛好有個新需求想找人聊。</p><p><b>學到：</b>經營不是推銷，是讓對方需要時第一個想到你。</p><p class="meta">投稿：陳怡君（一區・甲組）</p>' },
+  { id: 'a8', cat: 'talent', title: '【案例範本】面試新夥伴：先聊對方，不聊制度', date: -20, kw: '招募 面試 範本',
+    body: '<p class="tag amber" style="display:inline-block">範本</p><p>第一次聊先問：「你現在的工作，最喜歡和最想改變的是什麼？」對方說出想改變的地方，才有接下來的話題。</p>' },
+  { id: 'a9', cat: 'talent', title: '【案例範本】帶新人的前 30 天', date: -18, kw: '新人 帶人 範本',
+    body: '<p class="tag amber" style="display:inline-block">範本</p><p>每週固定 30 分鐘：上週做了什麼、卡在哪、下週練什麼。用新手村的清單當進度表。</p>' },
+  { id: 'a10', cat: 'service', title: '【案例範本】常用表單放在哪裡', date: -10, kw: '表單 流程 範本',
+    body: '<p class="tag amber" style="display:inline-block">範本</p><p>這裡示範表單索引的樣子。正式版放你們團隊自己的表單連結。</p><ul><li><b>表單 A</b>：範例用途說明</li><li><b>表單 B</b>：範例用途說明</li><li><b>表單 C</b>：範例用途說明</li></ul><p>列印前先確認是最新版本（右上角有版本日期）。</p>' },
+  { id: 'a11', cat: 'service', title: '【案例範本】交資料三步驟，不漏項', date: -5, kw: '流程 清單 範本',
+    body: '<p class="tag amber" style="display:inline-block">範本</p><ol><li>對照清單逐項打勾。</li><li>拍照前確認四角完整、字清楚。</li><li>送出後記下編號，3 個工作天後主動追蹤。</li></ol>' },
+  { id: 'a12', cat: 'newbie', title: '【案例範本】新人第一週先做這五件事', date: -2, kw: '新人 第一週 清單 範本',
+    body: '<p class="tag amber" style="display:inline-block">範本</p><p>到「新人進度」照著勾：認識團隊、學會用這個網站、讀第一次見面、找到表單、做一次練習。</p><p>有問題就到提問箱問，可以匿名。</p>' }
 ];
 var PRODUCTS = [
-  { id: 'p1', code: 'DEMO-01', name: '範例方案A', type: 'A', sub: '入門方案', who: '剛出社會、預算有限', fee: '月繳 NT$800 起', pts: '保障內容單純，容易說明', note: '保障額度較低，適合當第一張' },
-  { id: 'p2', code: 'DEMO-02', name: '範例方案B', type: 'A', sub: '標準方案', who: '有家庭責任的上班族', fee: '月繳 NT$1,800 起', pts: '保障範圍完整，可以加購附約', note: '要先確認既有保障，避免重複' },
-  { id: 'p3', code: 'DEMO-03', name: '範例方案C', type: 'B', sub: '企業方案', who: '10 人以上的公司', fee: '依人數報價', pts: '整批投保，員工福利', note: '需要公司窗口配合提供名單' },
-  { id: 'p4', code: 'DEMO-04', name: '範例方案D', type: 'B', sub: '長期合作方案', who: '長期合作的企業客戶', fee: '依合約報價', pts: '年度檢視，可依人數調整', note: '每年要約一次檢視會議' },
-  { id: 'p5', code: 'DEMO-05', name: '範例方案E', type: 'C', sub: '退休規劃', who: '40 歲以上、開始想退休', fee: '月繳 NT$3,000 起', pts: '時間越長越有效', note: '要講清楚提前解約的影響' },
-  { id: 'p6', code: 'DEMO-06', name: '範例方案F', type: 'C', sub: '子女教育', who: '家中有 0–10 歲小孩', fee: '月繳 NT$2,000 起', pts: '到期時間配合小孩升學', note: '不要承諾任何報酬數字' },
-  { id: 'p7', code: 'DEMO-07', name: '範例方案G', type: 'D', sub: '短期旅遊', who: '出國旅遊、出差', fee: '單次 NT$300 起', pts: '天數彈性，出發前一天也能辦', note: '高風險活動要另外確認' },
-  { id: 'p8', code: 'DEMO-08', name: '範例方案H', type: 'D', sub: '寵物方案', who: '有養狗貓的家庭', fee: '月繳 NT$400 起', pts: '近年詢問度高，好開話題', note: '年紀較大的寵物有限制' }
+  { id: 'p1', code: 'DEMO-01', name: '範例產品 A', type: 'A', sub: '入門款', who: '範例：第一次接觸的客戶', fee: '範例價格 NT$800 起', pts: '範例：內容單純，容易說明', note: '範例：功能較少' },
+  { id: 'p2', code: 'DEMO-02', name: '範例產品 B', type: 'A', sub: '標準款', who: '範例：大多數客戶', fee: '範例價格 NT$1,800 起', pts: '範例：功能完整，可加購', note: '範例：先確認對方既有的' },
+  { id: 'p3', code: 'DEMO-03', name: '範例產品 C', type: 'B', sub: '企業版', who: '範例：10 人以上公司', fee: '範例：依人數報價', pts: '範例：整批導入', note: '範例：需要對方窗口配合' },
+  { id: 'p4', code: 'DEMO-04', name: '範例產品 D', type: 'B', sub: '長期合作版', who: '範例：長期合作客戶', fee: '範例：依合作內容報價', pts: '範例：每年檢視調整', note: '範例：每年約一次檢視會議' },
+  { id: 'p5', code: 'DEMO-05', name: '範例產品 E', type: 'C', sub: '進階款', who: '範例：需求較多的客戶', fee: '範例價格 NT$3,000 起', pts: '範例：彈性最大', note: '範例：說明時間較長' },
+  { id: 'p6', code: 'DEMO-06', name: '範例產品 F', type: 'C', sub: '客製款', who: '範例：有特殊需求的客戶', fee: '範例：依需求報價', pts: '範例：可以量身調整', note: '範例：交期較長' },
+  { id: 'p7', code: 'DEMO-07', name: '範例產品 G', type: 'D', sub: '單次服務', who: '範例：只需要一次的客戶', fee: '範例價格 NT$300 起', pts: '範例：門檻低，好開話題', note: '範例：不含後續服務' },
+  { id: 'p8', code: 'DEMO-08', name: '範例產品 H', type: 'D', sub: '加購服務', who: '範例：已購買主產品的客戶', fee: '範例價格 NT$400 起', pts: '範例：提高回購', note: '範例：要先有主產品' }
 ];
-var TYPES = { A: '方案類 A', B: '方案類 B', C: '方案類 C', D: '方案類 D' };
+var TYPES = { A: '類別 A', B: '類別 B', C: '類別 C', D: '類別 D' };
 var CHECKLIST = [
-  { stage: '第 1 週', items: [['c1', '認識團隊與環境', '先熟悉辦公室與常用工具'], ['c2', '完成網站登入並看完使用教學', '頁尾「使用教學」'], ['c3', '初次見面開場', '', 'a1'], ['c4', '常用表單放在哪裡', '', 'a10'], ['c5', '完成一次反對問題練習', '左側「反對問題練習」', '#/practice']] },
-  { stage: '第 1 個月', items: [['c6', '需求探詢：讓對方自己說出在意的事', '', 'a2'], ['c7', '反對問題：我再考慮看看', '', 'a3'], ['c8', '看一次晨會回放', '找一位夥伴一起練'], ['c9', '比較 3 個商品卡', '左側「商品比較」', '#/products']] },
+  { stage: '第 1 週', items: [['c1', '認識團隊與環境', '先熟悉辦公室與常用工具'], ['c2', '完成網站登入並看完使用教學', '頁尾「使用教學」'], ['c3', '第一次見面：前 3 分鐘說什麼', '', 'a1'], ['c4', '常用表單放在哪裡', '', 'a10'], ['c5', '完成一次對話練習', '左側「對話練習」', '#/practice']] },
+  { stage: '第 1 個月', items: [['c6', '了解需求：三個好用的問題', '', 'a2'], ['c7', '對方說「我再考慮看看」', '', 'a3'], ['c8', '看一次會議錄影', '找一位夥伴一起練'], ['c9', '比較 3 個產品卡', '左側「產品比較」', '#/products']] },
   { stage: '第 3 個月', items: [['c10', '投稿一則自己的案例', '左側「投稿案例」', '#/submit'], ['c11', '陪一位新夥伴做完第一週清單', '']] }
 ];
 var PRACTICE = [
-  { q: '客戶說：「我再考慮看看。」', opts: [
+  { q: '對方說：「我再考慮看看。」', opts: [
     ['A', '「當然，多想想是對的。方便說說主要在考慮哪個部分嗎？」', '先接住情緒，再用開放式問題找出真正的顧慮。'],
     ['B', '「好的，那我下週再打給你。」', '有禮貌，但沒有找出原因，下週大概還是一樣的答案。'],
-    ['C', '「這個優惠這週就結束了，錯過很可惜喔。」', '用期限施壓，容易讓對方更防備，也可能違反公司規範。']] },
-  { q: '客戶說：「我已經有買了，不需要。」', opts: [
-    ['C', '「你那張一定不夠，我幫你換掉比較好。」', '否定對方之前的決定，對方會覺得被冒犯。'],
-    ['A', '「很好，代表你有在照顧自己。要不要我幫你免費整理一下現有的內容？」', '肯定對方，再提供一個沒有壓力的服務當下一步。'],
-    ['B', '「了解，那有需要再找我。」', '不失禮，但錯過了提供價值的機會。']] },
-  { q: '客戶說：「太貴了。」', opts: [
-    ['B', '「我幫你看有沒有便宜一點的方案。」', '直接降價，沒有先了解預算和在意的點。'],
+    ['C', '「這個優惠這週就結束了，錯過很可惜喔。」', '用期限施壓，容易讓對方更防備。']] },
+  { q: '對方說：「我已經有在用別家了。」', opts: [
+    ['C', '「那家很差啦，換我們的就對了。」', '批評對方之前的選擇，對方會覺得被冒犯。'],
+    ['A', '「很好，代表你有在處理這件事。用起來有沒有哪裡不太順？」', '肯定對方，再從不順的地方找機會。'],
+    ['B', '「了解，那有需要再找我。」', '不失禮，但錯過了了解對方的機會。']] },
+  { q: '對方說：「太貴了。」', opts: [
+    ['B', '「我幫你看有沒有便宜一點的。」', '直接降價，沒有先了解預算和在意的點。'],
     ['C', '「一天才一杯咖啡的錢，不會貴啦。」', '老套的說法，會讓對方覺得你沒在聽。'],
-    ['A', '「你心裡比較舒服的預算大概是多少？我們從最重要的部分開始排。」', '把「貴」變成可以討論的數字，先顧最在意的部分。']] },
-  { q: '客戶說：「我要回去問一下家人。」', opts: [
-    ['A', '「應該的。要不要我們約一個時間，我當面跟家人一起說明？」', '尊重決定流程，同時把家人一起拉進來。'],
-    ['C', '「這種事自己決定就好了啦。」', '否定對方的家庭決策方式，很失分。'],
+    ['A', '「你心裡比較舒服的預算大概是多少？我們從最重要的部分開始排。」', '把「貴」變成可以討論的數字。']] },
+  { q: '對方說：「我要回去問一下家人／老闆。」', opts: [
+    ['A', '「應該的。要不要約個時間，我當面一起說明？」', '尊重決定流程，同時把關鍵的人拉進來。'],
+    ['C', '「這種事自己決定就好了啦。」', '否定對方的決策方式，很失分。'],
     ['B', '「好，那你問完再跟我說。」', '把主動權完全交出去，容易就此斷線。']] }
 ];
-var CHIPS = ['表單', '再考慮', '申請文件', '跟進', '約訪'];
+var CHIPS = ['表單', '再考慮', '跟進', '約時間', '新人'];
 var MEMBERS = [
   ['林志豪', '一區', '甲組', 'admin'], ['陳怡君', '一區', '甲組'], ['黃建宏', '一區', '乙組'], ['張家豪', '一區', '乙組'],
   ['李雅婷', '二區', '丙組'], ['吳佩珊', '二區', '丙組'], ['劉欣怡', '二區', '丙組'], ['蔡宗翰', '二區', '丁組'], ['鄭宇翔', '二區', '丁組']
@@ -257,21 +257,21 @@ function seed() {
     _v: VERSION, role: null, favs: [], checks: {}, practice: 0, freeDone: 0, readArt: {},
     others: others,
     anns: [
-      { id: 'n1', level: '處', title: '本週例會改到週四', body: '原本週三的例會，因場地調整改到週四晚上 7:30，請大家留意時間。', by: '林志豪', date: today(-1), pin: true, read: ['林志豪', '陳怡君', '黃建宏', '李雅婷', '吳佩珊', '蔡宗翰'] },
-      { id: 'n2', level: '處', title: '新人第一週要看完哪些教材', body: '請新人先到「新手村」完成第 1 週清單，有問題可以到提問箱詢問。', by: '林志豪', date: today(-2), pin: false, read: ['林志豪', '陳怡君', '黃建宏', '張家豪', '李雅婷', '吳佩珊', '劉欣怡', '蔡宗翰', '鄭宇翔'] },
-      { id: 'n3', level: '區', scope: '二區', title: '二區週六早上讀書會', body: '週六 9:30 一起讀「需求探詢」那篇，帶一個自己最近遇到的狀況來討論。', by: '李雅婷', date: today(-3), pin: false, read: ['李雅婷', '吳佩珊', '劉欣怡'] },
-      { id: 'n4', level: '區', scope: '一區', title: '一區月底成果分享', body: '月底最後一個週五，每組派一位分享本月最有感的案例。', by: '林志豪', date: today(-4), pin: false, read: ['林志豪', '陳怡君'] },
-      { id: 'n5', level: '組', scope: '丙組', title: '丙組本週練習主題：約訪電話', body: '每人錄一段 1 分鐘的約訪開場，週五組會互相回饋。', by: '吳佩珊', date: today(-1), pin: false, read: ['吳佩珊'] }
+      { id: 'n1', level: '處', title: '【案例公告】本週例會改到週四', body: '示範公告：原本週三的例會改到週四晚上 7:30，請大家留意時間。', by: '林志豪', date: today(-1), pin: true, read: ['林志豪', '陳怡君', '黃建宏', '李雅婷', '吳佩珊', '蔡宗翰'] },
+      { id: 'n2', level: '處', title: '【案例公告】新人第一週要看完哪些教材', body: '示範公告：請新人先到「新手村」完成第 1 週清單，有問題可以到提問箱詢問。', by: '林志豪', date: today(-2), pin: false, read: ['林志豪', '陳怡君', '黃建宏', '張家豪', '李雅婷', '吳佩珊', '劉欣怡', '蔡宗翰', '鄭宇翔'] },
+      { id: 'n3', level: '區', scope: '二區', title: '【案例公告】二區週六早上讀書會', body: '示範公告：週六 9:30 一起讀「了解需求」那篇，帶一個最近遇到的狀況來討論。', by: '李雅婷', date: today(-3), pin: false, read: ['李雅婷', '吳佩珊', '劉欣怡'] },
+      { id: 'n4', level: '區', scope: '一區', title: '【案例公告】一區月底成果分享', body: '示範公告：月底最後一個週五，每組派一位分享本月最有感的案例。', by: '林志豪', date: today(-4), pin: false, read: ['林志豪', '陳怡君'] },
+      { id: 'n5', level: '組', scope: '丙組', title: '【案例公告】丙組本週練習主題：約時間', body: '示範公告：每人錄一段 1 分鐘的開場，週五組會互相回饋。', by: '吳佩珊', date: today(-1), pin: false, read: ['吳佩珊'] }
     ],
     qs: [
-      { id: 'q1', text: '客戶說要再考慮，下一步怎麼約比較不會有壓力？', anon: true, by: '黃建宏', date: today(-5), reply: '給兩個時段讓對方選，並說明下次只要 15 分鐘。可以看銷售武器庫「我再考慮看看」那篇。', faq: true },
-      { id: 'q2', text: '補件的時候，影本需要蓋章嗎？', anon: false, by: '劉欣怡', date: today(-4), reply: '看表單右上角的說明，有寫「需簽章」的才要。不確定就先問服務窗口。', faq: true },
-      { id: 'q3', text: '第一次跟主管陪訪，我要先準備什麼？', anon: true, by: '鄭宇翔', date: today(-1), reply: '', faq: false }
+      { id: 'q1', text: '對方說要再考慮，下一步怎麼約比較不會有壓力？', anon: true, by: '黃建宏', date: today(-5), reply: '給兩個時段讓對方選，並說明下次只要 15 分鐘。可以看實戰工具箱「我再考慮看看」那篇。', faq: true },
+      { id: 'q2', text: '表單送出前需要主管簽名嗎？', anon: false, by: '劉欣怡', date: today(-4), reply: '看表單右上角的說明，有寫「需簽核」的才要。不確定就先問行政窗口。', faq: true },
+      { id: 'q3', text: '第一次跟主管一起見客戶，我要先準備什麼？', anon: true, by: '鄭宇翔', date: today(-1), reply: '', faq: false }
     ],
     cases: [
-      { id: 's1', cat: 'sales', title: '約訪電話先寫好兩個時段', body: '打電話前先寫下兩個可以約的時段，對方比較容易直接選一個。', by: '蔡宗翰', team: '二區・丁組', date: today(-2) + ' 20:15', status: 'back', reason: '內容有點短，請補充一個實際情況和學到的一件事再投稿。' },
-      { id: 's2', cat: 'story', title: '陪客戶跑完申請流程的一天', body: '客戶臨時需要補件，我先把需要的文件列成清單，一天內準備齊全。學到的是：把流程拆成清單，客戶會安心很多。', by: '吳佩珊', team: '二區・丙組', date: today(-6) + ' 21:30', status: 'live' },
-      { id: 's3', cat: 'talent', title: '增員聊天，我先問對方最想改變什麼', body: '以前一開始就講制度，對方都沒興趣。這次先問他工作上最想改變的事，他自己講了 20 分鐘。學到的是：先聽再說。', by: '陳怡君', team: '一區・甲組', date: today(-1) + ' 22:05', status: 'wait' }
+      { id: 's1', cat: 'sales', title: '【案例範本】約時間先寫好兩個時段', body: '打電話前先寫下兩個可以約的時段，對方比較容易直接選一個。', by: '蔡宗翰', team: '二區・丁組', date: today(-2) + ' 20:15', status: 'back', reason: '內容有點短，請補充一個實際情況和學到的一件事再投稿。' },
+      { id: 's2', cat: 'story', title: '【案例範本】把流程拆成清單，客戶更安心', body: '客戶趕時間要交齊資料，我先把要準備的東西列成清單。學到的是：把流程拆成清單，對方會安心很多。', by: '吳佩珊', team: '二區・丙組', date: today(-6) + ' 21:30', status: 'live' },
+      { id: 's3', cat: 'talent', title: '【案例範本】面試時，我先問對方最想改變什麼', body: '以前一開始就講公司制度，對方都沒興趣。這次先問他工作上最想改變的事，他自己講了 20 分鐘。學到的是：先聽再說。', by: '陳怡君', team: '一區・甲組', date: today(-1) + ' 22:05', status: 'wait' }
     ]
   };
 }
@@ -292,7 +292,7 @@ var PII = [
 ];
 function piiCheck(t) { var hit = []; PII.forEach(function (p) { if (p[0].test(t) && !(p[1] === '電話' && hit.indexOf('手機號碼') >= 0)) hit.push(p[1]); }); return hit; }
 
-/* 我看得到的公告：全處＋自己的區＋自己的組 */
+/* 我看得到的公告：全體＋自己的區＋自己的組 */
 function visibleAnns() {
   var me = who();
   return S.anns.filter(function (a) { return isAdmin() || a.level === '處' || a.scope === me.region || a.scope === me.group; })
@@ -320,7 +320,7 @@ function shell(active, inner) {
   var nav = [
     ['#/', '🏠', '首頁', 'home'], ['#/search', '🔍', '搜尋', 'search'], ['#/favs', '⭐', '我的收藏', 'favs'], ['#/ann', '📢', '公告', 'ann']
   ];
-  var tools = [['#/onboard', '✅', '新人進度', 'onboard'], ['#/practice', '💬', '反對問題練習', 'practice'], ['#/products', '⚖️', '商品比較', 'products'], ['#/ask', '🙋', '提問箱', 'ask'], ['#/submit', '✍️', '投稿案例', 'submit']];
+  var tools = [['#/onboard', '✅', '新人進度', 'onboard'], ['#/practice', '💬', '對話練習', 'practice'], ['#/products', '⚖️', '產品比較', 'products'], ['#/ask', '🙋', '提問箱', 'ask'], ['#/submit', '✍️', '投稿案例', 'submit']];
   var admin = [['#/team', '📊', '團隊進度', 'team'], ['#/review', '🗂️', '審核與回覆', 'review', pending]];
   var a = function (x) { return '<a href="' + x[0] + '"' + (active === x[3] ? ' class="on" aria-current="page"' : '') + '><span class="ic">' + x[1] + '</span>' + x[2] + (x[4] ? '<span class="badge">' + x[4] + '</span>' : (x[5] != null ? '<span class="n">' + x[5] + '</span>' : '')) + '</a>'; };
   return '<header class="top"><button class="menu-btn" id="menuBtn" aria-label="選單">☰</button>' +
@@ -338,7 +338,7 @@ function back(crumb) { return '<div class="back"><button class="btn sm" onclick=
 function annCard(a, full) {
   var aud = audience(a), read = a.read.filter(function (n) { return aud.some(function (m) { return m.name === n; }); });
   var unread = aud.filter(function (m) { return read.indexOf(m.name) < 0; });
-  var lv = a.level === '處' ? '處經理公告' : (a.scope + '公告');
+  var lv = a.level === '處' ? '全體公告' : (a.scope + '公告');
   var stats = isAdmin() && full ? '<div class="tags" style="margin-top:10px"><span class="tag">已讀 ' + read.length + ' / 應讀 ' + aud.length + '</span></div>' +
     (unread.length ? '<details><summary>未讀名單（' + unread.length + '）</summary><p>' + unread.map(function (m) { return esc(m.name) + '（' + m.group + '）'; }).join('、') + '</p></details>' : '<p class="meta">全部讀完了 🎉</p>') +
     '<div class="row" style="margin-top:8px"><button class="btn sm" data-pin="' + a.id + '">' + (a.pin ? '取消置頂' : '置頂') + '</button><button class="btn sm danger" data-del="' + a.id + '">下架</button></div>' : '';
@@ -352,7 +352,7 @@ function artItem(a) {
 }
 function prodItem(p, selectable) {
   var sel = selectable && (S.cmp || []).indexOf(p.id) >= 0;
-  return '<article class="card prod' + (sel ? ' sel' : '') + '"><div class="tags"><span class="tag" style="background:#e1f1f8;color:#0e7490">📡 商品情報局</span><span class="tag green">販售中</span></div><h3>' + esc(p.name) + '（' + TYPES[p.type] + '）</h3><div class="tags"><span class="tag navy">' + p.code + '</span><span class="tag">' + TYPES[p.type] + ' - ' + esc(p.sub) + '</span></div><p>適合：' + esc(p.who) + '・' + esc(p.fee) + '</p>' +
+  return '<article class="card prod' + (sel ? ' sel' : '') + '"><div class="tags"><span class="tag" style="background:#e1f1f8;color:#0e7490">📦 產品資料庫</span><span class="tag green">販售中</span></div><h3>' + esc(p.name) + '（' + TYPES[p.type] + '）</h3><div class="tags"><span class="tag navy">' + p.code + '</span><span class="tag">' + TYPES[p.type] + ' - ' + esc(p.sub) + '</span></div><p>適合：' + esc(p.who) + '・' + esc(p.fee) + '</p>' +
     (selectable ? '<button class="btn sm' + (sel ? ' pri' : '') + '" data-cmp="' + p.id + '">' + (sel ? '✓ 已加入比較' : '＋ 加入比較') + '</button>' : '') + '</article>';
 }
 
@@ -371,7 +371,7 @@ V.home = function () {
   var recent = allArticles().slice().sort(function (a, b) { return artDate(a) < artDate(b) ? 1 : -1; }).slice(0, 4);
   return shell('home',
     '<section class="hero"><span class="pill">TEAM WIKI · ' + today().slice(0, 4) + '</span><h1>團隊知識庫</h1><p>30 秒找到答案，3 分鐘掌握重點。</p></section>' +
-    '<h2 style="font-size:17px;margin:26px 0 10px">客戶問倒你之前，先搜尋這裡。</h2>' +
+    '<h2 style="font-size:17px;margin:26px 0 10px">被問倒之前，先搜尋這裡。</h2>' +
     '<form class="searchbox" id="homeSearch" role="search"><span aria-hidden="true">🔍</span><input name="q" placeholder="輸入關鍵字，例如：表單、再考慮" aria-label="搜尋"></form>' +
     '<div class="chips">' + CHIPS.map(function (c) { return '<a class="chip" href="#/search/' + encodeURIComponent(c) + '"><b>#</b> ' + c + '</a>'; }).join('') + '</div>' +
     '<h2>📢 公告</h2>' + anns.map(function (a) { return annCard(a, false); }).join('') + '<a class="btn" href="#/ann">看全部公告 ›</a>' +
@@ -380,14 +380,14 @@ V.home = function () {
     '<h2>🆕 最近更新</h2>' + recent.map(artItem).join(''));
 };
 V.ann = function () {
-  var form = isAdmin() ? '<details class="card" id="annForm"' + (S._openAnn ? ' open' : '') + '><summary style="font-weight:700;color:var(--nav)">📢 發布公告</summary><form id="annNew"><label class="f">標題</label><input class="t" name="title" required maxlength="40"><label class="f">內容</label><textarea class="t" name="body" required maxlength="300"></textarea><label class="f">發給誰</label><select class="t" name="lv"><option value="處">全處（所有人）</option><option value="區|一區">一區</option><option value="區|二區">二區</option><option value="組|丙組">丙組</option><option value="組|丁組">丁組</option></select><label class="row" style="margin:12px 0"><input type="checkbox" name="pin"> 置頂</label><button class="btn pri">發布</button></form></details>' : '';
-  return shell('ann', back('公告') + '<div class="ph"><div class="ic">📢</div><div><h1>公告</h1><p>置頂優先、新的在前；' + (isAdmin() ? '主管看得到每則的已讀／應讀與未讀名單。' : '你看得到全處公告，以及自己區、自己組的公告。') + '</p></div></div>' + form +
+  var form = isAdmin() ? '<details class="card" id="annForm"' + (S._openAnn ? ' open' : '') + '><summary style="font-weight:700;color:var(--nav)">📢 發布公告</summary><form id="annNew"><label class="f">標題</label><input class="t" name="title" required maxlength="40"><label class="f">內容</label><textarea class="t" name="body" required maxlength="300"></textarea><label class="f">發給誰</label><select class="t" name="lv"><option value="處">全體（所有人）</option><option value="區|一區">一區</option><option value="區|二區">二區</option><option value="組|丙組">丙組</option><option value="組|丁組">丁組</option></select><label class="row" style="margin:12px 0"><input type="checkbox" name="pin"> 置頂</label><button class="btn pri">發布</button></form></details>' : '';
+  return shell('ann', back('公告') + '<div class="ph"><div class="ic">📢</div><div><h1>公告</h1><p>置頂優先、新的在前；' + (isAdmin() ? '主管看得到每則的已讀／應讀與未讀名單。' : '你看得到全體公告，以及自己區、自己組的公告。') + '</p></div></div>' + form +
     visibleAnns().map(function (a) { return annCard(a, true); }).join(''));
 };
 V.cat = function (id) {
   var c = catOf(id); if (!c) return V.home();
   var list = allArticles().filter(function (a) { return a.cat === id; });
-  var extra = id === 'product' ? '<h2>商品卡</h2>' + PRODUCTS.map(function (p) { return prodItem(p, false); }).join('') + '<a class="btn pri" href="#/products">⚖️ 挑 3 個並排比較</a>' : '';
+  var extra = id === 'product' ? '<h2>產品卡</h2>' + PRODUCTS.map(function (p) { return prodItem(p, false); }).join('') + '<a class="btn pri" href="#/products">⚖️ 挑 3 個並排比較</a>' : '';
   if (id === 'newbie') extra = '<a class="btn pri" href="#/onboard">✅ 打開新人進度清單</a>';
   return shell('cat-' + id, back(c.name) + '<div class="ph"><div class="ic" style="background:' + c.bg + '">' + c.ic + '</div><div><h1>' + c.name + '</h1><p>' + c.sub + '</p></div></div>' +
     (list.length ? list.map(artItem).join('') : '') + extra);
@@ -407,7 +407,7 @@ V.search = function (q) {
     S.qs.filter(function (x) { return x.faq; }).forEach(function (x) { if ((x.text + x.reply).toLowerCase().indexOf(qs) >= 0) hits.push('<a class="card" style="display:block;text-decoration:none" href="#/ask"><div class="tags"><span class="tag amber">💡 常見問題</span></div><h3>' + esc(x.text) + '</h3><p class="meta">' + esc(x.reply) + '</p></a>'); });
   }
   return shell('search', back('搜尋') + '<form class="searchbox" id="pageSearch" role="search"><span aria-hidden="true">🔍</span><input name="q" value="' + esc(q) + '" placeholder="輸入關鍵字" aria-label="搜尋"></form><div class="chips">' + CHIPS.map(function (c) { return '<a class="chip" href="#/search/' + encodeURIComponent(c) + '"><b>#</b> ' + c + '</a>'; }).join('') + '</div>' +
-    (q ? '<p class="meta">「' + esc(q) + '」找到 ' + hits.length + ' 筆</p>' + (hits.join('') || '<p class="empty">沒有找到。換個詞試試，或到 <a href="#/ask">提問箱</a> 問主管。</p>') : '<p class="empty">文章、商品卡、常見問題一起搜。</p>'));
+    (q ? '<p class="meta">「' + esc(q) + '」找到 ' + hits.length + ' 筆</p>' + (hits.join('') || '<p class="empty">沒有找到。換個詞試試，或到 <a href="#/ask">提問箱</a> 問主管。</p>') : '<p class="empty">文章、產品卡、常見問題一起搜。</p>'));
 };
 V.favs = function () {
   var list = allArticles().filter(function (a) { return S.favs.indexOf(a.id) >= 0; });
@@ -429,11 +429,11 @@ V.onboard = function () {
 V.practice = function () {
   var i = S.pq || 0, p = PRACTICE[i % PRACTICE.length], picked = S.pick;
   var res = picked != null ? p.opts[picked] : null;
-  return shell('practice', back('反對問題練習') + '<div class="ph"><div class="ic" style="background:#e6eefc">💬</div><div><h1>反對問題練習</h1><p>三選一看評級和原因；也可以自己打字練。' + (isAdmin() ? '' : '你已經練了 ' + S.practice + ' 題。') + '</p></div></div>' +
+  return shell('practice', back('對話練習') + '<div class="ph"><div class="ic" style="background:#e6eefc">💬</div><div><h1>對話練習</h1><p>常見的對話情境，三選一看評級和原因；也可以自己打字練。正式版換成你們團隊自己的情境。' + (isAdmin() ? '' : '你已經練了 ' + S.practice + ' 題。') + '</p></div></div>' +
     '<section class="card"><p class="meta">第 ' + (i % PRACTICE.length + 1) + ' / ' + PRACTICE.length + ' 題</p><h3 style="font-size:20px">' + esc(p.q) + '</h3><p>你會怎麼回？</p>' +
     p.opts.map(function (o, k) { return '<button class="opt' + (picked === k ? ' pick-' + o[0] : '') + '" data-opt="' + k + '"' + (picked != null ? ' disabled' : '') + '>' + (picked != null ? '<span class="grade g-' + o[0] + '">' + o[0] + '</span>' : '') + esc(o[1]) + (picked != null ? '<br><small class="meta">' + esc(o[2]) + '</small>' : '') + '</button>'; }).join('') +
     (res ? '<p class="' + (res[0] === 'A' ? 'ok' : 'warn') + '"><b>' + { A: '很好的回應！', B: '可以，但還能更好。', C: '這樣回比較危險。' }[res[0]] + '</b> ' + esc(res[2]) + '</p><button class="btn pri" id="nextQ">下一題 ›</button>' : '') + '</section>' +
-    '<section class="card"><h3>自由練習：客戶說「我再考慮看看」</h3><p class="meta">打出你會怎麼回，系統依四個重點給回饋。（示範版用關鍵字判斷；正式版可以接 AI 對話。）</p><textarea class="t" id="free" maxlength="300" placeholder="例如：當然，這是重要的決定⋯⋯"></textarea><button class="btn pri" id="freeBtn" style="margin-top:10px">看回饋</button><div id="freeOut"></div></section>');
+    '<section class="card"><h3>自由練習：對方說「我再考慮看看」</h3><p class="meta">打出你會怎麼回，系統依四個重點給回饋。（示範版用關鍵字判斷；正式版可以接 AI 對話。）</p><textarea class="t" id="free" maxlength="300" placeholder="例如：當然，這是重要的決定⋯⋯"></textarea><button class="btn pri" id="freeBtn" style="margin-top:10px">看回饋</button><div id="freeOut"></div></section>');
 };
 function freeFeedback(t) {
   var r = [
@@ -452,18 +452,18 @@ V.products = function () {
   var chosen = PRODUCTS.filter(function (p) { return cmp.indexOf(p.id) >= 0; });
   var rows = [['代碼', 'code'], ['類別', function (p) { return TYPES[p.type] + ' - ' + p.sub; }], ['適合誰', 'who'], ['費用', 'fee'], ['重點', 'pts'], ['要注意', 'note']];
   var table = chosen.length ? '<div class="tbl"><table><thead><tr><th></th>' + chosen.map(function (p) { return '<th>' + esc(p.name) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr><td>' + r[0] + '</td>' + chosen.map(function (p) { return '<td>' + esc(typeof r[1] === 'function' ? r[1](p) : p[r[1]]) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' : '';
-  return shell('products', back('<a href="#/cat/product">商品情報局</a> › 商品比較') + '<div class="ph"><div class="ic" style="background:#e1f1f8">⚖️</div><div><h1>商品比較</h1><p>依分類篩選，最多 3 項並排比較。商品皆為虛構範例。</p></div></div>' +
+  return shell('products', back('<a href="#/cat/product">產品資料庫</a> › 產品比較') + '<div class="ph"><div class="ic" style="background:#e1f1f8">⚖️</div><div><h1>產品比較</h1><p>依分類篩選，最多 3 項並排比較。產品皆為虛構範例。</p></div></div>' +
     '<div class="chips">' + [['all', '全部']].concat(Object.keys(TYPES).map(function (k) { return [k, TYPES[k]]; })).map(function (x) { return '<button class="chip' + (f === x[0] ? '" style="background:var(--nav);color:#fff;border-color:var(--nav)' : '') + '" data-pf="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
-    (chosen.length ? '<section class="card"><div class="row" style="justify-content:space-between"><h3>並排比較（' + chosen.length + '/3）</h3><button class="btn sm" id="cmpClear">清空</button></div>' + table + '</section>' : '<p class="meta">按「＋ 加入比較」挑商品，最多 3 個。</p>') +
-    '<p class="meta">顯示 ' + list.length + ' 項商品</p>' + list.map(function (p) { return prodItem(p, true); }).join(''));
+    (chosen.length ? '<section class="card"><div class="row" style="justify-content:space-between"><h3>並排比較（' + chosen.length + '/3）</h3><button class="btn sm" id="cmpClear">清空</button></div>' + table + '</section>' : '<p class="meta">按「＋ 加入比較」挑產品，最多 3 個。</p>') +
+    '<p class="meta">顯示 ' + list.length + ' 項產品</p>' + list.map(function (p) { return prodItem(p, true); }).join(''));
 };
 V.ask = function () {
   var faq = S.qs.filter(function (q) { return q.faq; });
   var mine = S.qs.filter(function (q) { return q.by === ME.name; });
   return shell('ask', back('提問箱') + '<div class="ph"><div class="ic" style="background:#efe7fb">🙋</div><div><h1>提問箱</h1><p>不會的就問，主管會回覆；好問題會公開到常見問題。</p></div></div>' +
     (isAdmin() ? '<div class="card"><p>主管回覆提問在 <a href="#/review">審核與回覆</a>。想看夥伴提問的畫面，右上角切換到「夥伴」。</p></div>' :
-    '<div class="warn"><b>⚠️ 個資提醒</b><br>不要寫客戶姓名、身分證、電話、生日、地址等個資。案例請改寫成「40 多歲男性客戶」這類說法。</div>' +
-    '<form class="card" id="askForm"><label class="f" for="askT" style="margin-top:0">你的問題（500 字內）</label><textarea class="t" id="askT" maxlength="500" required placeholder="例如：客戶說要再考慮，下一步怎麼約？"></textarea><label class="row" style="margin:12px 0 2px"><input type="checkbox" id="anon" style="width:22px;height:22px"> <b>匿名提問</b></label><p class="meta" style="margin:0 0 12px">匿名只對其他夥伴與主管隱藏，站主在試算表看得到（為了防止濫用）。</p><p class="err" id="askErr" hidden></p><button class="btn pri" style="width:100%">送出問題</button></form>' +
+    '<div class="warn"><b>⚠️ 個資提醒</b><br>不要寫客戶姓名、身分證、電話、生日、地址等個資。案例請改寫成「一位 40 多歲的客戶」這類說法。</div>' +
+    '<form class="card" id="askForm"><label class="f" for="askT" style="margin-top:0">你的問題（500 字內）</label><textarea class="t" id="askT" maxlength="500" required placeholder="例如：對方說要再考慮，下一步怎麼約？"></textarea><label class="row" style="margin:12px 0 2px"><input type="checkbox" id="anon" style="width:22px;height:22px"> <b>匿名提問</b></label><p class="meta" style="margin:0 0 12px">匿名只對其他夥伴與主管隱藏，站主在試算表看得到（為了防止濫用）。</p><p class="err" id="askErr" hidden></p><button class="btn pri" style="width:100%">送出問題</button></form>' +
     (mine.length ? '<h2>我問過的</h2>' + mine.map(function (q) { return '<div class="card"><div class="tags"><span class="meta">' + q.date + '</span>' + (q.anon ? '<span class="tag gray">匿名</span>' : '') + (q.reply ? '<span class="tag green">已回覆</span>' : '<span class="tag amber">等待回覆</span>') + '</div><p><b>' + esc(q.text) + '</b></p>' + (q.reply ? '<p>💬 ' + esc(q.reply) + '</p>' : '<p class="meta">切到「主管」身分，就能在「審核與回覆」回這一題。</p>') + '</div>'; }).join('') : '')) +
     '<h2>💡 常見問題</h2>' + faq.map(function (q) { return '<div class="card"><p><b>Q：' + esc(q.text) + '</b></p><p>A：' + esc(q.reply) + '</p><p class="meta">' + (q.anon ? '匿名提問' : '提問：' + esc(q.by)) + '</p></div>'; }).join(''));
 };
@@ -575,7 +575,7 @@ document.addEventListener('submit', function (e) {
   }
   if (f.id === 'subForm') {
     var body = f.body.value.trim(), title = f.elements.title.value.trim(), h2 = piiCheck(title + ' ' + body), se = $('#subErr');
-    if (h2.length) { se.hidden = false; se.textContent = '已擋下：內容疑似有個資（' + h2.join('、') + '）。請改寫成「40 多歲男性客戶」這類說法。'; return; }
+    if (h2.length) { se.hidden = false; se.textContent = '已擋下：內容疑似有個資（' + h2.join('、') + '）。請改寫成「一位 40 多歲的客戶」這類說法。'; return; }
     S.cases.unshift({ id: 's' + Date.now(), cat: f.cat.value, title: title, body: body, by: ME.name, team: ME.region + '・' + ME.group, date: now(), status: 'wait' });
     save(); toast('已送出審核。切到「主管」就能上架或退回。'); return route();
   }
